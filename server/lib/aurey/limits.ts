@@ -1,0 +1,30 @@
+/**
+ * Every number that controls how much a request to Aurey can cost — in one
+ * place, all overridable via env vars without touching code. See
+ * server/README.md § "Limiti e costi" for how each one was chosen.
+ */
+
+function envInt(name: string, fallback: number): number {
+  const raw = process.env[name];
+  if (!raw) return fallback;
+  const parsed = Number.parseInt(raw, 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+/** Max characters accepted for a single message — protects both cost and Gemini's own input limits. */
+export const MAX_MESSAGE_LENGTH = envInt('AUREY_MAX_MESSAGE_LENGTH', 4000);
+
+/** Most messages kept from the thread history sent to the model — older turns are dropped, not summarized. */
+export const MAX_HISTORY_MESSAGES = envInt('AUREY_MAX_HISTORY_MESSAGES', 12);
+
+/** Requests per minute, per installId — a human chatting can't realistically exceed this; a retry loop can. */
+export const RATE_LIMIT_PER_MINUTE = envInt('AUREY_RATE_LIMIT_PER_MINUTE', 8);
+
+/** Messages per day for a student on the Free plan. */
+export const FREE_DAILY_MESSAGE_LIMIT = envInt('AUREY_FREE_DAILY_LIMIT', 30);
+
+/** Messages per day for a student on the Pro plan. */
+export const PRO_DAILY_MESSAGE_LIMIT = envInt('AUREY_PRO_DAILY_LIMIT', 300);
+
+/** How long Gemini gets to answer before the request is given up on. */
+export const GEMINI_TIMEOUT_MS = envInt('AUREY_GEMINI_TIMEOUT_MS', 30_000);

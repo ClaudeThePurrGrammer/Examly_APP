@@ -1,0 +1,210 @@
+import type { VercelRequest, VercelResponse } from '@vercel/node';
+
+import { AUREY_TOOLS, interpretAureyToolCall } from '../../lib/aurey/actions';
+import { logAureyMetric } from '../../lib/aurey/metrics';
+import { GEMINI_TIMEOUT_MS, MAX_HISTORY_MESSAGES, MAX_MESSAGE_LENGTH } from '../../lib/aurey/limits';
+import { buildAureySystemPrompt, normalizePersonaContext, type AureyMode } from '../../lib/aurey/persona';
+import { checkAureyRateLimit, usingDurableRateLimit, type AureyPlan } from '../../lib/aurey/rate-limit';
+import { withCORS } from '../../lib/cors';
+import { GeminiOverloadedError, generateWithGeminiTools, streamWithGemini } from '../../lib/gemini';
+
+/**
+ * POST /api/aurey/chat
+ *
+ * Aurey's real transport: same free-form Q&A as `/api/ai/chat`, but with
+ * her own persona/rules/app-guide (server/lib/aurey/persona.ts), a per-
+ * installId rate limit, and — by default — a streamed (SSE) response.
+ * `/api/ai/chat` is left untouched; nothing else depends on this endpoint.
+ *
+ * Streams unless the body sets `stream: false`, which the client uses as
+ * its fallback when `expo/fetch` streaming isn't reliable on a given
+ * device (see src/services/remote-ai.service.ts). Both modes go through
+ * the exact same validation, persona and rate-limit code — only how the
+ * final Gemini call is made differs.
+ */
+
+type ChatMessage = { role: 'user' | 'assistant'; content: string };
+
+type RequestBody = {
+  messages?: ChatMessage[];
+  context?: unknown;
+  mode?: AureyMode;
+  installId?: string;
+  plan?: AureyPlan;
+  stream?: boolean;
+};
+
+const MAX_INSTALL_ID_LENGTH = 128;
+
+function isValidInstallId(value: unknown): value is string {
+  return typeof value === 'string' && value.length > 0 && value.length <= MAX_INSTALL_ID_LENGTH;
+}
+
+function isValidPlan(value: unknown): value is AureyPlan {
+  return value === 'free' || value === 'pro';
+}
+
+function isValidMode(value: unknown): value is AureyMode {
+  return value === 'study' || value === 'app';
+}
+
+function buildPrompt(messages: ChatMessage[]): string {
+  const conversation = messages
+    .map((message) => `${message.role === 'user' ? 'Studente' : 'Aurey'}: ${message.content}`)
+    .join('\n');
+  return `Conversazione finora:\n${conversation}\n\nRispondi come Aurey al messaggio più recente dello studente.`;
+}
+
+const OVERLOADED_MESSAGE = 'Aurey è molto richiesta in questo momento, riprova tra qualche secondo.';
+const UNREACHABLE_MESSAGE = 'Aurey non è raggiungibile in questo momento. Riprova tra poco.';
+
+async function handler(req: VercelRequest, res: VercelResponse) {
+  const startedAt = Date.now();
+  const body = (req.body ?? {}) as RequestBody;
+
+  const messages = Array.isArray(body.messages) ? body.messages : null;
+  const installId = body.installId;
+  const plan: AureyPlan = isValidPlan(body.plan) ? body.plan : 'free';
+  const mode: AureyMode = isValidMode(body.mode) ? body.mode : 'study';
+  const wantsStream = body.stream !== false;
+
+  if (!messages || messages.length === 0) {
+    res.status(400).json({ error: 'Richiesta non valida: nessun messaggio.' });
+    return;
+  }
+  if (!isValidInstallId(installId)) {
+    res.status(400).json({ error: 'Richiesta non valida: installId mancante o non valido.' });
+    return;
+  }
+  const hasOversizedMessage = messages.some(
+    (message) => typeof message.content !== 'string' || message.content.length > MAX_MESSAGE_LENGTH,
+  );
+  if (hasOversizedMessage) {
+    res.status(413).json({ error: `Messaggio troppo lungo: il limite è ${MAX_MESSAGE_LENGTH} caratteri.` });
+    return;
+  }
+
+  logAureyMetric('request_received', { plan, mode, stream: wantsStream, historyLength: messages.length });
+
+  const rateLimit = await checkAureyRateLimit(installId, plan);
+  if (!rateLimit.allowed) {
+    logAureyMetric('rate_limited', { plan, reason: rateLimit.reason, durable: usingDurableRateLimit });
+    res.setHeader('Retry-After', String(rateLimit.retryAfterSeconds));
+    res.status(429).json({
+      error:
+        rateLimit.reason === 'daily'
+          ? `Hai raggiunto il numero di messaggi disponibili oggi per Aurey (piano ${plan === 'pro' ? 'Pro' : 'Free'}). Riprova domani.`
+          : 'Troppe richieste ad Aurey in poco tempo: aspetta un momento e riprova.',
+      reason: rateLimit.reason,
+      retryAfterSeconds: rateLimit.retryAfterSeconds,
+    });
+    return;
+  }
+
+  const trimmedMessages = messages.slice(-MAX_HISTORY_MESSAGES);
+  const lastUserMessage = [...trimmedMessages].reverse().find((message) => message.role === 'user')?.content ?? '';
+  const context = normalizePersonaContext(body.context, plan);
+  const systemInstruction = buildAureySystemPrompt({ mode, context, lastUserMessage });
+  const prompt = buildPrompt(trimmedMessages);
+
+  const timeoutController = new AbortController();
+  const timeout = setTimeout(() => timeoutController.abort(), GEMINI_TIMEOUT_MS);
+  req.on('close', () => timeoutController.abort());
+
+  try {
+    if (wantsStream) {
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache, no-transform',
+        Connection: 'keep-alive',
+        'X-Accel-Buffering': 'no',
+      });
+
+      const result = await streamWithGemini(
+        {
+          systemInstruction,
+          prompt,
+          maxOutputTokens: 2048,
+          temperature: 0.7,
+          signal: timeoutController.signal,
+          tools: AUREY_TOOLS,
+        },
+        (delta) => {
+          res.write(`data: ${JSON.stringify({ token: delta })}\n\n`);
+        },
+        timeoutController.signal,
+      );
+
+      if (result.functionCall) {
+        const interpreted = interpretAureyToolCall(result.functionCall);
+        if (interpreted.kind === 'action') {
+          res.write(`data: ${JSON.stringify({ action: interpreted.action })}\n\n`);
+        } else if (interpreted.kind === 'route') {
+          res.write(`data: ${JSON.stringify({ route: interpreted.route })}\n\n`);
+        } else {
+          logAureyMetric('tool_call_invalid', { plan, mode, reason: interpreted.reason });
+        }
+      }
+
+      res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+      res.end();
+      logAureyMetric('stream_completed', { plan, mode, latencyMs: Date.now() - startedAt });
+      return;
+    }
+
+    const reply = await generateWithGeminiTools({
+      systemInstruction,
+      prompt,
+      maxOutputTokens: 2048,
+      temperature: 0.7,
+      signal: timeoutController.signal,
+      tools: AUREY_TOOLS,
+    });
+
+    const responseBody: { role: 'assistant'; content: string; action?: unknown; suggestedRoute?: unknown } = {
+      role: 'assistant',
+      content: reply.text.trim(),
+    };
+    if (reply.functionCall) {
+      const interpreted = interpretAureyToolCall(reply.functionCall);
+      if (interpreted.kind === 'action') {
+        responseBody.action = interpreted.action;
+      } else if (interpreted.kind === 'route') {
+        responseBody.suggestedRoute = interpreted.route;
+      } else {
+        logAureyMetric('tool_call_invalid', { plan, mode, reason: interpreted.reason });
+      }
+    }
+
+    res.status(200).json(responseBody);
+    logAureyMetric('gemini_success', { plan, mode, stream: false, latencyMs: Date.now() - startedAt });
+  } catch (error) {
+    const overloaded = error instanceof GeminiOverloadedError;
+    logAureyMetric('gemini_error', {
+      plan,
+      mode,
+      stream: wantsStream,
+      statusCode: overloaded ? 503 : 502,
+      latencyMs: Date.now() - startedAt,
+    });
+
+    const message = overloaded ? OVERLOADED_MESSAGE : UNREACHABLE_MESSAGE;
+
+    if (wantsStream) {
+      // If streaming already began, headers are sent and the status code
+      // is locked in at 200 — the error has to travel inside the stream.
+      if (!res.headersSent) {
+        res.writeHead(overloaded ? 503 : 502, { 'Content-Type': 'text/event-stream; charset=utf-8' });
+      }
+      res.write(`data: ${JSON.stringify({ error: message })}\n\n`);
+      res.end();
+      return;
+    }
+
+    res.status(overloaded ? 503 : 502).json({ error: message });
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+export default withCORS(handler);

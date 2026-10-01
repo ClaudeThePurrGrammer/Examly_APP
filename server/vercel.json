@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/aurey/chat.ts": {
+      "includeFiles": "lib/aurey/app-guide.md"
+    }
+  }
+}

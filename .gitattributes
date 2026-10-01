@@ -1,2 +1,18 @@
-# Auto detect text files and perform LF normalization
+# Normalizza i fine riga: il repository tiene LF, Windows checkouta CRLF.
 * text=auto
+
+# File binari: nessuna normalizzazione, nessun tentativo di diff testuale.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.mp3 binary
+*.mp4 binary
+
+# I lockfile si leggono male in diff e non si fondono a mano.
+package-lock.json -diff

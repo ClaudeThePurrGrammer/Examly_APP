@@ -1,0 +1,51 @@
+{
+  "expo": {
+    "name": "Examly",
+    "slug": "examly",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "examly",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#fcfcfa",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#1e6f4c",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "static",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#fcfcfa",
+          "dark": {
+            "backgroundColor": "#0b1512",
+            "image": "./assets/images/splash-icon-dark.png"
+          },
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 76
+        }
+      ],
+      "@react-native-community/datetimepicker"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "extra": {
+      "_comment": "aiApiBaseUrl is a plain address, never a secret — the AI provider's API key lives only in the backend's server env vars (see server/README.md). Empty until you deploy the backend.",
+      "aiApiBaseUrl": "https://aureyai.vercel.app"
+    }
+  }
+}

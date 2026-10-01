@@ -1,0 +1,62 @@
+# ─────────────────────────────────────────────────────────────
+# Dipendenze — si reinstallano con `npm install`, non si versionano.
+# ─────────────────────────────────────────────────────────────
+node_modules/
+server/node_modules/
+
+# ─────────────────────────────────────────────────────────────
+# Segreti. La chiave Gemini vive SOLO in variabili d'ambiente:
+# in locale in server/.env, in produzione nelle env di Vercel.
+# `server/.env.example` è versionato apposta — elenca i nomi
+# delle variabili, mai i valori.
+# ─────────────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+!server/.env.example
+*.pem
+*.key
+*.p8
+*.p12
+*.jks
+*.mobileprovision
+
+# ─────────────────────────────────────────────────────────────
+# Build e cache di Expo / Metro / Vercel
+# ─────────────────────────────────────────────────────────────
+.expo/
+dist/
+dist-web/
+web-build/
+expo-env.d.ts
+.metro-health-check*
+.vercel/
+*.tsbuildinfo
+
+# Cartelle native generate da prebuild: si rigenerano, non si versionano.
+/ios
+/android
+.kotlin/
+*.orig.*
+
+# ─────────────────────────────────────────────────────────────
+# Log e rumore degli strumenti
+# ─────────────────────────────────────────────────────────────
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+*.log
+
+# ─────────────────────────────────────────────────────────────
+# Sistema operativo ed editor
+# ─────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ─────────────────────────────────────────────────────────────
+# Spazio di lavoro temporaneo (backup e archivi creati durante
+# le sessioni di lavoro assistito): non fa parte del progetto.
+# ─────────────────────────────────────────────────────────────
+_claude_tmp/
