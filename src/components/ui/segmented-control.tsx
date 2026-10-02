@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { Pressable, View, type GestureResponderEvent } from 'react-native';
 
 import { Text } from '@/components/ui/text';
 import { useTheme } from '@/hooks/use-theme';
@@ -8,10 +8,19 @@ export type SegmentedControlOption<T extends string> = {
   label: string;
 };
 
+/** Where on screen the segment was touched, in window coordinates. */
+export type PressOrigin = { x: number; y: number };
+
 export type SegmentedControlProps<T extends string> = {
   options: SegmentedControlOption<T>[];
   value: T;
-  onChange: (value: T) => void;
+  /**
+   * The second argument is where the finger landed. Impostazioni' appearance
+   * switch uses it to start the light/dark change from the segment you
+   * actually pressed; a caller that doesn't care simply declares one
+   * parameter and never sees it.
+   */
+  onChange: (value: T, origin: PressOrigin) => void;
   /** Accessible label for the whole group, e.g. "Aspetto". */
   accessibilityLabel: string;
 };
@@ -55,7 +64,12 @@ export function SegmentedControl<T extends string>({
             accessibilityRole="radio"
             accessibilityState={{ selected: active }}
             accessibilityLabel={option.label}
-            onPress={() => onChange(option.value)}
+            onPress={(event: GestureResponderEvent) =>
+              onChange(option.value, {
+                x: event.nativeEvent.pageX,
+                y: event.nativeEvent.pageY,
+              })
+            }
             android_ripple={{ color: theme.colors.accentMuted }}
             style={({ pressed }) => ({
               flex: 1,
@@ -63,15 +77,9 @@ export function SegmentedControl<T extends string>({
               justifyContent: 'center',
               paddingVertical: theme.spacing.sm,
               borderRadius: theme.radius.pill,
-              backgroundColor: active
-                ? theme.colors.accent
-                : pressed
-                  ? theme.colors.card
-                  : 'transparent',
+              backgroundColor: active ? theme.colors.accent : pressed ? theme.colors.card : 'transparent',
             })}>
-            <Text
-              variant="bodyMedium"
-              style={{ color: active ? theme.colors.onAccent : theme.colors.text }}>
+            <Text variant="bodyMedium" style={{ color: active ? theme.colors.onAccent : theme.colors.text }}>
               {option.label}
             </Text>
           </Pressable>

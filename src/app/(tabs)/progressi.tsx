@@ -17,7 +17,6 @@ import { ProgressBar } from '@/components/ui/progress-bar';
 import { ProgressRing } from '@/components/ui/progress-ring';
 import { SectionHeader } from '@/components/ui/section-header';
 import { Skeleton, SkeletonList } from '@/components/ui/skeleton';
-import { Stat } from '@/components/ui/stat';
 import { Text } from '@/components/ui/text';
 import { TopicRow } from '@/components/ui/topic-row';
 import { EMPTY, STAT_LABEL } from '@/constants/copy';
@@ -31,7 +30,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { topicStatus, type TopicStatus } from '@/services/progress.service';
 import { completeSession, ensureSessionForTopic } from '@/services/sessions.service';
 import type { Topic } from '@/types';
-import { formatDuration, toISODate } from '@/utils/date';
+import { formatDaysLeft, formatExamDate, formatDuration, toISODate } from '@/utils/date';
 
 /** Default length for a review started straight from a list, matching the topic screen. */
 const DEFAULT_REVIEW_MINUTES = 25;
@@ -104,7 +103,20 @@ export default function ProgressiScreen() {
   );
 }
 
-/** 1. GENERALE — the one place a big number is allowed: overall mastery. */
+/** First letter up, the rest untouched — Italian sentence case. */
+function capitalizeFirst(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+/**
+ * 1. GENERALE — the one place a big number is allowed: overall mastery.
+ *
+ * Laid out across rather than down. Stacked — ring, caption, two figures —
+ * it ate half the screen before showing a single exam, and the page's whole
+ * point is the comparison *between* exams. Beside the ring there's now room
+ * for the sentence that says what the average is an average *of*, which is
+ * the one thing a bare percentage can't tell you.
+ */
 function GeneraleSection({
   overallCompletion,
   examCount,
@@ -116,30 +128,47 @@ function GeneraleSection({
 }) {
   const theme = useTheme();
 
-  return (
-    <View style={{ gap: theme.spacing.md }}>
-      <SectionHeader icon="progress" title="Generale" />
-      <Card style={{ alignItems: 'center', gap: theme.spacing.md }}>
-        <ProgressRing value={overallCompletion} size={128} strokeWidth={11} />
-        <Text variant="body" tone="muted">
-          {STAT_LABEL.averagePreparation}
-        </Text>
-        {/* What the ring is an average *of* — the same `Stat` every other
-            screen uses for a figure, not two lines of caption text. */}
-        <View style={{ flexDirection: 'row', gap: theme.spacing['2xl'] }}>
-          <Stat
-            value={String(examCount)}
-            label={examCount === 1 ? 'esame monitorato' : 'esami monitorati'}
-            align="center"
-          />
-          <Stat
-            value={String(topicCount)}
-            label={topicCount === 1 ? 'argomento' : 'argomenti'}
-            align="center"
-          />
-        </View>
-      </Card>
+  const pill = (text: string) => (
+    <View
+      key={text}
+      style={{
+        paddingHorizontal: theme.spacing.md,
+        paddingVertical: 5,
+        borderRadius: theme.radius.pill,
+        backgroundColor: theme.colors.muted,
+      }}>
+      <Text variant="caption" tone="muted" style={{ fontSize: 13 }}>
+        {text}
+      </Text>
     </View>
+  );
+
+  return (
+    <Card
+      elevation="md"
+      style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.lg }}>
+      <ProgressRing value={overallCompletion} size={96} strokeWidth={10} />
+      <View style={{ flex: 1, gap: theme.spacing.xs }}>
+        {/* The shared constant is lowercase because elsewhere it's a stat
+            label under a figure. Here it's the card's heading, so it takes
+            a capital — on the first word only. `textTransform: 'capitalize'`
+            would give "Preparazione Media", which is English title case, not
+            Italian. */}
+        <Text variant="heading">{capitalizeFirst(STAT_LABEL.averagePreparation)}</Text>
+        <Text variant="caption" tone="muted">
+          {/* Says which exams it covers. The number is an average over the
+              topics of the exams still ahead — without that sentence it
+              could plausibly be read as "of everything you've ever done". */}
+          {examCount === 1
+            ? 'Sugli argomenti dell’esame ancora da sostenere.'
+            : `Sugli argomenti dei ${examCount} esami ancora da sostenere.`}
+        </Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm, marginTop: 4 }}>
+          {pill(`${examCount} ${examCount === 1 ? 'esame' : 'esami'}`)}
+          {pill(`${topicCount} ${topicCount === 1 ? 'argomento' : 'argomenti'}`)}
+        </View>
+      </View>
+    </Card>
   );
 }
 
@@ -197,6 +226,12 @@ function ExamProgressRow({ entry }: { entry: ExamProgressEntry }) {
         </Text>
       </View>
       <ProgressBar value={entry.progress.completion} />
+      {/* The bar says how far along; this says how much time there is to
+          cover the rest. One without the other is half an answer: 19% is
+          calm at 25 giorni and a problem at 3. */}
+      <Text variant="caption" tone="subtle">
+        {formatExamDate(entry.exam.date)} · {formatDaysLeft(entry.progress.daysLeft).toLowerCase()}
+      </Text>
     </Pressable>
   );
 }
@@ -213,7 +248,10 @@ function ArgomentiSection({ entries }: { entries: TopicProgressEntry[] }) {
 
   return (
     <View style={{ gap: theme.spacing.md }}>
-      <SectionHeader icon="topic" title="Argomenti" />
+      {/* "Da riprendere", not "Argomenti". The list is already sorted
+          weakest-first, so its name may as well say what it's for: these
+          are the ones to go back to, not an inventory of everything. */}
+      <SectionHeader icon="topic" title="Da riprendere" />
       <Card padded={false} style={{ overflow: 'hidden' }}>
         {entries.map((entry, index) => {
           const status = topicStatus(entry.topic.mastery);

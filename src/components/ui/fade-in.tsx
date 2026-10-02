@@ -41,6 +41,15 @@ export type FadeInProps = ViewProps & {
  * so a mount-time entrance played exactly once per launch and every later
  * visit to Home or Esami arrived dead. `useFocusEffect` replays it each
  * time the screen is actually shown.
+ *
+ * To replay it for content that is swapped in place rather than navigated
+ * to — the day panel under Calendario's route chart, which changes every
+ * time another bar is tapped — give it a React `key` that changes with the
+ * content: `<FadeIn key={selectedDate}>`. Remounting runs `useFocusEffect`
+ * again, since the screen is already focused, so the new content arrives
+ * with the same entrance as everything else. There is no prop for this on
+ * purpose: a prop would mean a second animation trigger to keep in step
+ * with the first, and `key` is the mechanism React already has.
  */
 export function FadeIn({ delay = 0, style, layout, children, ...rest }: FadeInProps) {
   const theme = useTheme();

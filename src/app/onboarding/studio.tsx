@@ -4,13 +4,13 @@ import { View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
+import { DateField } from '@/components/ui/date-field';
 import { Text } from '@/components/ui/text';
-import { TextField } from '@/components/ui/text-field';
 import { useOnboarding } from '@/features/onboarding/onboarding-context';
 import { StepLayout } from '@/features/onboarding/step-layout';
 import { useTheme } from '@/hooks/use-theme';
-import type { StudyPriority, Weekday } from '@/types';
-import { WEEKDAY_LABELS, formatDuration, fromDisplayDate, toDisplayDate } from '@/utils/date';
+import type { ISODate, StudyPriority, Weekday } from '@/types';
+import { WEEKDAY_LABELS, formatDuration } from '@/utils/date';
 
 const DAILY_OPTIONS = [60, 90, 120, 180, 240];
 
@@ -28,10 +28,7 @@ export default function StudyHabitsStep() {
   const theme = useTheme();
   const { preferences, setPreferences } = useOnboarding();
 
-  const [targetInput, setTargetInput] = useState(
-    preferences.targetDate ? toDisplayDate(preferences.targetDate) : '',
-  );
-  const [targetError, setTargetError] = useState<string | null>(null);
+  const [targetDate, setTargetDate] = useState<ISODate | null>(preferences.targetDate ?? null);
 
   const toggleDay = (day: Weekday) => {
     const days = preferences.preferredDays.includes(day)
@@ -41,24 +38,15 @@ export default function StudyHabitsStep() {
   };
 
   const next = () => {
-    // Target date is optional; if typed, it must be valid.
-    if (targetInput.trim() === '') {
-      setPreferences({ targetDate: null });
-    } else {
-      const iso = fromDisplayDate(targetInput);
-      if (!iso) {
-        setTargetError('Data non valida. Usa il formato GG/MM/AAAA, oppure lascia vuoto.');
-        return;
-      }
-      setPreferences({ targetDate: iso });
-    }
+    // The target date is optional and now comes from a picker, so there is no
+    // longer an invalid value to reject — only "chosen" or "left empty".
+    setPreferences({ targetDate });
 
     if (preferences.preferredDays.length === 0) {
       // Nothing to plan on: fall back to weekdays instead of blocking.
       setPreferences({ preferredDays: [1, 2, 3, 4, 5] });
     }
 
-    setTargetError(null);
     router.push('/onboarding/pronto');
   };
 
@@ -94,15 +82,15 @@ export default function StudyHabitsStep() {
         </View>
       </Group>
 
-      <TextField
+      <DateField
         label="Data obiettivo"
-        placeholder="GG/MM/AAAA"
+        placeholder="Nessuna data — scegline una"
         hint="Entro quando vuoi essere pronto. Facoltativa."
-        value={targetInput}
-        onChangeText={setTargetInput}
-        keyboardType="number-pad"
-        maxLength={10}
-        error={targetError}
+        value={targetDate}
+        onChange={setTargetDate}
+        onClear={() => setTargetDate(null)}
+        minimumDate={new Date()}
+        accessibilityLabel="Scegli la data entro cui vuoi essere pronto"
       />
 
       <Group title="La tua priorità">

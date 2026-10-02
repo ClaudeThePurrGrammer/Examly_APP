@@ -4,6 +4,7 @@ import { Pressable, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
+import { DateField } from '@/components/ui/date-field';
 import { Surface } from '@/components/ui/surface';
 import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
@@ -11,7 +12,11 @@ import { ExamForm, type ExamFormHandle } from '@/features/exams/exam-form';
 import { useOnboarding } from '@/features/onboarding/onboarding-context';
 import { StepLayout } from '@/features/onboarding/step-layout';
 import { useTheme } from '@/hooks/use-theme';
-import { fromDisplayDate, toDisplayDate } from '@/utils/date';
+import type { ISODate } from '@/types';
+import { toDisplayDate } from '@/utils/date';
+
+/** Which field an error belongs to, so the message and the red ring land on it. */
+type FieldError = { field: 'title' | 'date'; message: string } | null;
 
 export default function SemesterStep() {
   const theme = useTheme();
@@ -166,23 +171,22 @@ function DeadlineEditor({
   onRemove: Editor['removeDeadline'];
 }) {
   const [title, setTitle] = useState('');
-  const [date, setDate] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [date, setDate] = useState<ISODate | null>(null);
+  const [error, setError] = useState<FieldError>(null);
 
   const submit = () => {
     if (!title.trim()) {
-      setError('Dai un nome alla scadenza.');
+      setError({ field: 'title', message: 'Dai un nome alla scadenza.' });
       return;
     }
-    const iso = fromDisplayDate(date);
-    if (!iso) {
-      setError('Data non valida. Usa il formato GG/MM/AAAA.');
+    if (!date) {
+      setError({ field: 'date', message: 'Scegli la data della scadenza.' });
       return;
     }
 
-    onAdd({ title: title.trim(), date: iso });
+    onAdd({ title: title.trim(), date });
     setTitle('');
-    setDate('');
+    setDate(null);
     setError(null);
   };
 
@@ -192,16 +196,21 @@ function DeadlineEditor({
         label="Titolo"
         placeholder="Es. Consegna progetto di Reti"
         value={title}
-        onChangeText={setTitle}
+        onChangeText={(text) => {
+          setTitle(text);
+          if (error?.field === 'title') setError(null);
+        }}
+        error={error?.field === 'title' ? error.message : null}
       />
-      <TextField
+      <DateField
         label="Data"
-        placeholder="GG/MM/AAAA"
         value={date}
-        onChangeText={setDate}
-        keyboardType="number-pad"
-        maxLength={10}
-        error={error}
+        onChange={(picked) => {
+          setDate(picked);
+          setError(null);
+        }}
+        accessibilityLabel="Scegli la data della scadenza"
+        error={error?.field === 'date' ? error.message : null}
       />
       <Button label="Aggiungi scadenza" variant="secondary" icon="plus" onPress={submit} />
 

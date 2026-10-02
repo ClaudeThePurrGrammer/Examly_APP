@@ -1,13 +1,12 @@
-import DateTimePicker, { type DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { forwardRef, useEffect, useImperativeHandle, useState } from 'react';
-import { Platform, Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Chip } from '@/components/ui/chip';
+import { DateField } from '@/components/ui/date-field';
 import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
 import { useTheme } from '@/hooks/use-theme';
 import type { Course, ISODate } from '@/types';
-import { fromISODate, toDisplayDate, toISODate } from '@/utils/date';
 
 export type ExamFormSubmit = { name: string; date: ISODate; courseId: string };
 
@@ -42,7 +41,6 @@ export const ExamForm = forwardRef<ExamFormHandle, ExamFormProps>(function ExamF
   const theme = useTheme();
   const [name, setName] = useState(initial?.name ?? '');
   const [date, setDate] = useState<ISODate | null>(initial?.date ?? null);
-  const [pickerOpen, setPickerOpen] = useState(false);
   const [courseId, setCourseId] = useState<string | null>(initial?.courseId ?? null);
   const [error, setError] = useState<string | null>(null);
 
@@ -55,14 +53,6 @@ export const ExamForm = forwardRef<ExamFormHandle, ExamFormProps>(function ExamF
   useEffect(() => {
     onValidityChange?.(valid);
   }, [valid, onValidityChange]);
-
-  const onPickDate = (event: DateTimePickerEvent, picked?: Date) => {
-    // Android's dialog is one-shot and reports its own dismissal.
-    if (Platform.OS !== 'ios') setPickerOpen(false);
-    if (event.type === 'dismissed' || !picked) return;
-    setDate(toISODate(picked));
-    setError(null);
-  };
 
   const submit = () => {
     if (!name.trim()) {
@@ -94,53 +84,19 @@ export const ExamForm = forwardRef<ExamFormHandle, ExamFormProps>(function ExamF
         value={name}
         onChangeText={setName}
       />
-      {/* Native picker instead of free text: no invalid dates to validate,
-          and nothing before today to choose. */}
-      <View style={{ gap: theme.spacing.sm }}>
-        <Text variant="label" tone="muted" style={{ textTransform: 'uppercase' }}>
-          Data
-        </Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={date ? `Data dell'esame: ${toDisplayDate(date)}` : 'Scegli la data dell’esame'}
-          onPress={() => setPickerOpen((open) => !open)}
-          // Same shape as `TextField`: filled at rest, accent ring while the
-          // picker is open. It sits directly under the name field, so any
-          // difference between the two reads as one of them being broken.
-          style={({ pressed }) => ({
-            backgroundColor: pickerOpen || pressed ? theme.colors.card : theme.colors.muted,
-            borderWidth: theme.borderWidth.thick,
-            borderColor: error
-              ? theme.colors.danger
-              : pickerOpen
-                ? theme.colors.accent
-                : 'transparent',
-            borderRadius: theme.radius.base,
-            paddingHorizontal: theme.spacing.lg,
-            paddingVertical: theme.spacing.md,
-          })}>
-          <Text variant="body" tone={date ? 'default' : 'subtle'}>
-            {date ? toDisplayDate(date) : 'Scegli la data'}
-          </Text>
-        </Pressable>
-
-        {pickerOpen ? (
-          <DateTimePicker
-            value={(date ? fromISODate(date) : null) ?? startOfToday()}
-            mode="date"
-            minimumDate={startOfToday()}
-            display={Platform.OS === 'ios' ? 'inline' : 'default'}
-            accentColor={theme.colors.accent}
-            onChange={onPickDate}
-          />
-        ) : null}
-
-        {error ? (
-          <Text variant="caption" style={{ color: theme.colors.danger }}>
-            {error}
-          </Text>
-        ) : null}
-      </View>
+      {/* `DateField`, not a typed date: the calendar's scadenze and promemoria
+          use the same component, so there is one date control in the app. */}
+      <DateField
+        label="Data"
+        value={date}
+        onChange={(picked) => {
+          setDate(picked);
+          setError(null);
+        }}
+        minimumDate={startOfToday()}
+        accessibilityLabel="Scegli la data dell’esame"
+        error={error}
+      />
 
       {courses.length > 0 ? (
         <View style={{ gap: theme.spacing.sm }}>
@@ -160,7 +116,7 @@ export const ExamForm = forwardRef<ExamFormHandle, ExamFormProps>(function ExamF
         </View>
       ) : (
         <Text variant="caption" tone="subtle">
-          Aggiungi prima un corso per poter collegare l'esame.
+          Aggiungi prima un corso per poter collegare l’esame.
         </Text>
       )}
     </View>

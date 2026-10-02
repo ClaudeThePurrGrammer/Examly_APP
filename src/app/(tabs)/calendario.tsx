@@ -1,29 +1,22 @@
 import { useBottomTabBarHeight } from 'expo-router/tabs';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Alert, View } from 'react-native';
 
 import { ScreenScaffold } from '@/components/layout/screen-scaffold';
 import { Badge } from '@/components/ui/badge';
 import { BottomSheet } from '@/components/ui/bottom-sheet';
 import { Button } from '@/components/ui/button';
-import { CalendarEventRow } from '@/components/ui/calendar-event';
-import { Card } from '@/components/ui/card';
-import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { FadeIn } from '@/components/ui/fade-in';
-import { hapticFor } from '@/components/ui/haptics';
-import { Icon, type IconName } from '@/components/ui/icon';
+import { AgendaSection, type AgendaDay } from '@/features/calendar/agenda-section';
+import { RouteChart, type RouteDay } from '@/features/calendar/route-chart';
+import { CalendarSkeleton } from '@/features/calendar/calendar-skeleton';
+import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
-import { SegmentedControl } from '@/components/ui/segmented-control';
-import { SkeletonList } from '@/components/ui/skeleton';
-import { SwipeableRow } from '@/components/ui/swipeable-row';
 import { Text } from '@/components/ui/text';
 import { KIND_META } from '@/features/calendar/kind-meta';
-import { buildMonthWeeks, MonthGrid } from '@/features/calendar/month-grid';
 import { useCalendarData } from '@/features/calendar/use-calendar-data';
-import { WeekStrip } from '@/features/calendar/week-strip';
-import { EMPTY } from '@/constants/copy';
 import { useTheme } from '@/hooks/use-theme';
 import { removeDeadline } from '@/services/semester.service';
 import { removeLesson } from '@/services/lessons.service';
@@ -31,77 +24,33 @@ import { rescheduleSession } from '@/services/sessions.service';
 import { removeTask, setTaskDone, updateTask } from '@/services/tasks.service';
 import { buildEventsForRange, type CalendarEvent } from '@/services/calendar.service';
 import type { ISODate } from '@/types';
-import {
-  addDays,
-  formatDuration,
-  formatExamDate,
-  formatMonthYear,
-  fromISODate,
-  startOfWeek,
-  toISODate,
-} from '@/utils/date';
-
-type ViewMode = 'mese' | 'settimana';
+import { addDays, formatDuration, formatExamDate, fromISODate, toISODate } from '@/utils/date';
 
 type SheetState = { mode: 'detail'; event: CalendarEvent } | null;
 
 /**
- * The month/week steppers. Deliberately not `IconButton`: that one is the
- * accent-washed circle for a screen's actions, and two of them either side
- * of a date read as two primary buttons. These are quiet 32pt glyphs.
+ * How far the route runs when there is no exam left to run to, and the most
+ * it ever shows. Six weeks: past that a plan is a guess, not a schedule.
  */
-function PeriodButton({
-  icon,
-  label,
-  onPress,
-}: {
-  icon: IconName;
-  label: string;
-  onPress: () => void;
-}) {
-  const theme = useTheme();
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      hitSlop={8}
-      android_ripple={{ color: theme.colors.accentMuted, radius: 18 }}
-      style={({ pressed }) => ({
-        width: 34,
-        height: 34,
-        borderRadius: theme.radius.pill,
-        alignItems: 'center',
-        justifyContent: 'center',
-        opacity: pressed ? 0.5 : 1,
-      })}>
-      <Icon name={icon} size={18} color={theme.colors.textMuted} />
-    </Pressable>
-  );
-}
+const ROUTE_MAX_DAYS = 42;
 
 export default function CalendarioScreen() {
-  const theme = useTheme();
   const tabBarHeight = useBottomTabBarHeight();
   const data = useCalendarData();
 
   const today = toISODate(new Date());
-  const [viewMode, setViewMode] = useState<ViewMode>('mese');
-  const [visibleMonth, setVisibleMonth] = useState(() => new Date());
   const [selectedDate, setSelectedDate] = useState<ISODate>(today);
   const [sheet, setSheet] = useState<SheetState>(null);
   const [refreshing, setRefreshing] = useState(false);
 
-  const range = useMemo(() => {
-    if (viewMode === 'mese') {
-      const weeks = buildMonthWeeks(visibleMonth);
-      return { start: toISODate(weeks[0][0]), end: toISODate(weeks[weeks.length - 1][6]) };
-    }
-    const weekStart = startOfWeek(selectedDate);
-    const weekEnd = toISODate(addDays(fromISODate(weekStart) ?? new Date(), 6));
-    return { start: weekStart, end: weekEnd };
-  }, [viewMode, visibleMonth, selectedDate]);
+  // One period now, always: today to the horizon. The month and week views
+  // this screen used to carry have moved into the Agenda's date sheet, where
+  // the month grid does a job a tab-sized calendar never did — choosing where
+  // to start reading from.
+  const range = useMemo(
+    () => ({ start: today, end: toISODate(addDays(new Date(), ROUTE_MAX_DAYS)) }),
+    [today],
+  );
 
   const events = useMemo(
     () =>
@@ -142,33 +91,59 @@ export default function CalendarioScreen() {
     return map;
   }, [events]);
 
-  const selectedDayEvents = eventsByDate[selectedDate] ?? [];
-
-  const selectDate = (date: ISODate) => {
-    setSelectedDate(date);
-    const picked = fromISODate(date);
-    if (viewMode === 'mese' && picked && picked.getMonth() !== visibleMonth.getMonth()) {
-      setVisibleMonth(picked);
+  /** Minutes of study planned per day — the number behind the grid's wash. */
+  const studyMinutesByDate = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const event of events) {
+      if (event.kind !== 'sessione') continue;
+      map[event.date] = (map[event.date] ?? 0) + (event.durationMinutes ?? 0);
     }
-  };
+    return map;
+  }, [events]);
 
-  const changeViewMode = (mode: ViewMode) => {
-    setViewMode(mode);
-    if (mode === 'mese') {
-      setVisibleMonth(fromISODate(selectedDate) ?? new Date());
+  /**
+   * One entry per day from today to the last exam in range — or to the
+   * horizon when there is no exam ahead. The chart stops at the exam because
+   * that is what the route is *to*: bars continuing past it would say the
+   * run keeps going when it doesn't.
+   */
+  const rangeEnd = range.end;
+  const routeDays = useMemo<RouteDay[]>(() => {
+    const examByDate = new Map<string, string>();
+    for (const event of events) {
+      if (event.kind === 'esame') examByDate.set(event.date, event.title);
     }
-  };
+    const examDays = [...examByDate.keys()].sort();
+    const stop = examDays.length > 0 ? examDays[examDays.length - 1] : rangeEnd;
 
-  const shiftMonth = (delta: number) => {
-    const next = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + delta, 1);
-    setVisibleMonth(next);
-    setSelectedDate(toISODate(next));
-  };
+    const out: RouteDay[] = [];
+    let cursor = today;
+    while (cursor <= stop && out.length < ROUTE_MAX_DAYS) {
+      out.push({
+        date: cursor,
+        studyMinutes: studyMinutesByDate[cursor] ?? 0,
+        examName: examByDate.get(cursor) ?? null,
+      });
+      cursor = toISODate(addDays(fromISODate(cursor) ?? new Date(), 1));
+    }
+    return out;
+  }, [events, studyMinutesByDate, today, rangeEnd]);
 
-  const shiftWeek = (delta: number) => {
-    const next = addDays(fromISODate(selectedDate) ?? new Date(), delta * 7);
-    setSelectedDate(toISODate(next));
-  };
+  /**
+   * The panel under the chart: one day, the one whose bar you tapped. Running
+   * on into the days that follow would duplicate the Agenda page the card
+   * itself opens, which is where the continuous list lives.
+   */
+  const agendaDays = useMemo<AgendaDay[]>(
+    () => [
+      {
+        date: selectedDate,
+        events: eventsByDate[selectedDate] ?? [],
+        studyMinutes: studyMinutesByDate[selectedDate] ?? 0,
+      },
+    ],
+    [selectedDate, eventsByDate, studyMinutesByDate],
+  );
 
   const closeSheet = () => setSheet(null);
 
@@ -240,182 +215,40 @@ export default function CalendarioScreen() {
         />
       }>
       {data.loading ? (
-          <SkeletonList rows={3} />
+          // Stands in the calendar's own shapes rather than three generic
+          // rows, so the page doesn't jump when the month arrives.
+          <CalendarSkeleton />
         ) : data.error ? (
           <ErrorState onRetry={data.reload} />
         ) : (
           <>
-            {/* View switch and period navigation share one line. They used
-                to be two full-width rows — a segmented control, then two
-                42pt circles with the month stranded between them — which
-                spent a sixth of the screen on chrome before showing a single
-                date. */}
-            <SegmentedControl
-              accessibilityLabel="Vista calendario"
-              options={[
-                { value: 'mese', label: 'Mese' },
-                { value: 'settimana', label: 'Settimana' },
-              ]}
-              value={viewMode}
-              onChange={changeViewMode}
-            />
-
-            {/* The arrows sit beside the period they move, not beside the
-                view switch: next to the segmented control they looked like
-                they stepped through *that*. The two 42pt accent circles this
-                replaces also read as two primary actions flanking a date. */}
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: theme.spacing.sm,
-                marginTop: -theme.spacing.sm,
-              }}>
-              <Text variant="body" style={{ ...theme.typeScale.title3, flex: 1 }}>
-                {viewMode === 'mese'
-                  ? formatMonthYear(visibleMonth)
-                  : `Settimana del ${formatExamDate(range.start)}`}
-              </Text>
-              <PeriodButton
-                icon="chevron-left"
-                label="Periodo precedente"
-                onPress={() => (viewMode === 'mese' ? shiftMonth(-1) : shiftWeek(-1))}
-              />
-              <PeriodButton
-                icon="chevron-right"
-                label="Periodo successivo"
-                onPress={() => (viewMode === 'mese' ? shiftMonth(1) : shiftWeek(1))}
-              />
-            </View>
-
-            {viewMode === 'mese' ? (
-              <MonthGrid
-                monthDate={visibleMonth}
-                selectedDate={selectedDate}
+            <FadeIn>
+              <RouteChart
+                days={routeDays}
                 today={today}
-                eventsByDate={eventsByDate}
-                onSelectDate={selectDate}
-              />
-            ) : (
-              <WeekStrip
-                weekStart={range.start}
                 selectedDate={selectedDate}
-                today={today}
-                eventsByDate={eventsByDate}
-                onSelectDate={selectDate}
+                dailyMinutes={data.preferences.dailyMinutes}
+                onSelectDate={setSelectedDate}
+                onOpenAgenda={() => router.push('/agenda')}
               />
-            )}
+            </FadeIn>
 
-            <FadeIn style={{ gap: theme.spacing.md }}>
-              {/* The date itself, not "Oggi" with a calendar glyph: once you
-                  move around the month the heading has to say *which* day
-                  you're looking at. Today keeps its word, in front. */}
-              <Text variant="label" tone="subtle" style={{ textTransform: 'uppercase' }}>
-                {selectedDate === today
-                  ? `Oggi · ${formatExamDate(selectedDate)}`
-                  : formatExamDate(selectedDate)}
-              </Text>
-
-              {selectedDayEvents.length === 0 ? (
-                <Card>
-                  <EmptyState
-                    compact
-                    title={EMPTY.day.title}
-                    description={EMPTY.day.description}
-                    actionLabel={EMPTY.day.action}
-                    onAction={() => router.push('/calendar-event/create')}
-                  />
-                </Card>
-              ) : (
-                <Card padded={false} style={{ overflow: 'hidden' }}>
-                  {selectedDayEvents.map((event, index) => {
-                    const buildRow = (
-                      accessibilityActions?: { name: string; label: string }[],
-                      onAccessibilityAction?: (name: string) => void,
-                    ) => (
-                      <CalendarEventRow
-                        icon={KIND_META[event.kind].icon}
-                        iconColor={KIND_META[event.kind].tint(theme).color}
-                        iconBackground={KIND_META[event.kind].tint(theme).background}
-                        title={event.title}
-                        subtitle={event.subtitle}
-                        startTime={event.startTime}
-                        endTime={event.endTime}
-                        durationMinutes={event.durationMinutes}
-                        showDivider={index > 0}
-                        onPress={() => setSheet({ mode: 'detail', event })}
-                        accessibilityActions={accessibilityActions}
-                        onAccessibilityAction={
-                          onAccessibilityAction
-                            ? (nativeEvent) => onAccessibilityAction(nativeEvent.nativeEvent.actionName)
-                            : undefined
-                        }
-                      />
-                    );
-
-                    if (event.kind === 'task') {
-                      return (
-                        <SwipeableRow
-                          key={event.id}
-                          leftAction={{
-                            label: 'Completa',
-                            icon: 'check',
-                            color: theme.colors.success,
-                            haptic: 'completed',
-                            onTrigger: () => completeTask(event),
-                          }}
-                          rightAction={{
-                            label: 'Rimanda',
-                            icon: 'clock',
-                            // Same warm family as Home's plan rows: one
-                            // meaning, one colour, wherever you postpone.
-                            color: theme.colors.warm,
-                            haptic: 'postponed',
-                            onTrigger: () => postponeTask(event),
-                          }}>
-                          {buildRow(
-                            [
-                              { name: 'complete', label: 'Completa' },
-                              { name: 'postpone', label: 'Rimanda' },
-                            ],
-                            (name) => {
-                              if (name === 'complete') {
-                                void hapticFor('completed');
-                                completeTask(event);
-                              }
-                              if (name === 'postpone') {
-                                void hapticFor('postponed');
-                                postponeTask(event);
-                              }
-                            },
-                          )}
-                        </SwipeableRow>
-                      );
-                    }
-
-                    if (event.kind === 'sessione' && event.editable) {
-                      return (
-                        <SwipeableRow
-                          key={event.id}
-                          rightAction={{
-                            label: 'Sposta a domani',
-                            icon: 'clock',
-                            color: theme.colors.warm,
-                            haptic: 'postponed',
-                            onTrigger: () => moveSessionToTomorrow(event),
-                          }}>
-                          {buildRow([{ name: 'postpone', label: 'Sposta a domani' }], () => {
-                            void hapticFor('postponed');
-                            moveSessionToTomorrow(event);
-                          })}
-                        </SwipeableRow>
-                      );
-                    }
-
-                    return <View key={event.id}>{buildRow()}</View>;
-                  })}
-                </Card>
-              )}
+            {/* A second `FadeIn` beside the first, not inside it: nested, the
+                two entrances would compose and the page would rise twice as
+                far on arrival. Keyed on the selected day, so tapping another
+                bar replays this one alone — the day arrives instead of being
+                swapped between two frames. */}
+            <FadeIn key={selectedDate}>
+              <AgendaSection
+                days={agendaDays}
+                today={today}
+                tomorrow={tomorrowOf(today)}
+                onOpen={(event) => setSheet({ mode: 'detail', event })}
+                onCompleteTask={completeTask}
+                onPostponeTask={postponeTask}
+                onMoveSession={moveSessionToTomorrow}
+                onAddEvent={() => router.push('/calendar-event/create')}
+              />
             </FadeIn>
           </>
         )}

@@ -126,6 +126,11 @@ export function formatExamDate(value: ISODate): string {
   return `${date.getDate()} ${MONTH_NAMES[date.getMonth()]}`;
 }
 
+/** "14 marzo 2027" — a date far enough away that the year has to be said. */
+export function formatDayMonthYear(date: Date): string {
+  return `${date.getDate()} ${MONTH_NAMES[date.getMonth()]} ${date.getFullYear()}`;
+}
+
 /** "Giovedì 24 settembre" — the date line under Home's greeting. */
 export function formatFullDate(date = new Date()): string {
   const weekday = WEEKDAY_FULL[date.getDay() as Weekday];

@@ -14,8 +14,8 @@ import { hapticFor } from '@/components/ui/haptics';
 import { Icon } from '@/components/ui/icon';
 import { LoadingState } from '@/components/ui/loading-state';
 import { SuccessCheck } from '@/components/ui/success-check';
+import { DateField } from '@/components/ui/date-field';
 import { Text } from '@/components/ui/text';
-import { TextField } from '@/components/ui/text-field';
 import { Timer } from '@/components/ui/timer';
 import { AureyMark } from '@/components/ui/aurey-mark';
 import { useAureyContext } from '@/features/aurey/aurey-context';
@@ -35,8 +35,8 @@ import {
   type RescheduleResult,
 } from '@/services/sessions.service';
 import { getTopics, setTopicMastery } from '@/services/topics.service';
-import type { MasteryLevel, StudySession, Topic } from '@/types';
-import { formatDuration, fromDisplayDate, toDisplayDate } from '@/utils/date';
+import type { ISODate, MasteryLevel, StudySession, Topic } from '@/types';
+import { formatDuration, toDisplayDate } from '@/utils/date';
 
 type Screen =
   | 'loading'
@@ -78,7 +78,7 @@ export default function StudySessionScreen() {
   const [closingMessage, setClosingMessage] = useState<string | null>(null);
 
   const [editSheetOpen, setEditSheetOpen] = useState(false);
-  const [editDate, setEditDate] = useState('');
+  const [editDate, setEditDate] = useState<ISODate | null>(null);
   const [editError, setEditError] = useState<string | null>(null);
 
   // Aurey's "linguetta": closed by default, and whether opening it pauses
@@ -122,7 +122,7 @@ export default function StudySessionScreen() {
       setSession(found);
       setTopic(foundTopic);
       setCourseLabel(foundCourse?.name ?? foundExam?.name ?? 'Sessione di studio');
-      setEditDate(toDisplayDate(found.date));
+      setEditDate(found.date);
 
       if (found.status === 'skipped') setView('moved');
       else if (found.status === 'done') setView('rating'); // already answered elsewhere; shown read-only below
@@ -239,13 +239,16 @@ export default function StudySessionScreen() {
 
   const submitReschedule = async () => {
     if (!reschedule) return;
-    const iso = fromDisplayDate(editDate);
-    if (!iso) {
-      setEditError('Data non valida. Usa il formato GG/MM/AAAA.');
+    if (!editDate) {
+      setEditError('Scegli la nuova data.');
       return;
     }
-    await rescheduleSession(reschedule.session.id, iso);
-    setReschedule({ ...reschedule, to: iso, session: { ...reschedule.session, date: iso } });
+    await rescheduleSession(reschedule.session.id, editDate);
+    setReschedule({
+      ...reschedule,
+      to: editDate,
+      session: { ...reschedule.session, date: editDate },
+    });
     setEditError(null);
     setEditSheetOpen(false);
   };
@@ -317,7 +320,7 @@ export default function StudySessionScreen() {
             label="Modifica piano"
             variant="secondary"
             onPress={() => {
-              setEditDate(toDisplayDate(reschedule.to));
+              setEditDate(reschedule.to);
               setEditSheetOpen(true);
             }}
           />
@@ -327,13 +330,14 @@ export default function StudySessionScreen() {
           visible={editSheetOpen}
           onClose={() => setEditSheetOpen(false)}
           title="Sposta la sessione">
-          <TextField
+          <DateField
             label="Nuova data"
-            placeholder="GG/MM/AAAA"
             value={editDate}
-            onChangeText={setEditDate}
-            keyboardType="number-pad"
-            maxLength={10}
+            onChange={(picked) => {
+              setEditDate(picked);
+              setEditError(null);
+            }}
+            accessibilityLabel="Scegli la nuova data della sessione"
             error={editError}
           />
           <Button label="Salva" onPress={submitReschedule} />

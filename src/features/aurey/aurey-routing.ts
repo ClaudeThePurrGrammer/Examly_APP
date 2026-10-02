@@ -10,8 +10,10 @@ import type { AureyContext, AureyScreenContext, AureyThreadScope } from '@/featu
  */
 
 // Home shows Aurey in its own shortcut row, so the floating launcher there
-// was a second door to the same room, parked over the plan.
-const HIDDEN_EXACT = new Set(['/assistant', '/']);
+// was a second door to the same room, parked over the plan. Calendario and
+// its Agenda hide it too: both are read bottom-to-top and end in a list, and
+// the bubble parks itself exactly over the last rows of it.
+const HIDDEN_EXACT = new Set(['/assistant', '/', '/calendario', '/agenda']);
 const HIDDEN_PREFIXES = ['/onboarding', '/add/', '/calendar-event/', '/session/', '/quiz/'];
 
 /**
@@ -19,8 +21,9 @@ const HIDDEN_PREFIXES = ['/onboarding', '/add/', '/calendar-event/', '/session/'
  * quiz — asking Aurey for an answer mid-quiz would undercut the same
  * academic-honesty rule her own persona follows) hide the launcher. The
  * fullscreen `/assistant` view hides it too — you're already inside Aurey —
- * and so does Home, which names Aurey in its shortcut row. The other three
- * tabs keep the launcher: there it's the only way in.
+ * and so does Home, which names Aurey in its shortcut row, along with
+ * Calendario and Agenda, where it sat on top of the day's last events.
+ * Esami and Progressi keep the launcher: there it's the only way in.
  */
 export function isAureyHidden(pathname: string): boolean {
   if (HIDDEN_EXACT.has(pathname)) return true;

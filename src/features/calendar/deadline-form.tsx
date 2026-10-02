@@ -2,11 +2,18 @@ import { forwardRef, useImperativeHandle, useState } from 'react';
 import { View } from 'react-native';
 
 import { Chip } from '@/components/ui/chip';
+import { DateField } from '@/components/ui/date-field';
 import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
 import { useTheme } from '@/hooks/use-theme';
 import type { Course, ISODate } from '@/types';
-import { fromDisplayDate, toDisplayDate } from '@/utils/date';
+
+/**
+ * Which field an error belongs to. It used to be one bare string rendered
+ * under the date, so "Dai un titolo…" appeared beneath the wrong field and
+ * put the red ring on the wrong one.
+ */
+type FieldError = { field: 'title' | 'date'; message: string } | null;
 
 export type DeadlineFormSubmit = { title: string; date: ISODate; courseId?: string };
 
@@ -25,25 +32,24 @@ export const DeadlineForm = forwardRef<DeadlineFormHandle, DeadlineFormProps>(fu
 ) {
   const theme = useTheme();
   const [title, setTitle] = useState(initial?.title ?? '');
-  const [date, setDate] = useState(initial ? toDisplayDate(initial.date) : '');
+  const [date, setDate] = useState<ISODate | null>(initial?.date ?? null);
   const [courseId, setCourseId] = useState<string | null>(initial?.courseId ?? null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<FieldError>(null);
 
   const submit = () => {
     if (!title.trim()) {
-      setError('Dai un titolo alla scadenza.');
+      setError({ field: 'title', message: 'Dai un titolo alla scadenza.' });
       return;
     }
-    const iso = fromDisplayDate(date);
-    if (!iso) {
-      setError('Data non valida. Usa il formato GG/MM/AAAA.');
+    if (!date) {
+      setError({ field: 'date', message: 'Scegli la data della scadenza.' });
       return;
     }
 
-    onSubmit({ title: title.trim(), date: iso, courseId: courseId ?? undefined });
+    onSubmit({ title: title.trim(), date, courseId: courseId ?? undefined });
     if (!initial) {
       setTitle('');
-      setDate('');
+      setDate(null);
       setCourseId(null);
     }
     setError(null);
@@ -57,22 +63,27 @@ export const DeadlineForm = forwardRef<DeadlineFormHandle, DeadlineFormProps>(fu
         label="Titolo"
         placeholder="Es. Consegna progetto di Reti"
         value={title}
-        onChangeText={setTitle}
+        onChangeText={(text) => {
+          setTitle(text);
+          if (error?.field === 'title') setError(null);
+        }}
+        error={error?.field === 'title' ? error.message : null}
       />
-      <TextField
+      <DateField
         label="Data"
-        placeholder="GG/MM/AAAA"
         value={date}
-        onChangeText={setDate}
-        keyboardType="number-pad"
-        maxLength={10}
-        error={error}
+        onChange={(picked) => {
+          setDate(picked);
+          setError(null);
+        }}
+        accessibilityLabel="Scegli la data della scadenza"
+        error={error?.field === 'date' ? error.message : null}
       />
 
       {courses.length > 0 ? (
         <View style={{ gap: theme.spacing.sm }}>
-          <Text variant="label" tone="muted">
-            CORSO (FACOLTATIVO)
+          <Text variant="label" tone="muted" style={{ textTransform: 'uppercase' }}>
+            Corso (facoltativo)
           </Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
             {courses.map((course) => (

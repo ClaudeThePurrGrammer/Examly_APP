@@ -16,6 +16,12 @@ export type SkeletonProps = {
   width?: DimensionValue;
   height?: number;
   radius?: number;
+  /**
+   * `subtle` is for a block that repeats many times in one view — the 42 day
+   * cells of a month, say. At the default weight a grid of them reads as a
+   * wall of grey rather than as a page about to fill in.
+   */
+  tone?: 'default' | 'subtle';
 };
 
 /**
@@ -24,7 +30,7 @@ export type SkeletonProps = {
  * Opacity-only (no transform/layout involved), and static under reduced
  * motion instead of pulsing.
  */
-export function Skeleton({ width = '100%', height = 14, radius }: SkeletonProps) {
+export function Skeleton({ width = '100%', height = 14, radius, tone = 'default' }: SkeletonProps) {
   const theme = useTheme();
   const reducedMotion = useReducedMotion();
   const opacity = useSharedValue(reducedMotion ? 0.55 : 0.35);
@@ -50,7 +56,7 @@ export function Skeleton({ width = '100%', height = 14, radius }: SkeletonProps)
           width,
           height,
           borderRadius: radius ?? theme.radius.sm,
-          backgroundColor: theme.colors.textSubtle,
+          backgroundColor: tone === 'subtle' ? theme.colors.border : theme.colors.textSubtle,
         },
         animatedStyle,
       ]}

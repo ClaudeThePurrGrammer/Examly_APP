@@ -35,6 +35,13 @@ export type SwipeableRowProps = {
   leftAction?: SwipeAction;
   /** Revealed dragging right-to-left (e.g. "Rimanda", "Sposta a domani"). */
   rightAction?: SwipeAction;
+  /**
+   * What the row itself is painted with. It has to be opaque — the action
+   * sits behind it — so a row on a borderless list passes the page colour
+   * here instead of letting the default card tone give it an edge the rows
+   * beside it don't have.
+   */
+  background?: string;
 };
 
 const TRIGGER_DISTANCE = 96;
@@ -48,7 +55,7 @@ const TRIGGER_VELOCITY = 800;
  * back. Transform-only (`translateX`), so the row itself never re-layouts
  * while dragging — only the reveal views' opacity tracks progress.
  */
-export function SwipeableRow({ children, leftAction, rightAction }: SwipeableRowProps) {
+export function SwipeableRow({ children, leftAction, rightAction, background }: SwipeableRowProps) {
   const theme = useTheme();
   const reducedMotion = useReducedMotion();
   const translateX = useSharedValue(0);
@@ -152,7 +159,9 @@ export function SwipeableRow({ children, leftAction, rightAction }: SwipeableRow
       ) : null}
 
       <GestureDetector gesture={pan}>
-        <Animated.View style={[{ backgroundColor: theme.colors.card }, rowStyle]}>{children}</Animated.View>
+        <Animated.View style={[{ backgroundColor: background ?? theme.colors.card }, rowStyle]}>
+          {children}
+        </Animated.View>
       </GestureDetector>
     </View>
   );

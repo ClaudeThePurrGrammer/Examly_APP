@@ -26,7 +26,11 @@ const AUREY_BUBBLE_CLEARANCE = 76;
 export type ScreenScaffoldProps = {
   title: string;
   subtitle?: string;
-  /** Rendered top-right, always visible — never fades with the rest of the header. */
+  /**
+   * Rendered at the right-hand end of the title's own row — the same height as
+   * Home's "+", profile and settings buttons. It scrolls with the page but
+   * never fades, so it is either fully there or gone behind the bar.
+   */
   headerActions?: ReactNode;
   onRefresh?: () => void | Promise<void>;
   refreshing?: boolean;
@@ -61,6 +65,15 @@ export type ScreenScaffoldProps = {
  * scrolling past and the two sets of words fought each other. The page is
  * one tap deep from wherever you came from; it doesn't need to name itself
  * twice.
+ *
+ * `headerActions` sit on the title's own row, not up in the bar. In the bar
+ * they were vertically centred in 44pt below the status bar — about 20pt
+ * higher than Home's "+", which lives beside its greeting — so the same
+ * button sat at two different heights depending on the tab. On a tab root the
+ * title block therefore starts at `insets.top + spacing.xl`, exactly where
+ * Home's does, and the bar stays behind as the scroll backdrop it is. A
+ * pushed screen keeps the full bar height, because its back button is sitting
+ * in there and the title can't be allowed to run into it.
  */
 export function ScreenScaffold({
   title,
@@ -104,6 +117,10 @@ export function ScreenScaffold({
   }));
 
   const barHeight = insets.top + COMPACT_BAR_HEIGHT;
+  // At rest the bar is fully transparent, so content is free to start above
+  // its bottom edge: on a tab root it starts where Home's greeting starts.
+  // With a back button in the bar, it can't — hence the full bar height.
+  const headerTopPadding = showsBackButton ? barHeight : insets.top + theme.spacing.xl;
   // Room for Aurey's launcher, on the screens that show it. The bubble parks
   // bottom-right over whatever is there, so without this the last row of a
   // list — or an exam's "Costruisci piano di studio" — could never be
@@ -126,7 +143,7 @@ export function ScreenScaffold({
         style={{ flex: 1 }}
         contentContainerStyle={[
           {
-            paddingTop: barHeight,
+            paddingTop: headerTopPadding,
             paddingHorizontal: theme.spacing.xl,
             paddingBottom: bottomPadding,
             gap: theme.spacing.xl,
@@ -143,16 +160,29 @@ export function ScreenScaffold({
             />
           ) : undefined
         }>
-        <Animated.View style={[{ gap: theme.spacing.xs }, largeTitleStyle]}>
-          <Text variant="body" style={theme.typeScale.largeTitle}>
-            {title}
-          </Text>
-          {subtitle ? (
-            <Text variant="body" tone="muted">
-              {subtitle}
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: theme.spacing.sm }}>
+          {/* Only the words fade on scroll. The buttons stay solid and simply
+              travel up with the page until the opaque bar covers them —
+              a half-transparent button you can still press is worse than one
+              that has plainly left. */}
+          <Animated.View style={[{ flex: 1, gap: theme.spacing.xs }, largeTitleStyle]}>
+            <Text variant="body" style={theme.typeScale.largeTitle}>
+              {title}
             </Text>
+            {subtitle ? (
+              <Text variant="body" tone="muted">
+                {subtitle}
+              </Text>
+            ) : null}
+          </Animated.View>
+
+          {headerActions ? (
+            <View
+              style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
+              {headerActions}
+            </View>
           ) : null}
-        </Animated.View>
+        </View>
 
         {children}
       </Animated.ScrollView>
@@ -187,19 +217,6 @@ export function ScreenScaffold({
             </View>
           ) : null}
 
-          {headerActions ? (
-            <View
-              pointerEvents="box-none"
-              style={{
-                position: 'absolute',
-                right: theme.spacing.xl,
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: theme.spacing.sm,
-              }}>
-              {headerActions}
-            </View>
-          ) : null}
         </View>
       </View>
     </View>

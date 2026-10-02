@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { Chip } from '@/components/ui/chip';
 import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
+import { TimeField } from '@/components/ui/time-field';
 import { useTheme } from '@/hooks/use-theme';
 import type { Course, Weekday } from '@/types';
 import { WEEKDAY_LABELS, WEEK_MONDAY_FIRST, isValidTime } from '@/utils/date';
@@ -43,7 +44,7 @@ export const LessonForm = forwardRef<LessonFormHandle, LessonFormProps>(function
       return;
     }
     if (!isValidTime(startTime) || !isValidTime(endTime)) {
-      setError('Orario non valido. Usa il formato HH:MM, es. 09:00.');
+      setError('Scegli l’ora di inizio e quella di fine.');
       return;
     }
     if (endTime <= startTime) {
@@ -79,8 +80,8 @@ export const LessonForm = forwardRef<LessonFormHandle, LessonFormProps>(function
   return (
     <View style={{ gap: theme.spacing.md }}>
       <View style={{ gap: theme.spacing.sm }}>
-        <Text variant="label" tone="muted">
-          CORSO
+        <Text variant="label" tone="muted" style={{ textTransform: 'uppercase' }}>
+          Corso
         </Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
           {courses.map((course) => (
@@ -95,8 +96,8 @@ export const LessonForm = forwardRef<LessonFormHandle, LessonFormProps>(function
       </View>
 
       <View style={{ gap: theme.spacing.sm }}>
-        <Text variant="label" tone="muted">
-          GIORNO
+        <Text variant="label" tone="muted" style={{ textTransform: 'uppercase' }}>
+          Giorno
         </Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
           {WEEK_MONDAY_FIRST.map((day) => (
@@ -110,25 +111,31 @@ export const LessonForm = forwardRef<LessonFormHandle, LessonFormProps>(function
         </View>
       </View>
 
+      {/* Side by side, because start and end are read as one range. Each one
+          opens the platform's time picker rather than asking for HH:MM. */}
       <View style={{ flexDirection: 'row', gap: theme.spacing.md }}>
         <View style={{ flex: 1 }}>
-          <TextField
+          <TimeField
             label="Inizio"
-            placeholder="09:00"
             value={startTime}
-            onChangeText={setStartTime}
-            keyboardType="number-pad"
-            maxLength={5}
+            fallbackHour={9}
+            onChange={(picked) => {
+              setStartTime(picked);
+              setError(null);
+            }}
+            accessibilityLabel="Ora di inizio della lezione"
           />
         </View>
         <View style={{ flex: 1 }}>
-          <TextField
+          <TimeField
             label="Fine"
-            placeholder="11:00"
             value={endTime}
-            onChangeText={setEndTime}
-            keyboardType="number-pad"
-            maxLength={5}
+            fallbackHour={11}
+            onChange={(picked) => {
+              setEndTime(picked);
+              setError(null);
+            }}
+            accessibilityLabel="Ora di fine della lezione"
           />
         </View>
       </View>

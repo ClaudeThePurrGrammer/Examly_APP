@@ -17,7 +17,7 @@ import { BackButton } from '@/components/ui/back-button';
 import { AureyBubble } from '@/features/aurey/aurey-bubble';
 import { AureyPresenceProvider } from '@/features/aurey/aurey-presence';
 import { loadOnboardingStatus, useOnboardingStatus } from '@/features/onboarding/status-store';
-import { ThemeProvider } from '@/features/theme/theme-context';
+import { ThemeProvider, ThemeTransitionOverlay } from '@/features/theme/theme-context';
 import { useTheme } from '@/hooks/use-theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -123,6 +123,9 @@ function Navigation() {
               enabled explicitly with `showsBackButton`) — the native header
               must stay off or the screen shows two titles and two back arrows.
             */}
+            {/* Reached from Calendario's route card — its own ScreenScaffold
+                draws the title and the back arrow. */}
+            <Stack.Screen name="agenda" options={{ headerShown: false }} />
             <Stack.Screen name="materials" options={{ headerShown: false }} />
             <Stack.Screen name="settings" options={{ headerShown: false }} />
             <Stack.Screen name="profile" options={{ headerShown: false }} />
@@ -150,6 +153,10 @@ function Navigation() {
           decided centrally in `aurey-routing.ts`, from the URL alone.
         */}
         {onboarded ? <AureyBubble /> : null}
+
+        {/* Last child, so the light/dark wash covers the stack, the tab bar
+            and Aurey's bubble alike — see `theme-context.tsx`. */}
+        <ThemeTransitionOverlay />
         </AureyPresenceProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

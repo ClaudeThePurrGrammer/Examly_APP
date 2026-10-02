@@ -1,10 +1,17 @@
 import { forwardRef, useImperativeHandle, useState } from 'react';
 import { View } from 'react-native';
 
+import { DateField } from '@/components/ui/date-field';
 import { TextField } from '@/components/ui/text-field';
 import { useTheme } from '@/hooks/use-theme';
 import type { ISODate } from '@/types';
-import { fromDisplayDate, toDisplayDate } from '@/utils/date';
+
+/**
+ * Which field an error belongs to. It used to be one bare string rendered
+ * under the date, so "Dai un titolo…" appeared beneath the wrong field and
+ * put the red ring on the wrong one.
+ */
+type FieldError = { field: 'title' | 'date'; message: string } | null;
 
 export type TaskFormSubmit = { title: string; date: ISODate };
 
@@ -22,24 +29,23 @@ export const TaskForm = forwardRef<TaskFormHandle, TaskFormProps>(function TaskF
 ) {
   const theme = useTheme();
   const [title, setTitle] = useState(initial?.title ?? '');
-  const [date, setDate] = useState(initial ? toDisplayDate(initial.date) : '');
-  const [error, setError] = useState<string | null>(null);
+  const [date, setDate] = useState<ISODate | null>(initial?.date ?? null);
+  const [error, setError] = useState<FieldError>(null);
 
   const submit = () => {
     if (!title.trim()) {
-      setError('Dai un nome al promemoria.');
+      setError({ field: 'title', message: 'Dai un nome al promemoria.' });
       return;
     }
-    const iso = fromDisplayDate(date);
-    if (!iso) {
-      setError('Data non valida. Usa il formato GG/MM/AAAA.');
+    if (!date) {
+      setError({ field: 'date', message: 'Scegli la data del promemoria.' });
       return;
     }
 
-    onSubmit({ title: title.trim(), date: iso });
+    onSubmit({ title: title.trim(), date });
     if (!initial) {
       setTitle('');
-      setDate('');
+      setDate(null);
     }
     setError(null);
   };
@@ -52,16 +58,21 @@ export const TaskForm = forwardRef<TaskFormHandle, TaskFormProps>(function TaskF
         label="Cosa devi fare"
         placeholder="Es. Ritirare i libri in biblioteca"
         value={title}
-        onChangeText={setTitle}
+        onChangeText={(text) => {
+          setTitle(text);
+          if (error?.field === 'title') setError(null);
+        }}
+        error={error?.field === 'title' ? error.message : null}
       />
-      <TextField
+      <DateField
         label="Data"
-        placeholder="GG/MM/AAAA"
         value={date}
-        onChangeText={setDate}
-        keyboardType="number-pad"
-        maxLength={10}
-        error={error}
+        onChange={(picked) => {
+          setDate(picked);
+          setError(null);
+        }}
+        accessibilityLabel="Scegli la data del promemoria"
+        error={error?.field === 'date' ? error.message : null}
       />
     </View>
   );
