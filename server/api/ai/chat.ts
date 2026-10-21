@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 
 import { AI_GENERIC_ERROR, allowAIRequest, boundedText } from '../../lib/ai-guard';
+import { filterChatMessages } from '../../lib/validation';
 import { withCORS } from '../../lib/cors';
 import { GeminiOverloadedError, generateWithGemini } from '../../lib/gemini';
 
@@ -37,18 +38,20 @@ Regole non negoziabili:
 - Non hai accesso a materiale caricato dallo studente a meno che non te lo scriva nel messaggio.`;
 
 async function handler(req: VercelRequest, res: VercelResponse) {
-  // Nessuna chiamata al modello prima di aver superato il limite.
-  if (!(await allowAIRequest(req, res))) return;
+  const { messages: rawMessages, brief } = (req.body ?? {}) as { messages?: unknown; brief?: ChatBrief };
+  const messages = filterChatMessages(rawMessages);
 
-  const { messages, brief } = (req.body ?? {}) as { messages?: ChatMessage[]; brief?: ChatBrief };
-
-  if (!Array.isArray(messages) || messages.length === 0) {
+  // Validate first: a malformed request must not burn the caller's quota.
+  if (messages.length === 0) {
     res.status(400).json({ error: 'Richiesta non valida: nessun messaggio.' });
     return;
   }
 
+  // Nessuna chiamata al modello prima di aver superato il limite.
+  if (!(await allowAIRequest(req, res))) return; // 401/429 already sent
+
   const contextBlock = brief
-    ? `Contesto reale dello studente, usalo solo se pertinente alla domanda:\n${JSON.stringify(brief)}`
+    ? `Contesto reale dello studente, usalo solo se pertinente alla domanda:\n${JSON.stringify(brief).slice(0, 2000)}`
     : 'Nessun dato reale dello studente disponibile per questa domanda.';
 
   // Il numero di turni era limitato, la loro lunghezza no: dieci messaggi
@@ -70,6 +73,7 @@ async function handler(req: VercelRequest, res: VercelResponse) {
       prompt,
       maxOutputTokens: 2048,
       temperature: 0.7,
+      signal: AbortSignal.timeout(30_000),
     });
 
     res.status(200).json({ role: 'assistant', content: reply.trim() });

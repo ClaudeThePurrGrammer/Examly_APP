@@ -1,3 +1,4 @@
+import { isRealISODate } from '../validation';
 import { AUREY_ROUTE_DESCRIPTIONS, AUREY_ROUTE_KEYS, isAureyRouteKey } from './app-routes';
 
 /**
@@ -128,11 +129,10 @@ function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;
 }
 
-const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+/** Model output is untrusted: cap free text before it reaches the client. */
+const cap = (value: string) => value.slice(0, 200);
 
-function isISODateShape(value: unknown): value is string {
-  return typeof value === 'string' && ISO_DATE_RE.test(value);
-}
+const isISODateShape = isRealISODate;
 
 /**
  * Turns one Gemini function call into a structurally-valid proposed action
@@ -149,33 +149,40 @@ export function interpretAureyToolCall(call: AureyToolCall): AureyToolResult {
       if (!isNonEmptyString(args.examName) || !isNonEmptyString(args.courseName) || !isISODateShape(args.date)) {
         return { kind: 'invalid', reason: 'propose_add_exam: argomenti mancanti o malformati.' };
       }
-      return { kind: 'action', action: { type: 'add_exam', examName: args.examName, courseName: args.courseName, date: args.date } };
+      return { kind: 'action', action: { type: 'add_exam', examName: cap(args.examName), courseName: cap(args.courseName), date: args.date } };
 
     case 'propose_add_topic':
       if (!isNonEmptyString(args.topicTitle) || !isNonEmptyString(args.examName)) {
         return { kind: 'invalid', reason: 'propose_add_topic: argomenti mancanti o malformati.' };
       }
-      return { kind: 'action', action: { type: 'add_topic', topicTitle: args.topicTitle, examName: args.examName } };
+      return { kind: 'action', action: { type: 'add_topic', topicTitle: cap(args.topicTitle), examName: cap(args.examName) } };
 
     case 'propose_move_session':
       if (!isNonEmptyString(args.topicName) || !isISODateShape(args.newDate)) {
         return { kind: 'invalid', reason: 'propose_move_session: argomenti mancanti o malformati.' };
       }
-      return { kind: 'action', action: { type: 'move_session', topicName: args.topicName, newDate: args.newDate } };
+      return { kind: 'action', action: { type: 'move_session', topicName: cap(args.topicName), newDate: args.newDate } };
 
     case 'propose_start_session': {
       if (!isNonEmptyString(args.topicName)) {
         return { kind: 'invalid', reason: 'propose_start_session: argomenti mancanti o malformati.' };
       }
-      const durationMinutes = typeof args.durationMinutes === 'number' ? args.durationMinutes : undefined;
-      return { kind: 'action', action: { type: 'start_session', topicName: args.topicName, durationMinutes } };
+      let durationMinutes: number | undefined;
+      if (args.durationMinutes !== undefined && args.durationMinutes !== null) {
+        const d = args.durationMinutes;
+        if (typeof d !== 'number' || !Number.isInteger(d) || d < 5 || d > 240) {
+          return { kind: 'invalid', reason: 'propose_start_session: durationMinutes fuori range (5-240).' };
+        }
+        durationMinutes = d;
+      }
+      return { kind: 'action', action: { type: 'start_session', topicName: cap(args.topicName), durationMinutes } };
     }
 
     case 'propose_create_reminder':
       if (!isNonEmptyString(args.title) || !isISODateShape(args.date)) {
         return { kind: 'invalid', reason: 'propose_create_reminder: argomenti mancanti o malformati.' };
       }
-      return { kind: 'action', action: { type: 'create_reminder', title: args.title, date: args.date } };
+      return { kind: 'action', action: { type: 'create_reminder', title: cap(args.title), date: args.date } };
 
     case 'suggest_screen':
       if (!isNonEmptyString(args.routeKey) || !isAureyRouteKey(args.routeKey)) {

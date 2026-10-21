@@ -1,4 +1,9 @@
-import { FREE_DAILY_MESSAGE_LIMIT, PRO_DAILY_MESSAGE_LIMIT, RATE_LIMIT_PER_MINUTE } from './limits';
+import {
+  ANON_DAILY_MESSAGE_LIMIT,
+  FREE_DAILY_MESSAGE_LIMIT,
+  PRO_DAILY_MESSAGE_LIMIT,
+  RATE_LIMIT_PER_MINUTE,
+} from './limits';
 
 /**
  * Per-installId protection, checked before every call to Gemini. Uses the
@@ -11,15 +16,23 @@ import { FREE_DAILY_MESSAGE_LIMIT, PRO_DAILY_MESSAGE_LIMIT, RATE_LIMIT_PER_MINUT
  * until Upstash is added.
  */
 
-export type AureyPlan = 'free' | 'pro';
+export type AureyPlan = 'free' | 'pro' | 'anon';
 
 export type RateLimitResult =
   | { allowed: true }
-  | { allowed: false; reason: 'per-minute' | 'daily'; retryAfterSeconds: number };
+  | { allowed: false; reason: 'per-minute' | 'daily' | 'unavailable'; retryAfterSeconds: number };
 
 const UPSTASH_URL = process.env.UPSTASH_REDIS_REST_URL;
 const UPSTASH_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
 const hasUpstash = Boolean(UPSTASH_URL && UPSTASH_TOKEN);
+
+/**
+ * In production without Upstash the in-memory counters are per-instance and
+ * reset on cold start, i.e. effectively no limit: fail closed (503) instead
+ * of silently serving unmetered Gemini calls.
+ */
+const misconfiguredProd = (process.env.VERCEL_ENV ?? process.env.NODE_ENV) === 'production' && !hasUpstash;
+if (misconfiguredProd) console.error('[rate-limit] UPSTASH_REDIS_REST_* mancanti in produzione: richieste AI rifiutate (503).');
 
 /** Whether counters are durable/shared (Upstash) or best-effort per-instance (in-memory). Surfaced for metrics only. */
 export const usingDurableRateLimit = hasUpstash;
@@ -119,6 +132,7 @@ export async function checkRateLimit(
   perMinute: number,
   perDay: number,
 ): Promise<RateLimitResult> {
+  if (misconfiguredProd) return { allowed: false, reason: 'unavailable', retryAfterSeconds: 60 };
   const minuteCount = await incrWithWindow(`${scope}:rl:min:${identity}:${currentMinuteBucket()}`, 70);
   if (minuteCount > perMinute) {
     return { allowed: false, reason: 'per-minute', retryAfterSeconds: 60 };
@@ -134,17 +148,19 @@ export async function checkRateLimit(
 
 /**
  * Checks and records one request against the per-minute and daily-per-plan
- * limits for an installId. Call once per request, before calling Gemini —
+ * limits for an identity (`user:<id>`, `install:<id>` or `ip:<ip>`). Call once per request, before calling Gemini —
  * a request that fails a limit must never reach the model.
  */
-export async function checkAureyRateLimit(installId: string, plan: AureyPlan): Promise<RateLimitResult> {
-  const minuteCount = await incrWithWindow(`aurey:rl:min:${installId}:${currentMinuteBucket()}`, 70);
+export async function checkAureyRateLimit(identity: string, plan: AureyPlan): Promise<RateLimitResult> {
+  if (misconfiguredProd) return { allowed: false, reason: 'unavailable', retryAfterSeconds: 60 };
+  const minuteCount = await incrWithWindow(`aurey:rl:min:${identity}:${currentMinuteBucket()}`, 70);
   if (minuteCount > RATE_LIMIT_PER_MINUTE) {
     return { allowed: false, reason: 'per-minute', retryAfterSeconds: 60 };
   }
 
-  const dailyLimit = plan === 'pro' ? PRO_DAILY_MESSAGE_LIMIT : FREE_DAILY_MESSAGE_LIMIT;
-  const dailyCount = await incrWithWindow(`aurey:rl:day:${installId}:${currentDayBucket()}`, 26 * 60 * 60);
+  const dailyLimit =
+    plan === 'pro' ? PRO_DAILY_MESSAGE_LIMIT : plan === 'free' ? FREE_DAILY_MESSAGE_LIMIT : ANON_DAILY_MESSAGE_LIMIT;
+  const dailyCount = await incrWithWindow(`aurey:rl:day:${identity}:${currentDayBucket()}`, 26 * 60 * 60);
   if (dailyCount > dailyLimit) {
     return { allowed: false, reason: 'daily', retryAfterSeconds: secondsUntilNextUtcDay() };
   }

@@ -1,0 +1,62 @@
+import type { VercelRequest, VercelResponse } from '@vercel/node';
+
+/** Fake response recording everything a handler does to it. */
+export function fakeRes() {
+  const r = {
+    statusCode: 0,
+    body: undefined as unknown,
+    headers: {} as Record<string, string>,
+    writeHeadCalls: [] as unknown[][],
+    written: [] as string[],
+    ended: false,
+    headersSent: false,
+    status(code: number) {
+      r.statusCode = code;
+      return r;
+    },
+    json(b: unknown) {
+      r.body = b;
+      return r;
+    },
+    setHeader(k: string, v: string) {
+      r.headers[k] = v;
+      return r;
+    },
+    writeHead(...args: unknown[]) {
+      r.writeHeadCalls.push(args);
+      r.headersSent = true;
+      return r;
+    },
+    write(s: string) {
+      r.written.push(s);
+      return true;
+    },
+    end() {
+      r.ended = true;
+      return r;
+    },
+  };
+  return r;
+}
+
+export function fakeReq(opts: { headers?: Record<string, string>; body?: unknown; method?: string } = {}) {
+  return {
+    method: opts.method ?? 'POST',
+    headers: { 'x-real-ip': '9.9.9.9', ...(opts.headers ?? {}) },
+    body: opts.body ?? {},
+    on() {},
+  } as unknown as VercelRequest;
+}
+
+export const asRes = (r: ReturnType<typeof fakeRes>) => r as unknown as VercelResponse;
+
+/** Mocks Date.now; the returned tick() moves the clock past the 70 s per-minute window. */
+export function makeClock(mockFn: (impl: () => number) => void) {
+  let t = Date.now();
+  mockFn(() => t);
+  return () => {
+    t += 61_000;
+  };
+}
+
+export const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status });

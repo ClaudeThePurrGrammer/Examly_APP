@@ -42,7 +42,7 @@ is left exactly as it was; nothing was removed.
   context: AureyContext | null,   // see src/features/aurey/aurey.types.ts — already reduced client-side, never the raw database
   mode: 'study' | 'app',          // 'app' forces the app guide into the prompt; the server also detects an app question from the text itself either way
   installId: string,              // anonymous, per-device — see "Rate limiting"
-  plan?: 'free' | 'pro',          // defaults to 'free' — see "Quote" below for why this isn't trusted yet
+  plan?: 'free' | 'pro',          // ignored: the plan comes from the verified Bearer token, see "Autenticazione e piano"
   stream?: boolean,                // defaults to true
 }
 ```
@@ -89,12 +89,14 @@ name and interface strings, never her instructions.
 
 ### Rate limiting
 
-Every request first calls `checkAureyRateLimit(installId, plan)`
+Every request first calls `checkAureyRateLimit(identity, plan)`
 (`lib/aurey/rate-limit.ts`), which enforces two windows per installId:
 
 - **Per minute** — `AUREY_RATE_LIMIT_PER_MINUTE` (default 8).
-- **Per day** — `AUREY_FREE_DAILY_LIMIT` / `AUREY_PRO_DAILY_LIMIT` (default
-  30 / 300), chosen by the request's `plan` field.
+- **Per day** — `AUREY_ANON_DAILY_LIMIT` / `AUREY_FREE_DAILY_LIMIT` /
+  `AUREY_PRO_DAILY_LIMIT` (default 10 / 30 / 100), chosen by the caller's
+  verified plan (see "Autenticazione e piano"). The other four AI endpoints
+  use `AI_DAILY_LIMIT_ANON` / `_FREE` / `_PRO` (20 / 200 / 200).
 
 A request that fails either gets `429` with a clear Italian message and a
 `Retry-After` header — it never reaches Gemini.
@@ -115,17 +117,24 @@ so it's real protection against a single accidental retry loop, not a hard
 guarantee against abuse. Add Upstash before relying on the limits for
 anything beyond your own testing.
 
-### Quote (Free vs Pro)
+### Autenticazione e piano
 
-The request's `plan` field is **not trusted** — the app sends it today, but
-nothing yet proves a student is actually on the plan they claim. Treat the
-current `plan` flag as a convenience default, not access control: bumping it
-client-side does nothing malicious (worst case, someone gives themselves the
-Pro daily limit), so this is safe to ship now, but it isn't real billing
-enforcement. It becomes trustworthy once the project adds authentication —
-planned as **Supabase**, a later phase of this project — at which point
-`plan` should be looked up server-side from the authenticated user's row
-instead of read from the request body.
+`lib/auth.ts`. `Authorization: Bearer <jwt Supabase>` is verified with
+`GET {SUPABASE_URL}/auth/v1/user`; the identity becomes `user:<id>` and the plan
+is read from `subscriptions` (PostgREST, service-role key, cached 60 s): `pro`
+only if `plan='pro'`, `status` is `active`/`trialing` and `current_period_end`
+is null or in the future. Missing row, expired row or DB error means `free`;
+without `SUPABASE_*` everyone is `free`/anonymous. The body's `plan` is ignored.
+
+- Token present but invalid/expired: `401 {code:'auth_invalid'}`, never an
+  anonymous fallback. Token that cannot be verified (Supabase down or not
+  configured): `503 {code:'auth_unavailable'}`.
+- No token: anonymous (`install:`/`ip:` identity, lowest quota), unless
+  `AUTH_REQUIRED=1`, which answers `401 {code:'auth_required'}`.
+- 429 responses carry `code: 'rate_limited' | 'daily_quota'`.
+
+Anonymous limits are only as strong as an installId or an IP; real
+enforcement needs `AUTH_REQUIRED=1`.
 
 ### Limits and timeouts
 
@@ -136,7 +145,9 @@ All configurable via env vars, defaults in `lib/aurey/limits.ts`:
 | `AUREY_MAX_MESSAGE_LENGTH` | 4000 | Max characters per message; a longer one gets `413` before anything is sent to Gemini. |
 | `AUREY_MAX_HISTORY_MESSAGES` | 12 | Oldest turns beyond this are dropped server-side, not summarized. |
 | `AUREY_RATE_LIMIT_PER_MINUTE` | 8 | See "Rate limiting". |
-| `AUREY_FREE_DAILY_LIMIT` / `AUREY_PRO_DAILY_LIMIT` | 30 / 300 | See "Quote". |
+| `AUREY_ANON_DAILY_LIMIT` / `AUREY_FREE_DAILY_LIMIT` / `AUREY_PRO_DAILY_LIMIT` | 10 / 30 / 100 | See "Rate limiting". |
+| `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | unset | Auth + plan lookup. Vercel only: never in the client, never committed. |
+| `AUTH_REQUIRED` | off | `1` rejects calls without a token (401). |
 | `AUREY_GEMINI_TIMEOUT_MS` | 30000 | Gemini has this long to answer (streaming or not) before the request is aborted and the student sees a clear Italian timeout message. |
 
 ### Nessun log del contenuto
@@ -269,7 +280,7 @@ while leaving the door open to extend it later without changing the
   in this repo, never in `app.json`, never in any `EXPO_PUBLIC_*` variable
   (anything prefixed `EXPO_PUBLIC_` **does** end up in the client bundle —
   never put a secret behind that prefix). The same goes for
-  `UPSTASH_REDIS_REST_TOKEN` if you add it.
+  `UPSTASH_REDIS_REST_TOKEN` and `SUPABASE_SERVICE_ROLE_KEY` (which bypasses RLS).
 - `.env` is git-ignored. `.env.example` documents variable *names* only.
 - CORS is permissive (`Access-Control-Allow-Origin: *`) because the primary
   client is a native app, not a browser page — CORS doesn't protect a public,
@@ -277,5 +288,5 @@ while leaving the door open to extend it later without changing the
   limit above, not CORS.
 - `installId` is anonymous and client-generated (`src/services/install-id.ts`)
   — it identifies a device for rate-limiting only, never a person. Don't
-  treat it as an auth token; see "Quote" above for what *would* make `plan`
-  trustworthy.
+  treat it as an auth token; see "Autenticazione e piano" above for how the plan
+  is determined.

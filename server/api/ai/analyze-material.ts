@@ -30,15 +30,15 @@ const RESPONSE_SCHEMA = {
 const MAX_CHARS = 20_000;
 
 async function handler(req: VercelRequest, res: VercelResponse) {
-  // Nessuna chiamata al modello prima di aver superato il limite.
-  if (!(await allowAIRequest(req, res))) return;
-
   const { text } = (req.body ?? {}) as { text?: string };
 
   if (typeof text !== 'string' || text.trim().length < 20) {
     res.status(400).json({ error: 'Incolla almeno qualche riga di materiale da analizzare.' });
     return;
   }
+
+  // Nessuna chiamata al modello prima di aver superato il limite.
+  if (!(await allowAIRequest(req, res))) return; // 401/429 already sent
 
   const trimmed = text.slice(0, MAX_CHARS);
 
@@ -59,6 +59,7 @@ ${trimmed}
       prompt,
       responseSchema: RESPONSE_SCHEMA,
       maxOutputTokens: 3072,
+      signal: AbortSignal.timeout(30_000),
     });
 
     const parsed = parseJSONResponse<{

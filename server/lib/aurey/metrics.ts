@@ -15,7 +15,7 @@ export type AureyMetricEvent =
   | 'tool_call_invalid';
 
 export type AureyMetricFields = {
-  plan?: 'free' | 'pro';
+  plan?: 'free' | 'pro' | 'anon';
   mode?: 'study' | 'app';
   stream?: boolean;
   historyLength?: number;

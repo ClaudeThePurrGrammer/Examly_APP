@@ -3,6 +3,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { AI_GENERIC_ERROR, allowAIRequest, boundedText } from '../../lib/ai-guard';
 import { withCORS } from '../../lib/cors';
 import { generateWithGemini, parseJSONResponse } from '../../lib/gemini';
+import { clampNum } from '../../lib/validation';
 
 /**
  * POST /api/ai/quiz
@@ -31,9 +32,6 @@ const RESPONSE_SCHEMA = {
 type RawQuestion = { prompt: string; choices: string[]; correctChoiceIndex: number };
 
 async function handler(req: VercelRequest, res: VercelResponse) {
-  // Nessuna chiamata al modello prima di aver superato il limite.
-  if (!(await allowAIRequest(req, res))) return;
-
   const { topicTitle, masteryPercent, questionCount } = (req.body ?? {}) as {
     topicTitle?: string;
     masteryPercent?: number;
@@ -48,10 +46,15 @@ async function handler(req: VercelRequest, res: VercelResponse) {
     return;
   }
 
-  const count = Math.min(Math.max(Math.round(questionCount ?? 5), 1), 10);
+  // Nessuna chiamata al modello prima di aver superato il limite.
+  if (!(await allowAIRequest(req, res))) return; // 401/429 already sent
+
+  // A non-numeric value would otherwise reach the prompt as "NaN" (or free text).
+  const count = Math.round(clampNum(questionCount, 1, 10) ?? 5);
+  const mastery = Math.round(clampNum(masteryPercent, 0, 100) ?? 0);
 
   const prompt = `Genera esattamente ${count} domande a risposta multipla, in italiano, sull'argomento universitario "${title}".
-Lo studente ha una preparazione stimata del ${masteryPercent ?? 0}% su questo argomento: se è bassa privilegia i fondamenti, se è alta rendi almeno metà delle domande più impegnative.
+Lo studente ha una preparazione stimata del ${mastery}% su questo argomento: se è bassa privilegia i fondamenti, se è alta rendi almeno metà delle domande più impegnative.
 Ogni domanda ha esattamente 4 opzioni, di cui una sola corretta e chiaramente distinguibile dalle altre. "correctChoiceIndex" è l'indice (0-3) dell'opzione corretta in "choices".
 Le domande devono essere tecnicamente accurate e senza ambiguità.`;
 
@@ -62,6 +65,7 @@ Le domande devono essere tecnicamente accurate e senza ambiguità.`;
       prompt,
       responseSchema: RESPONSE_SCHEMA,
       maxOutputTokens: 4096,
+      signal: AbortSignal.timeout(30_000),
     });
 
     const parsed = parseJSONResponse<RawQuestion[]>(text);

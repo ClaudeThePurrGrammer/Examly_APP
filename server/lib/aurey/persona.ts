@@ -25,7 +25,8 @@ export type PersonaStudentContext = {
 };
 
 function str(value: unknown): string | null {
-  return typeof value === 'string' && value.trim().length > 0 ? value : null;
+  // Capped: every string here is interpolated into the system prompt.
+  return typeof value === 'string' && value.trim().length > 0 ? value.slice(0, 200) : null;
 }
 
 function num(value: unknown): number | null {
@@ -79,7 +80,10 @@ export function normalizePersonaContext(raw: unknown, plan: 'free' | 'pro'): Per
     : [];
 
   const todaysPlan = Array.isArray(value.todaysPlan)
-    ? value.todaysPlan.filter((item): item is string => typeof item === 'string').slice(0, 10)
+    ? value.todaysPlan
+        .filter((item): item is string => typeof item === 'string')
+        .slice(0, 10)
+        .map((item) => item.slice(0, 200))
     : [];
 
   return {

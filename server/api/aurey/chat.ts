@@ -5,6 +5,9 @@ import { logAureyMetric } from '../../lib/aurey/metrics';
 import { GEMINI_TIMEOUT_MS, MAX_HISTORY_MESSAGES, MAX_MESSAGE_LENGTH } from '../../lib/aurey/limits';
 import { buildAureySystemPrompt, normalizePersonaContext, type AureyMode } from '../../lib/aurey/persona';
 import { checkAureyRateLimit, usingDurableRateLimit, type AureyPlan } from '../../lib/aurey/rate-limit';
+import { authenticate } from '../../lib/ai-guard';
+import { identityOf, planOf } from '../../lib/auth';
+import { filterChatMessages } from '../../lib/validation';
 import { withCORS } from '../../lib/cors';
 import { GeminiOverloadedError, generateWithGeminiTools, streamWithGemini } from '../../lib/gemini';
 
@@ -30,19 +33,8 @@ type RequestBody = {
   context?: unknown;
   mode?: AureyMode;
   installId?: string;
-  plan?: AureyPlan;
   stream?: boolean;
 };
-
-const MAX_INSTALL_ID_LENGTH = 128;
-
-function isValidInstallId(value: unknown): value is string {
-  return typeof value === 'string' && value.length > 0 && value.length <= MAX_INSTALL_ID_LENGTH;
-}
-
-function isValidPlan(value: unknown): value is AureyPlan {
-  return value === 'free' || value === 'pro';
-}
 
 function isValidMode(value: unknown): value is AureyMode {
   return value === 'study' || value === 'app';
@@ -62,22 +54,24 @@ async function handler(req: VercelRequest, res: VercelResponse) {
   const startedAt = Date.now();
   const body = (req.body ?? {}) as RequestBody;
 
-  const messages = Array.isArray(body.messages) ? body.messages : null;
-  const installId = body.installId;
-  const plan: AureyPlan = isValidPlan(body.plan) ? body.plan : 'free';
+  const messages = filterChatMessages(body.messages);
+
+  // Auth first, before any validation work or streaming header: a 401 must be a plain JSON response.
+  // A malformed installId falls back to the IP (inside requireUser) so it can't mint fresh quota buckets.
+  const auth = await authenticate(req, res);
+  if (!auth) return;
+  const identity = identityOf(auth);
+  // The plan comes from the verified context, never from the request body.
+  const plan: AureyPlan = planOf(auth);
   const mode: AureyMode = isValidMode(body.mode) ? body.mode : 'study';
   const wantsStream = body.stream !== false;
 
-  if (!messages || messages.length === 0) {
+  if (messages.length === 0) {
     res.status(400).json({ error: 'Richiesta non valida: nessun messaggio.' });
     return;
   }
-  if (!isValidInstallId(installId)) {
-    res.status(400).json({ error: 'Richiesta non valida: installId mancante o non valido.' });
-    return;
-  }
   const hasOversizedMessage = messages.some(
-    (message) => typeof message.content !== 'string' || message.content.length > MAX_MESSAGE_LENGTH,
+    (message) => message.content.length > MAX_MESSAGE_LENGTH,
   );
   if (hasOversizedMessage) {
     res.status(413).json({ error: `Messaggio troppo lungo: il limite è ${MAX_MESSAGE_LENGTH} caratteri.` });
@@ -86,15 +80,22 @@ async function handler(req: VercelRequest, res: VercelResponse) {
 
   logAureyMetric('request_received', { plan, mode, stream: wantsStream, historyLength: messages.length });
 
-  const rateLimit = await checkAureyRateLimit(installId, plan);
+  const rateLimit = await checkAureyRateLimit(identity, plan);
+  if (!rateLimit.allowed && rateLimit.reason === 'unavailable') {
+    res.status(503).json({ error: UNREACHABLE_MESSAGE });
+    return;
+  }
   if (!rateLimit.allowed) {
     logAureyMetric('rate_limited', { plan, reason: rateLimit.reason, durable: usingDurableRateLimit });
     res.setHeader('Retry-After', String(rateLimit.retryAfterSeconds));
     res.status(429).json({
       error:
         rateLimit.reason === 'daily'
-          ? `Hai raggiunto il numero di messaggi disponibili oggi per Aurey (piano ${plan === 'pro' ? 'Pro' : 'Free'}). Riprova domani.`
+          ? plan === 'anon'
+            ? 'Hai raggiunto il numero di messaggi disponibili oggi per Aurey. Accedi per averne di più.'
+            : `Hai raggiunto il numero di messaggi disponibili oggi per Aurey (piano ${plan === 'pro' ? 'Pro' : 'Free'}). Riprova domani.`
           : 'Troppe richieste ad Aurey in poco tempo: aspetta un momento e riprova.',
+      code: rateLimit.reason === 'daily' ? 'daily_quota' : 'rate_limited',
       reason: rateLimit.reason,
       retryAfterSeconds: rateLimit.retryAfterSeconds,
     });
@@ -103,7 +104,7 @@ async function handler(req: VercelRequest, res: VercelResponse) {
 
   const trimmedMessages = messages.slice(-MAX_HISTORY_MESSAGES);
   const lastUserMessage = [...trimmedMessages].reverse().find((message) => message.role === 'user')?.content ?? '';
-  const context = normalizePersonaContext(body.context, plan);
+  const context = normalizePersonaContext(body.context, plan === 'pro' ? 'pro' : 'free');
   const systemInstruction = buildAureySystemPrompt({ mode, context, lastUserMessage });
   const prompt = buildPrompt(trimmedMessages);
 

@@ -1,8 +1,9 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 
-import { AI_GENERIC_ERROR, allowAIRequest } from '../../lib/ai-guard';
+import { AI_GENERIC_ERROR, allowAIRequest, boundedText } from '../../lib/ai-guard';
 import { withCORS } from '../../lib/cors';
 import { generateWithGemini, parseJSONResponse } from '../../lib/gemini';
+import { clampNum } from '../../lib/validation';
 
 /**
  * POST /api/ai/plan
@@ -44,39 +45,45 @@ const RESPONSE_SCHEMA = {
 };
 
 async function handler(req: VercelRequest, res: VercelResponse) {
-  // Nessuna chiamata al modello prima di aver superato il limite.
-  if (!(await allowAIRequest(req, res))) return;
-
   const body = req.body as Partial<PlanRequestBody> | undefined;
 
-  if (!body || typeof body.examName !== 'string' || !Array.isArray(body.tasks)) {
+  const examName = boundedText(body?.examName, 200);
+  const daysLeft = clampNum(body?.daysLeft, -3650, 3650);
+  const availableMinutes = clampNum(body?.availableMinutes, 0, 1440);
+  const remainingTopicsCount = clampNum(body?.remainingTopicsCount, 0, 1000);
+
+  // Il piano reale ha al massimo quattro attivita': accettarne un numero
+  // illimitato lasciava al corpo della richiesta decidere il costo.
+  const tasks = Array.isArray(body?.tasks) ? body.tasks.slice(0, 8) : null;
+  const taskLines = tasks?.map((task, i) => {
+    const duration = clampNum(task?.durationMinutes, 0, 600);
+    const mastery = clampNum(task?.masteryPercent, 0, 100);
+    if (duration === null || mastery === null) return null;
+    return `${(clampNum(task.index, 0, 50) ?? i) + 1}. "${String(task.topicTitle ?? '').slice(0, 200)}" — ${duration} min, preparazione ${mastery}%${
+      task.wasSkippedBefore === true ? ', sessione precedente saltata' : ''
+    }`;
+  });
+
+  // Validate first: a malformed request (null task, NaN, ...) must be a 400 that costs no quota.
+  if (!examName || daysLeft === null || availableMinutes === null || remainingTopicsCount === null || !tasks || !taskLines || taskLines.includes(null)) {
     res.status(400).json({ error: 'Richiesta non valida.' });
     return;
   }
 
-  // Il piano reale ha al massimo quattro attivita': accettarne un numero
-  // illimitato lasciava al corpo della richiesta decidere il costo.
-  const taskLines = body.tasks
-    .slice(0, 8)
-    .map(
-      (task) =>
-        `${task.index + 1}. "${String(task.topicTitle ?? '').slice(0, 200)}" — ${task.durationMinutes} min, preparazione ${task.masteryPercent}%${
-          task.wasSkippedBefore ? ', sessione precedente saltata' : ''
-        }`,
-    )
-    .join('\n');
+  // Nessuna chiamata al modello prima di aver superato il limite.
+  if (!(await allowAIRequest(req, res))) return; // 401/429 already sent
 
-  const prompt = `Uno studente universitario ha l'esame di "${body.examName}" tra ${body.daysLeft} giorni e ha ${body.availableMinutes} minuti disponibili ora.
+  const prompt = `Uno studente universitario ha l'esame di "${examName}" tra ${daysLeft} giorni e ha ${availableMinutes} minuti disponibili ora.
 Il piano di studio per oggi (già deciso, non modificarlo, non cambiare i minuti) è:
-${taskLines}
+${taskLines.join('\n')}
 
-Argomenti dell'esame ancora da consolidare in totale: ${body.remainingTopicsCount}. Il piano di oggi ${
-    body.coveredAllRemaining ? 'copre' : 'non copre'
+Argomenti dell'esame ancora da consolidare in totale: ${remainingTopicsCount}. Il piano di oggi ${
+    body?.coveredAllRemaining ? 'copre' : 'non copre'
   } tutti questi argomenti.
 
 Scrivi, in italiano:
 1. "reply": una riga che reagisce al tempo disponibile (es. "Bastano. Ecco cosa darei priorità." se il tempo basta bene; onesta se è poco, stretto o abbondante).
-2. "taskRationales": esattamente ${body.tasks.length} righe, una per attività elencata sopra, IN ORDINE, che spiegano perché conta ora (usa mastery, avvicinarsi all'esame, o sessione saltata quando rilevante).
+2. "taskRationales": esattamente ${tasks.length} righe, una per attività elencata sopra, IN ORDINE, che spiegano perché conta ora (usa mastery, avvicinarsi all'esame, o sessione saltata quando rilevante).
 3. "consideredFactors": 2-4 righe brevi su cosa hai considerato per questo piano.
 
 Non inventare esami, argomenti o numeri diversi da quelli forniti.`;
@@ -88,6 +95,7 @@ Non inventare esami, argomenti o numeri diversi da quelli forniti.`;
       prompt,
       responseSchema: RESPONSE_SCHEMA,
       maxOutputTokens: 2048,
+      signal: AbortSignal.timeout(30_000),
     });
 
     const parsed = parseJSONResponse<{

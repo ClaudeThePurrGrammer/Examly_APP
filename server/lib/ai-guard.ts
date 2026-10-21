@@ -1,5 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 
+import { identityOf, planOf, requireUser, type AuthContext } from './auth';
+import { AI_DAILY_LIMIT_ANON, AI_DAILY_LIMIT_FREE, AI_DAILY_LIMIT_PRO, envInt } from './aurey/limits';
 import { checkRateLimit } from './aurey/rate-limit';
 
 /**
@@ -13,60 +15,61 @@ import { checkRateLimit } from './aurey/rate-limit';
  * `/api/aurey/chat` already had its own limiter; this is the same idea for
  * the rest.
  *
- * Identity: the installId the app sends when it has one, otherwise the
- * caller's IP. Neither is trustworthy on its own — an installId is
- * client-generated and an IP is shared — so this raises the cost of abuse
- * rather than making it impossible. Real authentication is the next step,
- * and is the only thing that actually closes the hole.
+ * Identity: the Supabase user when a valid Bearer token is sent (see
+ * auth.ts), otherwise the installId or the caller's IP. Anonymous identities
+ * are not trustworthy on their own (an installId is client-generated, an IP
+ * is shared), so they get the lowest daily quota; AUTH_REQUIRED=1 closes the
+ * anonymous path entirely.
  */
-
-function envInt(name: string, fallback: number): number {
-  const raw = process.env[name];
-  if (!raw) return fallback;
-  const parsed = Number.parseInt(raw, 10);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
-}
 
 /** Requests per minute per caller, across all four endpoints. */
 export const AI_RATE_LIMIT_PER_MINUTE = envInt('AI_RATE_LIMIT_PER_MINUTE', 10);
-/** Requests per day per caller, across all four endpoints. */
-export const AI_RATE_LIMIT_PER_DAY = envInt('AI_RATE_LIMIT_PER_DAY', 200);
 /** Longest text accepted in any single field of a request body. */
 export const AI_MAX_FIELD_LENGTH = envInt('AI_MAX_FIELD_LENGTH', 20_000);
 
-function callerIdentity(req: VercelRequest): string {
-  const body = (req.body ?? {}) as { installId?: unknown };
-  if (typeof body.installId === 'string' && body.installId.length > 0 && body.installId.length <= 128) {
-    return `install:${body.installId}`;
+/**
+ * Resolves who is calling. Returns null when a 401/503 has already been sent
+ * (bad/expired token, or AUTH_REQUIRED without one): the handler must return.
+ * Must run before anything is written to the response (Aurey streams).
+ */
+export async function authenticate(req: VercelRequest, res: VercelResponse): Promise<AuthContext | null> {
+  const auth = await requireUser(req);
+  if (auth.kind === 'denied') {
+    res.status(auth.status).json(auth.body);
+    return null;
   }
-
-  const forwarded = req.headers['x-forwarded-for'];
-  const ip = Array.isArray(forwarded) ? forwarded[0] : (forwarded ?? '').split(',')[0]?.trim();
-  return `ip:${ip || 'sconosciuto'}`;
+  return auth;
 }
 
 /**
- * Returns true when the request may proceed. When it returns false the
- * response has already been sent and the handler must return immediately.
+ * Returns the caller's AuthContext when the request may proceed, or null
+ * when the 401/429/503 response has already been sent and the handler must
+ * return immediately.
  */
-export async function allowAIRequest(req: VercelRequest, res: VercelResponse): Promise<boolean> {
-  const result = await checkRateLimit(
-    'ai',
-    callerIdentity(req),
-    AI_RATE_LIMIT_PER_MINUTE,
-    AI_RATE_LIMIT_PER_DAY,
-  );
+export async function allowAIRequest(req: VercelRequest, res: VercelResponse): Promise<AuthContext | null> {
+  const ctx = await authenticate(req, res);
+  if (!ctx) return null;
 
-  if (result.allowed) return true;
+  const plan = planOf(ctx);
+  const perDay = plan === 'pro' ? AI_DAILY_LIMIT_PRO : plan === 'free' ? AI_DAILY_LIMIT_FREE : AI_DAILY_LIMIT_ANON;
+  const result = await checkRateLimit('ai', identityOf(ctx), AI_RATE_LIMIT_PER_MINUTE, perDay);
+
+  if (result.allowed) return ctx;
+
+  if (result.reason === 'unavailable') {
+    res.status(503).json({ error: AI_GENERIC_ERROR });
+    return null;
+  }
 
   res.setHeader('Retry-After', String(result.retryAfterSeconds));
+  const perMinute = result.reason === 'per-minute';
   res.status(429).json({
-    error:
-      result.reason === 'per-minute'
-        ? 'Troppe richieste in poco tempo. Riprova tra un minuto.'
-        : 'Hai raggiunto il limite di richieste per oggi.',
+    error: perMinute
+      ? 'Troppe richieste in poco tempo. Riprova tra un minuto.'
+      : 'Hai raggiunto il limite di richieste per oggi.',
+    code: perMinute ? 'rate_limited' : 'daily_quota',
   });
-  return false;
+  return null;
 }
 
 /**
