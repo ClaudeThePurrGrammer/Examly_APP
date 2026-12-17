@@ -1,11 +1,13 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { AureyMark } from '@/components/ui/aurey-mark';
-import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
+import { PressableScale } from '@/components/ui/pressable-scale';
 import { Text } from '@/components/ui/text';
+import { useReducedMotion } from '@/components/ui/use-reduced-motion';
 import {
   buildAureyActionEditRoute,
   executeAureyAction,
@@ -72,11 +74,9 @@ export function AureyActionCard({ args }: { args: AureyActionArgs }) {
   if (state === 'done') {
     return (
       <View style={cardStyle(theme)}>
-        <View style={{ flexDirection: 'row', gap: theme.spacing.sm, alignItems: 'flex-start' }}>
-          <Icon name="check" size={18} color={theme.colors.success} />
-          <Text variant="body" style={{ flex: 1 }}>
-            {resultSummary}
-          </Text>
+        <View style={{ flexDirection: 'row', gap: theme.spacing.md, alignItems: 'center' }}>
+          <DoneBadge />
+          <Text style={{ ...theme.typeV2.body, lineHeight: 21, flex: 1 }}>{resultSummary}</Text>
         </View>
       </View>
     );
@@ -99,40 +99,139 @@ export function AureyActionCard({ args }: { args: AureyActionArgs }) {
     router.push(route as never);
   };
 
+  const confirming = state === 'confirming';
+
   return (
     <View style={cardStyle(theme)}>
-      <Text variant="body">{summary}</Text>
+      <Text
+        style={{
+          ...theme.typeV2.stepEyebrow,
+          // The board tracks this eyebrow 0.08em; `stepEyebrow` is the onboarding's 0.1em.
+          letterSpacing: 0.88,
+          color: theme.colors.accent,
+          textTransform: 'uppercase',
+        }}>
+        Azione proposta
+      </Text>
+      <Text style={theme.typeV2.body}>{summary}</Text>
       {state === 'error' ? (
         <Text variant="caption" style={{ color: theme.colors.danger }}>
           Non sono riuscita a completare l'azione. Riprova.
         </Text>
       ) : null}
-      <View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
+      {/* Local pills, not `Button`: the board's are 46 high with a 15 pt label, `Button` is 52 / 16. */}
+      <View style={{ flexDirection: 'row', gap: 10 }}>
         <View style={{ flex: 1 }}>
-          <Button
-            label={state === 'confirming' ? 'Conferma…' : 'Conferma'}
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel="Conferma"
             onPress={handleConfirm}
-            disabled={state === 'confirming'}
-          />
+            disabled={confirming}
+            style={{
+              height: 46,
+              borderRadius: theme.radius.pill,
+              backgroundColor: theme.colors.accentFill,
+              boxShadow: theme.elevation.primary,
+              alignItems: 'center',
+              justifyContent: 'center',
+              opacity: confirming ? 0.6 : 1,
+            }}>
+            <Text style={{ ...theme.typeV2.button, fontSize: 15, color: theme.colors.onAccentFill }}>
+              {confirming ? 'Conferma…' : 'Conferma'}
+            </Text>
+          </PressableScale>
         </View>
         <View style={{ flex: 1 }}>
-          <Button label="Modifica" variant="secondary" onPress={handleEdit} disabled={state === 'confirming'} />
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel="Modifica"
+            onPress={handleEdit}
+            disabled={confirming}
+            style={{
+              height: 46,
+              borderRadius: theme.radius.pill,
+              backgroundColor: theme.colors.card,
+              borderWidth: theme.borderWidth.hairline,
+              borderColor: theme.colors.border,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+            <Text style={{ ...theme.typeV2.button, fontSize: 15, color: theme.colors.text }}>Modifica</Text>
+          </PressableScale>
         </View>
       </View>
     </View>
   );
 }
 
-/** Item 1's route suggestion — a single button that deep-links to the screen Aurey pointed at. */
+/** Item 1's route suggestion — a single pill that deep-links to the screen Aurey pointed at. */
 export function AureySuggestedRouteButton({ suggestedRoute }: { suggestedRoute: AureySuggestedRoute }) {
   const theme = useTheme();
   if (!isAureyRouteKey(suggestedRoute.routeKey)) return null;
   const route = AUREY_APP_ROUTES[suggestedRoute.routeKey];
 
   return (
-    <View style={{ marginTop: theme.spacing.xs, alignSelf: 'flex-start' }}>
-      <Button label={route.label} icon="chevron-right" variant="secondary" onPress={() => router.push(route.href)} />
-    </View>
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={route.label}
+      onPress={() => router.push(route.href)}
+      style={{
+        alignSelf: 'flex-start',
+        marginTop: theme.spacing.xs,
+        // The board: 40 high, 14/600, white with a hairline, 6 between label and chevron.
+        height: 40,
+        paddingHorizontal: theme.spacing.lg,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        borderRadius: theme.radius.pill,
+        borderWidth: theme.borderWidth.hairline,
+        borderColor: theme.colors.border,
+        backgroundColor: theme.colors.card,
+      }}>
+      <Text style={{ ...theme.typeV2.button, fontSize: 14, color: theme.colors.text }}>{route.label}</Text>
+      <Icon name="chevron-right" size={16} strokeWidth={2.2} color={theme.colors.text} />
+    </PressableScale>
+  );
+}
+
+/** The 32 pt accent disc with the check; pops (0.9 to 1, 460 ms) once on mount, a plain fade under reduced motion. */
+function DoneBadge() {
+  const theme = useTheme();
+  const reducedMotion = useReducedMotion();
+  const progress = useSharedValue(0);
+
+  useEffect(() => {
+    progress.value = withTiming(1, {
+      duration: reducedMotion ? theme.motion.duration.reduced : 460,
+      easing: theme.motion.easing.out,
+    });
+    // Mount-only, like SceneState's PopIcon.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const style = useAnimatedStyle(() => ({
+    opacity: progress.value,
+    transform: [{ scale: reducedMotion ? 1 : 0.9 + 0.1 * progress.value }],
+  }));
+
+  return (
+    <Animated.View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={[
+        {
+          width: 32,
+          height: 32,
+          borderRadius: theme.radius.pill,
+          backgroundColor: theme.colors.accentFill,
+          alignItems: 'center',
+          justifyContent: 'center',
+        },
+        style,
+      ]}>
+      <Icon name="check" size={18} strokeWidth={2.6} color={theme.colors.onAccentFill} />
+    </Animated.View>
   );
 }
 
@@ -143,7 +242,9 @@ function cardStyle(theme: ReturnType<typeof useTheme>) {
     backgroundColor: theme.colors.card,
     borderWidth: theme.borderWidth.hairline,
     borderColor: theme.colors.border,
-    borderRadius: theme.radius.md,
+    // The board's action card is 20 (radius.card), a step above `radius.md`'s 16.
+    borderRadius: theme.radius.card,
+    boxShadow: theme.elevation.card,
     padding: theme.spacing.lg,
   } as const;
 }

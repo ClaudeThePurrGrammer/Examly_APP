@@ -6,7 +6,7 @@ import {
 } from './limits';
 
 /**
- * Per-installId protection, checked before every call to Gemini. Uses the
+ * Per-installId protection, checked before every call to the model. Uses the
  * free Upstash Redis integration (Vercel Marketplace → Upstash for Redis,
  * see server/README.md) when configured, since counters need to be shared
  * across function instances to mean anything. Without it, falls back to an
@@ -22,17 +22,19 @@ export type RateLimitResult =
   | { allowed: true }
   | { allowed: false; reason: 'per-minute' | 'daily' | 'unavailable'; retryAfterSeconds: number };
 
-const UPSTASH_URL = process.env.UPSTASH_REDIS_REST_URL;
-const UPSTASH_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
+// The Vercel Marketplace integration names these KV_REST_API_URL / KV_REST_API_TOKEN, not UPSTASH_REDIS_REST_*:
+// accept both, so an install from the dashboard works without copying secrets by hand.
+const UPSTASH_URL = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+const UPSTASH_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
 const hasUpstash = Boolean(UPSTASH_URL && UPSTASH_TOKEN);
 
 /**
  * In production without Upstash the in-memory counters are per-instance and
  * reset on cold start, i.e. effectively no limit: fail closed (503) instead
- * of silently serving unmetered Gemini calls.
+ * of silently serving unmetered model calls.
  */
 const misconfiguredProd = (process.env.VERCEL_ENV ?? process.env.NODE_ENV) === 'production' && !hasUpstash;
-if (misconfiguredProd) console.error('[rate-limit] UPSTASH_REDIS_REST_* mancanti in produzione: richieste AI rifiutate (503).');
+if (misconfiguredProd) console.error('[rate-limit] UPSTASH_REDIS_REST_* (o KV_REST_API_*) mancanti in produzione: richieste AI rifiutate (503).');
 
 /** Whether counters are durable/shared (Upstash) or best-effort per-instance (in-memory). Surfaced for metrics only. */
 export const usingDurableRateLimit = hasUpstash;
@@ -148,7 +150,7 @@ export async function checkRateLimit(
 
 /**
  * Checks and records one request against the per-minute and daily-per-plan
- * limits for an identity (`user:<id>`, `install:<id>` or `ip:<ip>`). Call once per request, before calling Gemini —
+ * limits for an identity (`user:<id>`, `install:<id>` or `ip:<ip>`). Call once per request, before calling the model —
  * a request that fails a limit must never reach the model.
  */
 export async function checkAureyRateLimit(identity: string, plan: AureyPlan): Promise<RateLimitResult> {

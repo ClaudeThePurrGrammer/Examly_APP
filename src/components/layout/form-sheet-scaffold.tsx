@@ -1,10 +1,12 @@
-import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { ReactNode } from "react";
+import { ScrollView, View } from "react-native";
+import Animated, { useAnimatedStyle } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import type { Theme } from '@/constants/theme';
-import { Text } from '@/components/ui/text';
-import { useTheme } from '@/hooks/use-theme';
+import type { Theme } from "@/constants/theme";
+import { Text } from "@/components/ui/text";
+import { useKeyboardOverlap } from "@/hooks/use-keyboard-overlap";
+import { useTheme } from "@/hooks/use-theme";
 
 /**
  * Stack.Screen options for a "sheet form" route: a rounded, draggable form
@@ -17,7 +19,7 @@ import { useTheme } from '@/hooks/use-theme';
 export function formSheetScreenOptions(theme: Theme) {
   return {
     headerShown: false,
-    presentation: 'formSheet' as const,
+    presentation: "formSheet" as const,
     sheetAllowedDetents: [0.92, 1],
     sheetInitialDetentIndex: 1,
     sheetGrabberVisible: true,
@@ -46,66 +48,93 @@ export function FormSheetScaffold({
   title,
   onCancel,
   onSave,
-  saveLabel = 'Salva',
-  cancelLabel = 'Annulla',
+  saveLabel = "Salva",
+  cancelLabel = "Annulla",
   saveDisabled = false,
   children,
 }: FormSheetScaffoldProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  // Same keyboard handling as AddSheet: KeyboardAvoidingView misjudges a formSheet.
+  // Destructured on purpose: a worklet that closes over the whole object would try to copy `ref`
+  // (a native view) to the UI runtime and throw.
+  const {
+    ref: keyboardRef,
+    overlap: keyboardOverlap,
+    visible: keyboardVisible,
+  } = useKeyboardOverlap();
+  const keyboardRoom = useAnimatedStyle(() => ({
+    marginBottom: keyboardOverlap.get(),
+  }));
 
   return (
-    <KeyboardAvoidingView
+    <View
+      ref={keyboardRef}
       style={{ flex: 1, backgroundColor: theme.colors.background }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          // No safe-area inset here: a formSheet is presented *below* the
-          // status bar, so adding the window's top inset padded the bar by a
-          // phantom ~55px and squeezed it against the content under it.
-          paddingTop: theme.spacing.sm,
-          paddingBottom: theme.spacing.sm,
-          paddingHorizontal: theme.spacing.lg,
-          borderBottomWidth: theme.borderWidth.hairline,
-          borderBottomColor: theme.colors.border,
-          backgroundColor: theme.colors.card,
-        }}>
-        <View style={{ flex: 1, alignItems: 'flex-start' }}>
-          <Text onPress={onCancel} accessibilityRole="button" variant="body" tone="muted">
-            {cancelLabel}
-          </Text>
-        </View>
+    >
+      <Animated.View style={[{ flex: 1 }, keyboardRoom]}>
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            // No safe-area inset here: a formSheet is presented *below* the
+            // status bar, so adding the window's top inset padded the bar by a
+            // phantom ~55px and squeezed it against the content under it.
+            paddingTop: theme.spacing.sm,
+            paddingBottom: theme.spacing.sm,
+            paddingHorizontal: theme.spacing.lg,
+            borderBottomWidth: theme.borderWidth.hairline,
+            borderBottomColor: theme.colors.border,
+            backgroundColor: theme.colors.card,
+          }}
+        >
+          <View style={{ flex: 1, alignItems: "flex-start" }}>
+            <Text
+              onPress={onCancel}
+              accessibilityRole="button"
+              variant="body"
+              tone="muted"
+            >
+              {cancelLabel}
+            </Text>
+          </View>
 
-        <Text variant="heading" numberOfLines={1} style={{ flex: 2, textAlign: 'center' }}>
-          {title}
-        </Text>
-
-        <View style={{ flex: 1, alignItems: 'flex-end' }}>
           <Text
-            onPress={saveDisabled ? undefined : onSave}
-            accessibilityRole="button"
-            accessibilityState={{ disabled: saveDisabled }}
-            variant="bodyMedium"
-            tone={saveDisabled ? 'subtle' : 'accent'}>
-            {saveLabel}
+            variant="heading"
+            numberOfLines={1}
+            style={{ flex: 2, textAlign: "center" }}
+          >
+            {title}
           </Text>
-        </View>
-      </View>
 
-      <ScrollView
-        // Explicit flex so the form can never grow past the sheet and paint
-        // over the bar above it — the bar is a sibling, not an overlay.
-        style={{ flex: 1 }}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{
-          padding: theme.spacing.xl,
-          paddingBottom: theme.spacing.xl + insets.bottom,
-          gap: theme.spacing.lg,
-        }}>
-        {children}
-      </ScrollView>
-    </KeyboardAvoidingView>
+          <View style={{ flex: 1, alignItems: "flex-end" }}>
+            <Text
+              onPress={saveDisabled ? undefined : onSave}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: saveDisabled }}
+              variant="bodyMedium"
+              tone={saveDisabled ? "subtle" : "accent"}
+            >
+              {saveLabel}
+            </Text>
+          </View>
+        </View>
+
+        <ScrollView
+          // Explicit flex so the form can never grow past the sheet and paint
+          // over the bar above it — the bar is a sibling, not an overlay.
+          style={{ flex: 1 }}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{
+            padding: theme.spacing.xl,
+            paddingBottom:
+              theme.spacing.xl + (keyboardVisible ? 0 : insets.bottom),
+            gap: theme.spacing.lg,
+          }}
+        >
+          {children}
+        </ScrollView>
+      </Animated.View>
+    </View>
   );
 }

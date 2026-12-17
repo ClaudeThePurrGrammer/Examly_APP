@@ -3,10 +3,10 @@ import { Modal, Pressable, ScrollView, useWindowDimensions, View } from 'react-n
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
+  Easing,
   runOnJS,
   useAnimatedStyle,
   useSharedValue,
-  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 
@@ -26,6 +26,12 @@ export type BottomSheetProps = {
    * length without leaving the screen underneath.
    */
   sizing?: 'content' | 'expandable';
+  /**
+   * `confirm` is the board's confirmation sheet (Impostazioni): no header row,
+   * cross or divider, the title sits in the body, softer shadow, 260 ms scrim.
+   * The other sheets keep the header with its close button.
+   */
+  variant?: 'default' | 'confirm';
   children: React.ReactNode;
 };
 
@@ -51,6 +57,7 @@ export function BottomSheet({
   onClose,
   title,
   sizing = 'content',
+  variant = 'default',
   children,
 }: BottomSheetProps) {
   const theme = useTheme();
@@ -70,14 +77,22 @@ export function BottomSheet({
   // as `fullHeight`.
   const translateY = useSharedValue(windowHeight);
   const dragStartY = useSharedValue(0);
+  // Confirm sheets fade their scrim on its own 260 ms clock, not along the
+  // 420 ms slide, as on the board.
+  const scrim = useSharedValue(0);
   const [modalVisible, setModalVisible] = useState(visible);
+  const confirm = variant === 'confirm';
 
   useEffect(() => {
+    scrim.value = withTiming(visible ? 1 : 0, {
+      duration: reducedMotion ? theme.motion.duration.reduced : theme.motion.duration.sheetClose,
+      easing: Easing.out(Easing.quad),
+    });
     if (visible) {
       setModalVisible(true);
       translateY.value = reducedMotion
         ? withTiming(restingY, { duration: theme.motion.duration.fast })
-        : withSpring(restingY, theme.motion.spring.smooth);
+        : withTiming(restingY, { duration: theme.motion.duration.sheet, easing: theme.motion.easing.drawer });
       return;
     }
     translateY.value = withTiming(
@@ -94,7 +109,7 @@ export function BottomSheet({
     'worklet';
     translateY.value = reducedMotion
       ? withTiming(target, { duration: theme.motion.duration.fast })
-      : withSpring(target, theme.motion.spring.smooth);
+      : withTiming(target, { duration: theme.motion.duration.sheet, easing: theme.motion.easing.drawer });
   };
 
   const pan = Gesture.Pan()
@@ -125,11 +140,18 @@ export function BottomSheet({
 
   const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: translateY.value }] }));
   const backdropStyle = useAnimatedStyle(() => ({
-    opacity: 1 - Math.min(1, Math.max(0, translateY.value - restingY) / (windowHeight - restingY)),
+    opacity: confirm
+      ? scrim.value
+      : 1 - Math.min(1, Math.max(0, translateY.value - restingY) / (windowHeight - restingY)),
   }));
 
   return (
-    <Modal visible={modalVisible} animationType="none" transparent onRequestClose={onClose} statusBarTranslucent>
+    <Modal
+      visible={modalVisible}
+      animationType="none"
+      transparent
+      onRequestClose={onClose}
+      statusBarTranslucent>
       <Animated.View style={[{ flex: 1, backgroundColor: theme.colors.scrim }, backdropStyle]}>
         <Pressable accessibilityLabel="Chiudi" onPress={onClose} style={{ flex: 1 }} />
       </Animated.View>
@@ -144,9 +166,13 @@ export function BottomSheet({
             backgroundColor: theme.colors.card,
             borderTopLeftRadius: theme.radius.sheet,
             borderTopRightRadius: theme.radius.sheet,
-            borderWidth: theme.borderWidth.hairline,
-            borderColor: theme.colors.border,
-            borderBottomWidth: 0,
+            ...(confirm
+              ? { boxShadow: theme.elevation.sheetSoft }
+              : {
+                  borderWidth: theme.borderWidth.hairline,
+                  borderColor: theme.colors.border,
+                  borderBottomWidth: 0,
+                }),
           },
           sheetStyle,
         ]}>
@@ -158,28 +184,31 @@ export function BottomSheet({
               borderRadius: theme.radius.pill,
               backgroundColor: theme.colors.border,
               alignSelf: 'center',
-              marginTop: theme.spacing.sm,
+              // Confirm: 10 above, 10 below (board: padding-top 10, margin-bottom 10).
+              marginTop: confirm ? 10 : theme.spacing.sm,
             }}
           />
         </GestureDetector>
 
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            paddingHorizontal: theme.spacing.xl,
-            paddingTop: theme.spacing.md,
-            paddingBottom: theme.spacing.md,
-            borderBottomWidth: theme.borderWidth.hairline,
-            borderBottomColor: theme.colors.border,
-          }}>
-          <Text variant="heading" style={{ flex: 1 }}>
-            {title}
-          </Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="Chiudi" onPress={onClose} hitSlop={12}>
-            <Icon name="close" size={20} color={theme.colors.textSubtle} />
-          </Pressable>
-        </View>
+        {confirm ? null : (
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              paddingHorizontal: theme.spacing.xl,
+              paddingTop: theme.spacing.md,
+              paddingBottom: theme.spacing.md,
+              borderBottomWidth: theme.borderWidth.hairline,
+              borderBottomColor: theme.colors.border,
+            }}>
+            <Text variant="heading" style={{ flex: 1 }}>
+              {title}
+            </Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Chiudi" onPress={onClose} hitSlop={12}>
+              <Icon name="close" size={20} color={theme.colors.textSubtle} />
+            </Pressable>
+          </View>
+        )}
 
         <ScrollView
           keyboardShouldPersistTaps="handled"
@@ -187,11 +216,26 @@ export function BottomSheet({
           // surplus has to be padded away or the content ends up hidden
           // below the screen edge at rest.
           style={expandable ? { flex: 1 } : undefined}
-          contentContainerStyle={{
-            padding: theme.spacing.xl,
-            paddingBottom: theme.spacing.xl + insets.bottom,
-            gap: theme.spacing.lg,
-          }}>
+          contentContainerStyle={
+            confirm
+              ? {
+                  paddingTop: 10,
+                  paddingHorizontal: theme.spacing.xl,
+                  // 32 on the board; never under the home indicator.
+                  paddingBottom: Math.max(32, insets.bottom),
+                  gap: 6,
+                }
+              : {
+                  padding: theme.spacing.xl,
+                  paddingBottom: theme.spacing.xl + insets.bottom,
+                  gap: theme.spacing.lg,
+                }
+          }>
+          {confirm ? (
+            <Text accessibilityRole="header" style={{ ...theme.typeV2.metric, lineHeight: 26 }}>
+              {title}
+            </Text>
+          ) : null}
           {children}
         </ScrollView>
       </Animated.View>

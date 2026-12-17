@@ -8,6 +8,33 @@ import { useTheme } from '@/hooks/use-theme';
 const WEEKS = 6;
 const DAYS = 7;
 
+/** The route card's height once loaded: 16 + 40 + 12 + 124 + 12 + 30 + 14. */
+const ROUTE_CARD_HEIGHT = 248;
+
+/**
+ * What the Calendario tab shows while it loads: the route card's block, the
+ * day's heading and a card with two rows, in the order and sizes of the page
+ * that replaces it. `CalendarSkeleton` below stays for the Agenda.
+ */
+export function RouteSkeleton() {
+  const theme = useTheme();
+
+  return (
+    <>
+      <Skeleton height={ROUTE_CARD_HEIGHT} radius={theme.radius.card} tone="subtle" />
+      <View style={{ gap: 10 }}>
+        <Skeleton width="45%" height={14} />
+        <Card v2 style={{ gap: theme.spacing.sm }}>
+          <Skeleton width="60%" height={16} />
+          <Skeleton width="35%" height={12} />
+          <Skeleton width="50%" height={16} />
+          <Skeleton width="30%" height={12} />
+        </Card>
+      </View>
+    </>
+  );
+}
+
 /**
  * What Calendario shows while its data loads.
  *
@@ -46,9 +73,7 @@ export function CalendarSkeleton() {
         {/* L M M G V S D */}
         <View style={{ flexDirection: 'row' }}>
           {Array.from({ length: DAYS }).map((_, index) => (
-            <View
-              key={index}
-              style={{ flex: 1, alignItems: 'center', paddingVertical: theme.spacing.xs }}>
+            <View key={index} style={{ flex: 1, alignItems: 'center', paddingVertical: theme.spacing.xs }}>
               <Skeleton width={10} height={10} radius={theme.radius.sm} tone="subtle" />
             </View>
           ))}

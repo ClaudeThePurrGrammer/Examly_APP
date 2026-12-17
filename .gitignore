@@ -60,3 +60,7 @@ Thumbs.db
 # le sessioni di lavoro assistito): non fa parte del progetto.
 # ─────────────────────────────────────────────────────────────
 _claude_tmp/
+
+# Grafo di conoscenza generato da graphify: si rigenera, non si versiona.
+graphify-out/
+media/

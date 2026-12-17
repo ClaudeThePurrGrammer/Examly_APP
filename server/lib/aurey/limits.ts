@@ -11,7 +11,7 @@ export function envInt(name: string, fallback: number): number {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
 }
 
-/** Max characters accepted for a single message — protects both cost and Gemini's own input limits. */
+/** Max characters accepted for a single message — protects both cost and the model's own input limits. */
 export const MAX_MESSAGE_LENGTH = envInt('AUREY_MAX_MESSAGE_LENGTH', 4000);
 
 /** Most messages kept from the thread history sent to the model — older turns are dropped, not summarized. */
@@ -34,5 +34,8 @@ export const AI_DAILY_LIMIT_ANON = envInt('AI_DAILY_LIMIT_ANON', 20);
 export const AI_DAILY_LIMIT_FREE = envInt('AI_DAILY_LIMIT_FREE', 200);
 export const AI_DAILY_LIMIT_PRO = envInt('AI_DAILY_LIMIT_PRO', 200);
 
-/** How long Gemini gets to answer before the request is given up on. */
-export const GEMINI_TIMEOUT_MS = envInt('AUREY_GEMINI_TIMEOUT_MS', 30_000);
+/**
+ * How long the model gets to answer before Aurey's request is given up on. Free models are often slower
+ * than the old Gemini default of 30 s; must stay under the function's maxDuration in vercel.json.
+ */
+export const AI_TIMEOUT_MS = envInt('AUREY_AI_TIMEOUT_MS', 45_000);

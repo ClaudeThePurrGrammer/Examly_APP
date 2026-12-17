@@ -1,80 +1,63 @@
 import { useContext, useEffect, useState } from 'react';
-import { Image, Pressable, View, type ImageSourcePropType } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 // From `expo-router/tabs`, not `@react-navigation/bottom-tabs`: expo-router
 // vendors its own copy of the navigator, and the two packages' height
 // contexts are different objects. Screens read the height with
 // `useBottomTabBarHeight` from expo-router, so the bar has to report it into
 // expo-router's context or every screen silently keeps the stock padding.
-import {
-  BottomTabBarHeightCallbackContext,
-  type BottomTabBarProps,
-} from 'expo-router/tabs';
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import { BottomTabBarHeightCallbackContext, type BottomTabBarProps } from 'expo-router/tabs';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { Text } from '@/components/ui/text';
-import { useReducedMotion } from '@/components/ui/use-reduced-motion';
 import { hapticFor } from '@/components/ui/haptics';
+import { Icon, type IconName } from '@/components/ui/icon';
+import { useReducedMotion } from '@/components/ui/use-reduced-motion';
+import { AureyMetrics } from '@/constants/theme';
+import { AureyOrb } from '@/features/aurey/aurey-orb';
 import { useTheme } from '@/hooks/use-theme';
 
 /**
- * The bar itself: a capsule that floats over the page instead of sitting
- * welded to the bottom edge (docs/design-language.md §9.3 — depth, not
- * borders). Numbers are the ones the prototype was judged on: 62pt tall,
- * 16pt of air on each side, a 48pt pill inside it with 7pt of margin.
+ * v2 numbers (AUREY-QUICK §1): a 62 pt capsule 24 pt from the left edge,
+ * then 12 pt of air, then Aurey's 48 pt orb 24 pt from the right edge,
+ * centred on the capsule's midline. On a 390 pt screen the capsule is 282 pt.
  */
 const BAR_HEIGHT = 62;
-const BAR_MARGIN = 16;
+const SIDE_MARGIN = 24;
+const ORB_SIZE = AureyMetrics.orb;
+const ORB_GAP = AureyMetrics.orbGap;
 const PILL_HEIGHT = 48;
 const PILL_INSET = 6;
-/** Air between the capsule and the home indicator when the device has none. */
+/** Air between the capsule and the screen edge when the device has no home indicator. */
 const MIN_BOTTOM_GAP = 12;
+/** The page-coloured strip reaches this far above the capsule (board: 96 = 22 + 62 + 12). */
+const STRIP_OVERHANG = 12;
+
+const TAB_ICONS: Record<string, IconName> = {
+  index: 'tab-home',
+  calendario: 'tab-calendar',
+  esami: 'tab-exams',
+  progressi: 'tab-progress',
+};
 
 /**
- * Official tab-bar PNGs (assets/images/tabIcons) — solid black-on-transparent
- * masks tinted at runtime. Always require the base file; React Native picks
- * the matching @2x/@3x for the device's pixel density.
- */
-const TAB_ICONS = {
-  index: require('../../../assets/images/tabIcons/home.png'),
-  calendario: require('../../../assets/images/tabIcons/calendar.png'),
-  esami: require('../../../assets/images/tabIcons/exams.png'),
-  progressi: require('../../../assets/images/tabIcons/progress.png'),
-} satisfies Record<string, ImageSourcePropType>;
-
-function iconFor(routeName: string): ImageSourcePropType {
-  return TAB_ICONS[routeName as keyof typeof TAB_ICONS] ?? TAB_ICONS.index;
-}
-
-/**
- * Custom bottom bar for the four tabs.
- *
- * Two things it does that the stock bar can't: it floats as a rounded
- * capsule detached from the screen edge, and the selected tab is marked by
- * a pill that *slides* between slots rather than appearing under the new
- * tab. The slide is a Reanimated worklet driven by the navigator's own
- * index, so it runs on the UI thread and stays in step with the screen
- * transition even when JS is busy.
+ * Custom bottom bar for the four tabs: icons only, a pill that slides
+ * between slots, and Aurey's orb beside it.
  *
  * Height is reported back through `BottomTabBarHeightCallbackContext`, which
  * is what `useBottomTabBarHeight()` reads — so every screen keeps padding
- * its content by the bar's *real* height (capsule + the gap below it)
- * instead of the stock bar's.
+ * its content by the bar's *real* height instead of the stock bar's.
  */
-export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
+export function FloatingTabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const reducedMotion = useReducedMotion();
   const reportHeight = useContext(BottomTabBarHeightCallbackContext);
   const [barWidth, setBarWidth] = useState(0);
 
-  const bottomGap = Math.max(insets.bottom, MIN_BOTTOM_GAP);
-  const slotWidth = barWidth > 0 ? barWidth / state.routes.length : 0;
+  // On an iPhone 14 (34 pt inset) this is the board's 22.
+  const bottomGap = Math.max(insets.bottom - 12, MIN_BOTTOM_GAP);
+  // Slots divide the capsule's inner width (inside its 1 pt border).
+  const slotWidth = barWidth > 0 ? (barWidth - 2) / state.routes.length : 0;
   const pillX = useSharedValue(0);
 
   const pillStyle = useAnimatedStyle(() => ({
@@ -82,9 +65,8 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
   }));
 
   // The pill's target is a pure function of the focused index and the
-  // measured width. `firstPlacement` is what keeps it from sliding in from
-  // the left edge the first time the bar is measured: the first position is
-  // set outright, every later one animates.
+  // measured width. `firstPlacement` keeps it from sliding in from the left
+  // edge the first time the bar is measured.
   useEffect(() => {
     if (slotWidth <= 0) return;
     const target = slotWidth * state.index + PILL_INSET;
@@ -93,65 +75,46 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
     pillX.value =
       reducedMotion || firstPlacement
         ? target
-        : withTiming(target, {
-            duration: 420,
-            // The prototype's curve: leaves fast, settles slowly, never bounces.
-            easing: Easing.bezier(0.22, 1, 0.36, 1),
-          });
-  }, [pillX, reducedMotion, slotWidth, state.index]);
+        : withTiming(target, { duration: theme.motion.duration.pill, easing: theme.motion.easing.press });
+  }, [pillX, reducedMotion, slotWidth, state.index, theme.motion]);
 
   return (
     <View
       pointerEvents="box-none"
-      style={{
-        position: 'absolute',
-        left: BAR_MARGIN,
-        right: BAR_MARGIN,
-        bottom: bottomGap,
-      }}
-      onLayout={(event) => {
-        setBarWidth(event.nativeEvent.layout.width);
-        // What screens should clear: the capsule plus the air beneath it.
-        reportHeight?.(event.nativeEvent.layout.height + bottomGap);
-      }}>
-      {/* The page's own colour, filling the strip under the capsule and out
-          to both edges. Without it a list scrolling past appeared in the gap
-          below the bar and beside it, which read as the content running over
-          the bar rather than under it. The capsule still floats — there is
-          simply nothing left behind it to see. */}
+      style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: bottomGap + BAR_HEIGHT }}
+      onLayout={(event) => reportHeight?.(event.nativeEvent.layout.height)}>
+      {/* The page's own colour under the capsule and out to both edges, so
+          nothing scrolling past shows in the gaps around the bar and orb —
+          the capsule still floats, there's just nothing behind it to see. */}
       <View
         pointerEvents="none"
         style={{
           position: 'absolute',
-          left: -BAR_MARGIN,
-          right: -BAR_MARGIN,
-          bottom: -bottomGap,
-          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          top: -STRIP_OVERHANG,
           backgroundColor: theme.colors.background,
         }}
       />
       <View
-        style={[
-          {
-            height: BAR_HEIGHT,
-            flexDirection: 'row',
-            alignItems: 'center',
-            borderRadius: theme.radius.pill,
-            backgroundColor: theme.colors.card,
-            overflow: 'hidden',
-          },
-          theme.shadows.md,
-          // The hairline is in both themes here, which is the exception to
-          // `Surface`'s rule. A white capsule on the light page measures
-          // 1.03:1 — no edge at all — so the only thing separating it from
-          // the page was a soft shadow, and on device that isn't enough to
-          // tell where the bar ends and the page begins. The border reads at
-          // 1.27:1 against the capsule.
-          {
-            borderWidth: theme.borderWidth.hairline,
-            borderColor: theme.colors.border,
-          },
-        ]}>
+        onLayout={(event) => setBarWidth(event.nativeEvent.layout.width)}
+        style={{
+          position: 'absolute',
+          left: SIDE_MARGIN,
+          right: SIDE_MARGIN + ORB_SIZE + ORB_GAP,
+          bottom: bottomGap,
+          height: BAR_HEIGHT,
+          flexDirection: 'row',
+          alignItems: 'center',
+          borderRadius: theme.radius.pill,
+          backgroundColor: theme.colors.card,
+          // A white capsule on the light page measures 1.03:1, so the
+          // hairline is what tells where the bar ends.
+          borderWidth: theme.borderWidth.hairline,
+          borderColor: theme.colors.border,
+          boxShadow: theme.elevation.tabBar,
+        }}>
         {slotWidth > 0 ? (
           <Animated.View
             pointerEvents="none"
@@ -159,7 +122,7 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
               {
                 position: 'absolute',
                 left: 0,
-                top: (BAR_HEIGHT - PILL_HEIGHT) / 2,
+                top: (BAR_HEIGHT - 2 - PILL_HEIGHT) / 2,
                 height: PILL_HEIGHT,
                 width: Math.max(0, slotWidth - PILL_INSET * 2),
                 borderRadius: theme.radius.pill,
@@ -172,13 +135,12 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
 
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key];
-          const label =
-            typeof options.title === 'string' ? options.title : route.name;
+          const label = typeof options.title === 'string' ? options.title : route.name;
           const focused = state.index === index;
-          const color = focused ? theme.colors.accent : theme.colors.textSubtle;
+          const icon = TAB_ICONS[route.name] ?? 'tab-home';
 
           const onPress = () => {
-            const event = navigation.emit({
+            const event = emitter.emit({
               type: 'tabPress',
               target: route.key,
               canPreventDefault: true,
@@ -186,7 +148,7 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
 
             if (focused || event.defaultPrevented) return;
             void hapticFor('selection');
-            navigation.navigate(route.name);
+            navigateToTab(route.key);
           };
 
           return (
@@ -196,36 +158,39 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
               accessibilityState={{ selected: focused }}
               accessibilityLabel={label}
               onPress={onPress}
-              onLongPress={() =>
-                navigation.emit({ type: 'tabLongPress', target: route.key })
-              }
-              style={{
-                flex: 1,
-                height: BAR_HEIGHT,
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 3,
-              }}>
-              <Image
-                source={iconFor(route.name)}
-                resizeMode="contain"
-                style={{ width: 22, height: 22, tintColor: color }}
-              />
-              <Text
-                numberOfLines={1}
-                style={{
-                  fontFamily: focused ? theme.fontFamily.bold : theme.fontFamily.medium,
-                  fontSize: 11,
-                  lineHeight: 14,
-                  letterSpacing: 0.2,
-                  color,
-                }}>
-                {label}
-              </Text>
+              onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
+              style={{ flex: 1, height: BAR_HEIGHT - 2, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name={icon} size={24} strokeWidth={1.9} color={theme.colors.textSubtle} />
+              {/* The lit icon is a second layer that fades in on mount, so
+                  the colour change is the board's 260 ms without animating
+                  an SVG stroke. */}
+              {focused ? <LitIcon name={icon} /> : null}
             </Pressable>
           );
         })}
       </View>
+
+      <AureyOrb bottom={bottomGap + (BAR_HEIGHT - ORB_SIZE) / 2} />
     </View>
+  );
+}
+
+function LitIcon({ name }: { name: IconName }) {
+  const theme = useTheme();
+  const reducedMotion = useReducedMotion();
+  const opacity = useSharedValue(reducedMotion ? 1 : 0);
+
+  useEffect(() => {
+    if (reducedMotion) return;
+    opacity.value = withTiming(1, { duration: 260, easing: theme.motion.easing.press });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const style = useAnimatedStyle(() => ({ opacity: opacity.value }));
+
+  return (
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute' }, style]}>
+      <Icon name={name} size={24} strokeWidth={1.9} color={theme.colors.accent} />
+    </Animated.View>
   );
 }

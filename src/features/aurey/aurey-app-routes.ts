@@ -45,5 +45,6 @@ export const AUREY_APP_ROUTES: Record<AureyRouteKey, AureyRoute> = {
 };
 
 export function isAureyRouteKey(value: unknown): value is AureyRouteKey {
-  return typeof value === 'string' && value in AUREY_APP_ROUTES;
+  // An own key, not `in`: "constructor" and "toString" are `in` every object.
+  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(AUREY_APP_ROUTES, value);
 }

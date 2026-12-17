@@ -1,6 +1,8 @@
-import { appendMessage, nextAureyId } from '@/features/aurey/aurey-store';
+import { messagesForRetry } from '@/features/aurey/aurey-retry';
+import { appendMessage, getThread, nextAureyId, saveThread } from '@/features/aurey/aurey-store';
 import type { AureyContext, AureyMessage, AureyThread } from '@/features/aurey/aurey.types';
 import { recordAureyMessageSent } from '@/features/aurey/aurey-quota';
+import { AiAuthError } from '@/services/ai-auth';
 import { getAIService } from '@/services/AIService';
 
 export type SendMessageHandle = {
@@ -21,6 +23,7 @@ export function sendMessage(
   text: string,
   context: AureyContext | null,
   onToken: (token: string, assembled: string) => void,
+  options: { retry?: boolean } = {},
 ): SendMessageHandle {
   const trimmed = text.trim();
   const controller = new AbortController();
@@ -33,8 +36,19 @@ export function sendMessage(
       createdAt: new Date().toISOString(),
       status: 'done',
     };
-    const threadWithUser = await appendMessage(thread.scope, userMessage);
-    await recordAureyMessageSent();
+    let threadWithUser: AureyThread;
+    if (options.retry) {
+      // Regenerates the answer to the question already stored: the failed reply goes, the
+      // question stays once, and the quota is not charged again for the same turn.
+      const stored = await getThread(thread.scope);
+      threadWithUser = await saveThread({
+        ...stored,
+        messages: messagesForRetry(stored.messages, userMessage),
+      });
+    } else {
+      threadWithUser = await appendMessage(thread.scope, userMessage);
+      await recordAureyMessageSent();
+    }
 
     // Failed turns aren't real conversation — don't feed them back to the model.
     const history = threadWithUser.messages
@@ -68,6 +82,8 @@ export function sendMessage(
       // A cancelled request isn't a failure — keep whatever streamed so far
       // and stop quietly, exactly like the student asked.
       const cancelled = controller.signal.aborted;
+      // The student only sees a generic line; in development the real cause (network, 404, 502…) goes to Metro.
+      if (__DEV__ && !cancelled) console.warn('[aurey] errore', error);
       const assistantMessage: AureyMessage = {
         id: nextAureyId('msg'),
         role: 'assistant',
@@ -84,6 +100,7 @@ export function sendMessage(
 }
 
 function errorReplyFor(error: unknown): string {
+  if (error instanceof AiAuthError) return error.message;
   if (error instanceof Error && error.message.includes('(503)')) {
     return 'Aurey è molto richiesta in questo momento, riprova tra qualche secondo.';
   }

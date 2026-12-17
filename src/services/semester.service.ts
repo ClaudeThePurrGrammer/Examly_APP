@@ -1,3 +1,4 @@
+import { queueProfilePush } from '@/services/profile-sync.service';
 import { StorageKeys, readJSON, updateJSON, writeJSON } from '@/services/storage';
 import type { Course, Deadline, Exam, ISODate, SemesterSetup, StudentProfile } from '@/types';
 
@@ -11,6 +12,7 @@ export async function getProfile(): Promise<StudentProfile> {
 
 export async function saveProfile(profile: StudentProfile): Promise<void> {
   await writeJSON(StorageKeys.profile, profile);
+  queueProfilePush();
 }
 
 export async function getCourses(): Promise<Course[]> {

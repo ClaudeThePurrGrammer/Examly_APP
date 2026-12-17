@@ -5,11 +5,10 @@ import { daysUntil, fromISODate } from '@/utils/date';
 
 /**
  * The math behind "Cosa devo fare?" — urgenza esame → mastery più basso →
- * tempo disponibile. This stays 100% local and deterministic on purpose
- * (see AIService's cost-control rule): no provider, however good, decides
- * *which* topic or *how many* minutes. Both `LocalAIService` (fully local)
- * and `RemoteAIService` (AI only writes the surrounding prose) share this
- * one implementation, so the numbers never drift between the two.
+ * tempo disponibile. Local and deterministic: it is the Home plan, the
+ * offline plan (`LocalAIService`) and the fallback of the «AI di servizio»
+ * in `RemoteAIService`, used whenever the model's plan is missing or breaks
+ * a rule (see `service-plan.ts`).
  */
 
 export type DeterministicTask = {
@@ -69,9 +68,7 @@ export function buildDeterministicPlan(input: DeterministicPlanInput): Determini
 
   // An exam named in the request wins over the nearest one — but only if it
   // still exists; a stale id falls back rather than emptying the plan.
-  const requestedExam = request?.examId
-    ? (exams.find((exam) => exam.id === request.examId) ?? null)
-    : null;
+  const requestedExam = request?.examId ? (exams.find((exam) => exam.id === request.examId) ?? null) : null;
   const focusExam = requestedExam ?? pickFocusExam(exams, today);
   if (!focusExam) {
     return {
@@ -182,16 +179,10 @@ export function buildLocalReply(
  * topics told the student twice that each was "the weakest", which reads as
  * generated filler and quietly undermines the rest of the reasoning.
  */
-export function buildLocalRationale(
-  task: DeterministicTask,
-  examName: string,
-  index: number,
-): string {
+export function buildLocalRationale(task: DeterministicTask, examName: string, index: number): string {
   if (task.wasSkippedBefore) return 'Una sessione su questo argomento era stata saltata: ripartiamo da qui.';
   if (task.masteryBefore <= 1) {
-    return index === 0
-      ? `È l'argomento più debole per ${examName}.`
-      : 'Anche questo è ancora indietro.';
+    return index === 0 ? `È l'argomento più debole per ${examName}.` : 'Anche questo è ancora indietro.';
   }
   if (task.masteryBefore === 2) return 'Ancora in corso: vale la pena consolidarlo.';
   return "Un ripasso veloce prima dell'esame, per tenerlo saldo.";

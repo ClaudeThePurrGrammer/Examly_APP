@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Examly Profilo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body { margin: 0; }
+button { font-family: inherit; }
+a { text-decoration: none; }
+input { font-family: inherit; }
+.noscroll { scrollbar-width: none; -ms-overflow-style: none; }
+.noscroll::-webkit-scrollbar { display: none; }
+.rise { animation: rise 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.pop { animation: pop 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes pop { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+.press { cursor: pointer; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.press:active { transform: scale(0.97); transition-duration: 100ms; }
+.press:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+.dark:focus-visible { outline-color: #1e6f4c; }
+.sk { animation: skp 1400ms ease-in-out infinite; }
+@keyframes skp { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+.ring { stroke-dasharray: 204.2; animation: ring 800ms cubic-bezier(0.22, 1, 0.36, 1) 300ms backwards; }
+@keyframes ring { from { stroke-dashoffset: 204.2; } }
+.bar { transform-origin: bottom center; animation: bar 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards; transition: background-color 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+@keyframes bar { from { transform: scaleY(0.04); opacity: 0.4; } }
+.fld { width: 100%; box-sizing: border-box; height: 48px; border-radius: 14px; border: 1px solid #e3e9e5; background: #ffffff; padding: 0 14px; font-size: 16px; color: #10201a; outline: none; transition: border-color 180ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 180ms cubic-bezier(0.23, 1, 0.32, 1); }
+.fld:focus { border-color: #1e6f4c; box-shadow: 0 0 0 3px rgba(30,111,76,0.14); }
+.fld::placeholder { color: #8a958f; }
+@media (prefers-reduced-motion: reduce) {
+  .rise, .pop { animation: fade 150ms linear backwards; }
+  .ring, .sk, .bar { animation: none; }
+  .bar { transition: none; }
+  .press, .press:active { transition: none; transform: none; }
+  .shx { transition: none !important; }
+}
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; background: #fbfcfa; color: #10201a; font-family: Inter, system-ui, sans-serif">
+
+  <div class="noscroll" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; overflow-y: auto" aria-busy="{{ busy }}">
+
+    <div style="position: relative; overflow: hidden; background: linear-gradient(150deg, #1e6f4c 0%, #14513a 100%); border-radius: 0 0 32px 32px; padding: 120px 24px 58px; color: #ffffff">
+      <svg width="210" height="210" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; right: -44px; top: 28px; pointer-events: none" aria-hidden="true">
+        <g stroke="rgba(6,32,22,0.34)" stroke-width="1.9" vector-effect="non-scaling-stroke" transform="translate(0 0.22)"><path vector-effect="non-scaling-stroke" d="M4 13.5V3.5H20V13.5" stroke-linejoin="miter" stroke-linecap="square"></path><path vector-effect="non-scaling-stroke" d="M12 3.5V18.5"></path><path vector-effect="non-scaling-stroke" d="M4 13.5A8 10 0 0 1 12 3.5"></path><path vector-effect="non-scaling-stroke" d="M12 9.5H20"></path><path vector-effect="non-scaling-stroke" d="M4 13.5C7.5 14.2 10.6 15.8 12 18.5C13.4 15.8 16.5 14.2 20 13.5"></path><path vector-effect="non-scaling-stroke" d="M3.5 17.2C7 17.8 10.4 19 12 21C13.6 19 17 17.8 20.5 17.2"></path></g>
+        <g stroke="rgba(255,255,255,0.2)" stroke-width="1.9" transform="translate(0 -0.12)"><path vector-effect="non-scaling-stroke" d="M4 13.5V3.5H20V13.5" stroke-linejoin="miter" stroke-linecap="square"></path><path vector-effect="non-scaling-stroke" d="M12 3.5V18.5"></path><path vector-effect="non-scaling-stroke" d="M4 13.5A8 10 0 0 1 12 3.5"></path><path vector-effect="non-scaling-stroke" d="M12 9.5H20"></path><path vector-effect="non-scaling-stroke" d="M4 13.5C7.5 14.2 10.6 15.8 12 18.5C13.4 15.8 16.5 14.2 20 13.5"></path><path vector-effect="non-scaling-stroke" d="M3.5 17.2C7 17.8 10.4 19 12 21C13.6 19 17 17.8 20.5 17.2"></path></g>
+      </svg>
+      <div style="position: relative; display: flex; align-items: center; gap: 16px">
+        <div class="pop" style="width: 64px; height: 64px; flex: none; border-radius: 22px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28); display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 600; letter-spacing: -0.02em">{{ initials }}</div>
+        <div class="rise" style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; animation-delay: 60ms">
+          <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}">
+            <div class="sk" style="display: flex; flex-direction: column; gap: 10px; padding: 4px 0"><span style="width: 130px; height: 22px; border-radius: 8px; background: rgba(255,255,255,0.22)"></span><span style="width: 180px; height: 13px; border-radius: 7px; background: rgba(255,255,255,0.16)"></span></div>
+          </sc-if>
+          <sc-if value="{{ ready }}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 26px; line-height: 31px; font-weight: 600; letter-spacing: -0.03em">{{ name }}</span><span style="font-size: 13px; line-height: 18px; color: rgba(255,255,255,0.82)">{{ line }}</span></div>
+          </sc-if>
+        </div>
+        <button class="press" type="button" aria-label="Modifica profilo" onClick="{{ openEdit }}" style="flex: none; align-self: flex-start; width: 40px; height: 40px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.12); color: #ffffff; padding: 0; display: flex; align-items: center; justify-content: center">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"></path></svg></button>
+      </div>
+    </div>
+
+    <div style="padding: 0 24px 40px; display: flex; flex-direction: column; gap: 26px">
+
+      <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}">
+        <div class="sk" style="display: flex; flex-direction: column; gap: 22px; margin-top: -34px">
+          <div style="height: 86px; border-radius: 24px; background: #ffffff; border: 1px solid #e3e9e5"></div>
+          <div style="height: 88px; border-radius: 20px; background: #e3e9e5"></div>
+          <div style="display: flex; gap: 12px"><span style="flex: 1; height: 84px; border-radius: 20px; background: #e3e9e5"></span><span style="flex: 1; height: 84px; border-radius: 20px; background: #e3e9e5"></span></div>
+          <div style="height: 200px; border-radius: 20px; background: #e3e9e5"></div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ ready }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 26px">
+
+          <div class="rise" style="margin-top: -34px; position: relative; background: #ffffff; border: 1px solid #e3e9e5; border-radius: 24px; box-shadow: 0 14px 30px -14px rgba(16,32,26,0.22); display: grid; grid-template-columns: 1fr 1px 1fr 1px 1fr; align-items: center; padding: 16px 4px">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 1px"><span style="font-size: 24px; line-height: 30px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">14</span><span style="font-size: 12px; color: #626f69">Sessioni</span></div>
+            <span style="height: 34px; background: #e3e9e5"></span>
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 1px"><span style="font-size: 24px; line-height: 30px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">18h 30m</span><span style="font-size: 12px; color: #626f69">Studiate</span></div>
+            <span style="height: 34px; background: #e3e9e5"></span>
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 1px"><span style="font-size: 24px; line-height: 30px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">{{ pct }}</span><span style="font-size: 12px; color: #626f69">Preparazione</span></div>
+          </div>
+
+          <div class="rise" style="display: flex; flex-direction: column; gap: 12px; animation-delay: 60ms">
+            <div style="display: flex; align-items: center; justify-content: space-between">
+              <span style="font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -0.015em">Obiettivi</span>
+              <button class="press dark" type="button" onClick="{{ openGoals }}" style="border: 0; background: transparent; padding: 8px 0 8px 12px; margin: -8px 0; font-size: 15px; font-weight: 600; color: #1e6f4c">Modifica</button>
+            </div>
+            <div style="border-radius: 20px; background: rgba(30,111,76,0.08); padding: 16px 18px; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 12px; font-weight: 500; color: #1e6f4c">Priorità</span>
+              <span style="font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.02em; color: #14513a">{{ prioLabel }}</span>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
+              <div style="background: #ffffff; border: 1px solid #e3e9e5; border-radius: 20px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+                <span style="width: 32px; height: 32px; border-radius: 999px; background: rgba(30,111,76,0.1); color: #1e6f4c; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"></circle><polyline points="12 7.5 12 12 15.5 14"></polyline></svg></span>
+                <span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 20px; line-height: 24px; font-weight: 600; letter-spacing: -0.02em">{{ rhythm }}</span><span style="font-size: 13px; color: #626f69">al giorno · ritmo</span></span>
+              </div>
+              <div style="background: #ffffff; border: 1px solid #e3e9e5; border-radius: 20px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+                <span style="width: 32px; height: 32px; border-radius: 999px; background: rgba(30,111,76,0.1); color: #1e6f4c; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"></rect><path d="M3.5 9.5h17M8 3v3.5M16 3v3.5"></path></svg></span>
+                <span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 20px; line-height: 24px; font-weight: 600; letter-spacing: -0.02em">{{ target }}</span><span style="font-size: 13px; color: #626f69">pronto entro</span></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="rise" style="display: flex; flex-direction: column; gap: 12px; animation-delay: 180ms">
+            <span style="font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -0.015em">Tempo di studio</span>
+            <div style="background: #ffffff; border: 1px solid #e3e9e5; border-radius: 20px; box-shadow: 0 4px 14px rgba(16,32,26,0.06); padding: 18px 16px 14px; display: flex; flex-direction: column; gap: 16px">
+              <div style="display: flex; align-items: flex-end; justify-content: space-between">
+                <span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 30px; line-height: 34px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums">18h 30m</span><span style="font-size: 13px; color: #626f69">studiate in totale</span></span>
+                <span style="font-size: 13px; font-weight: 600; color: #1e6f4c; font-variant-numeric: tabular-nums; text-align: right">{{ readout }}</span>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; height: 84px" role="group" aria-label="Minuti pianificati questa settimana">
+                <sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+                  <button class="press" type="button" onClick="{{ d.pick }}" aria-label="{{ d.aria }}" aria-pressed="{{ d.on }}" style="border: 0; background: transparent; padding: 0; height: 84px; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 6px">
+                    <span class="bar" style="display: block; height: {{ d.h }}px; border-radius: 8px; background: {{ d.bg }}; animation-delay: {{ d.delay }}ms"></span>
+                    <span style="font-size: 12px; text-align: center; font-weight: {{ d.fw }}; color: {{ d.fg }}">{{ d.label }}</span>
+                  </button>
+                </sc-for>
+              </div>
+              <div style="display: flex; gap: 20px; border-top: 1px solid #e3e9e5; padding-top: 12px">
+                <span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums">7 sessioni</span><span style="font-size: 12px; color: #626f69">questa settimana</span></span>
+                <span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums">6h 15m</span><span style="font-size: 12px; color: #626f69">pianificate</span></span>
+              </div>
+            </div>
+            <span style="font-size: 12px; line-height: 17px; color: #626f69; padding: 0 4px">Le ore dicono quanto hai studiato, non quanto sai: per questo qui restano sullo sfondo.</span>
+          </div>
+
+          
+        </div>
+      </sc-if>
+    </div>
+  </div>
+
+  <a class="press" href="Home2.dc.html" aria-label="Torna alla Home" style="position: absolute; z-index: 10; top: 56px; left: 24px; width: 44px; height: 44px; border-radius: 999px; background: rgba(20,81,58,0.72); border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #ffffff; display: flex; align-items: center; justify-content: center">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg>
+  </a>
+  <a class="press" href="Impostazioni.dc.html" aria-label="Impostazioni" style="position: absolute; z-index: 10; top: 56px; right: 24px; width: 44px; height: 44px; border-radius: 999px; background: rgba(20,81,58,0.72); border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #ffffff; display: flex; align-items: center; justify-content: center">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.81 4.93 L10.41 2.74 L13.59 2.74 L14.19 4.93 L15.45 5.45 L17.43 4.32 L19.68 6.57 L18.55 8.55 L19.07 9.81 L21.26 10.41 L21.26 13.59 L19.07 14.19 L18.55 15.45 L19.68 17.43 L17.43 19.68 L15.45 18.55 L14.19 19.07 L13.59 21.26 L10.41 21.26 L9.81 19.07 L8.55 18.55 L6.57 19.68 L4.32 17.43 L5.45 15.45 L4.93 14.19 L2.74 13.59 L2.74 10.41 L4.93 9.81 L5.45 8.55 L4.32 6.57 L6.57 4.32 L8.55 5.45Z"></path><circle cx="12" cy="12" r="3.2"></circle></svg>
+  </a>
+
+  <div class="shx" onClick="{{ closeAll }}" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 20; background: rgba(16,32,26,0.32); opacity: {{ scrimOp }}; pointer-events: {{ anyPE }}; transition: opacity 260ms ease"></div>
+
+  <div class="shx" role="dialog" aria-label="Modifica profilo" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 30; box-sizing: border-box; background: #ffffff; border-radius: 24px 24px 0 0; box-shadow: 0 -12px 40px rgba(16,32,26,0.16); padding: 10px 24px 32px; transform: {{ sheetT }}; transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1); pointer-events: {{ sheetPE }}; display: flex; flex-direction: column; gap: 6px">
+    <div style="align-self: center; width: 36px; height: 4px; border-radius: 2px; background: #e3e9e5; margin-bottom: 10px"></div>
+    <span style="font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.02em; padding-bottom: 10px">Modifica profilo</span>
+    <div style="display: flex; flex-direction: column; gap: 14px">
+      <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 500; color: #4e6159">Come ti chiami</span><input class="fld" data-f="name" type="text" value="{{ nameRaw }}" placeholder="Il tuo nome" onInput="{{ inName }}"></label>
+      <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 500; color: #4e6159">Università</span><input class="fld" data-f="uni" type="text" value="{{ uni }}" placeholder="Es. Università di Bologna" onInput="{{ inUni }}"></label>
+      <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 500; color: #4e6159">Corso di studi</span><input class="fld" data-f="deg" type="text" value="{{ deg }}" placeholder="Es. Ingegneria Informatica" onInput="{{ inDeg }}"></label>
+    </div>
+    <button class="press" type="button" onClick="{{ save }}" style="margin-top: 14px; border: 0; min-height: 52px; border-radius: 999px; background: #1e6f4c; color: #ffffff; font-size: 16px; font-weight: 600; opacity: {{ saveOp }}; transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1)">{{ saveLabel }}</button>
+  </div>
+  <div class="shx" role="dialog" aria-label="Modifica obiettivi" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 30; box-sizing: border-box; background: #ffffff; border-radius: 24px 24px 0 0; box-shadow: 0 -12px 40px rgba(16,32,26,0.16); padding: 10px 24px 32px; transform: {{ goalsT }}; transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1); pointer-events: {{ goalsPE }}; display: flex; flex-direction: column; gap: 6px">
+    <div style="align-self: center; width: 36px; height: 4px; border-radius: 2px; background: #e3e9e5; margin-bottom: 10px"></div>
+    <span style="font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.02em; padding-bottom: 6px">Obiettivi</span>
+    <span style="font-size: 13px; font-weight: 500; color: #4e6159; padding-top: 4px">Priorità</span>
+    <div role="radiogroup" aria-label="Priorità" style="display: flex; flex-direction: column; gap: 8px; padding-bottom: 10px">
+      <sc-for list="{{ prios }}" as="o" hint-placeholder-count="4">
+        <button class="press cellx" type="button" role="radio" aria-checked="{{ o.on }}" onClick="{{ o.pick }}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 0 16px; border-radius: 14px; font-size: 15px; font-weight: 500; text-align: left; border: 1px solid {{ o.bd }}; background: {{ o.bg }}; color: {{ o.fg }}; transition: background-color 180ms cubic-bezier(0.23, 1, 0.32, 1), border-color 180ms cubic-bezier(0.23, 1, 0.32, 1)"><span>{{ o.label }}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1e6f4c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity: {{ o.chk }}; transition: opacity 160ms cubic-bezier(0.23, 1, 0.32, 1)"><polyline points="4 12.5 9.5 18 20 6"></polyline></svg></button>
+      </sc-for>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 13px; font-weight: 500; color: #4e6159">Ritmo al giorno</span>
+        <div style="display: flex; align-items: center; justify-content: space-between; height: 48px; border: 1px solid #e3e9e5; border-radius: 14px; padding: 0 6px">
+          <button class="press" type="button" aria-label="Meno tempo" onClick="{{ dmMinus }}" style="width: 36px; height: 36px; border: 0; border-radius: 999px; background: #f1f5f2; color: #10201a; font-size: 20px; line-height: 1; padding: 0">−</button>
+          <span style="font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums">{{ dmLabel }}</span>
+          <button class="press" type="button" aria-label="Più tempo" onClick="{{ dmPlus }}" style="width: 36px; height: 36px; border: 0; border-radius: 999px; background: #f1f5f2; color: #10201a; font-size: 20px; line-height: 1; padding: 0">+</button>
+        </div>
+      </div>
+      <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 500; color: #4e6159">Pronto entro</span><input class="fld" data-g="date" type="date" value="{{ dateIso }}" onInput="{{ inDate }}"></label>
+    </div>
+    <button class="press" type="button" onClick="{{ saveGoals }}" style="margin-top: 16px; border: 0; min-height: 52px; border-radius: 999px; background: #1e6f4c; color: #ffffff; font-size: 16px; font-weight: 600">Salva</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { loading: true, edit: false, goals: false, prio: 'superare-tutti', mins: 90, date: '2026-12-20', dp: 'superare-tutti', dm: 90, saving: false, day: 5, name: 'Claudio', uni: 'Università di Bologna', deg: 'Ingegneria Informatica' };
+
+  componentWillUnmount() {
+    if (this.tl) clearTimeout(this.tl);
+    if (this.ts) clearTimeout(this.ts);
+  }
+
+  renderVals() {
+    const self = this;
+    const st = this.state;
+    if (!this.booted) {
+      this.booted = true;
+      this.draft = { name: st.name, uni: st.uni, deg: st.deg };
+      this.tl = setTimeout(() => self.setState({ loading: false }), 700);
+    }
+    const initialsOf = (n) => {
+      const w = n.trim().split(/\s+/).filter(Boolean);
+      return w.length === 0 ? '?' : w.slice(0, 2).map((x) => x[0].toUpperCase()).join('');
+    };
+    const overall = (0.12 + 0.31 + 0.64) / 3;
+    // Planned minutes for this week, Monday first. Sample data: sums to 6h 15m, 7 sessions. Today is Saturday.
+    const MIN = [45, 60, 45, 60, 45, 60, 60];
+    const NAMES = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
+    const LET = ['L', 'M', 'M', 'G', 'V', 'S', 'D'];
+    const TODAY = 5;
+    const fmt = (m) => (m < 60 ? m + ' min' : Math.floor(m / 60) + 'h' + (m % 60 ? ' ' + (m % 60) + 'm' : ''));
+    const days = MIN.map((m, i) => {
+      const on = st.day === i;
+      return {
+        label: LET[i],
+        aria: NAMES[i] + ', ' + fmt(m) + ' pianificati' + (i === TODAY ? ', oggi' : ''),
+        on: on,
+        h: Math.round((m / 60) * 56),
+        bg: on ? '#1e6f4c' : i < TODAY ? 'rgba(30,111,76,0.38)' : i === TODAY ? 'rgba(30,111,76,0.62)' : '#dfe7e2',
+        fw: i === TODAY ? 700 : 500,
+        fg: on || i === TODAY ? '#1e6f4c' : '#626f69',
+        delay: 380 + i * 40,
+        pick: () => self.setState({ day: i }),
+      };
+    });
+    const sd = st.day;
+    const name = st.name.trim() || 'Studente';
+    const line = (st.deg.trim() || 'Corso di studi non impostato') + (st.uni.trim() ? ' · ' + st.uni.trim() : '');
+    // The text fields are uncontrolled while typing: no setState per keystroke.
+    const setF = (k) => (e) => { try { self.draft[k] = e.target.value; } catch (err) {} };
+    const sheetOpen = st.edit;
+    const PR = [['superare-tutti', 'Superare tutti gli esami'], ['voti-alti', 'Puntare a voti alti'], ['recupero', 'Recuperare arretrati'], ['equilibrio', 'Equilibrio']];
+    const MESI = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
+    const dur = (m) => (m < 60 ? m + ' min' : Math.floor(m / 60) + 'h' + (m % 60 ? ' ' + (m % 60) + 'm' : ''));
+    const dshort = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? (+m[3]) + ' ' + MESI[+m[2] - 1] : 'Nessuna data'; };
+    const anyOpen = st.edit || st.goals;
+    const prios = PR.map((o) => { const on = st.dp === o[0]; return { label: o[1], on: on, bg: on ? 'rgba(30,111,76,0.08)' : '#ffffff', bd: on ? '#1e6f4c' : '#e3e9e5', fg: '#10201a', chk: on ? 1 : 0, pick: () => self.setState({ dp: o[0] }) }; });
+    return {
+      loading: st.loading,
+      ready: !st.loading,
+      busy: st.loading ? 'true' : 'false',
+      initials: initialsOf(st.name || 'Studente'),
+      name: name,
+      nameRaw: st.name,
+      line: line,
+      uni: st.uni,
+      deg: st.deg,
+      days: days,
+      readout: NAMES[sd] + ' · ' + fmt(MIN[sd]),
+      pct: Math.round(overall * 100) + '%',
+      prioLabel: PR.find((o) => o[0] === st.prio)[1],
+      rhythm: dur(st.mins),
+      target: dshort(st.date),
+      prios: prios,
+      dmLabel: dur(st.dm),
+      dateIso: st.date,
+      dmMinus: () => self.setState({ dm: Math.max(30, self.state.dm - 15) }),
+      dmPlus: () => self.setState({ dm: Math.min(360, self.state.dm + 15) }),
+      inDate: (e) => { try { self.gdate = e.target.value; } catch (err) {} },
+      openGoals: () => {
+        self.gdate = st.date;
+        try { document.querySelectorAll('[data-g="date"]').forEach((el) => { el.value = st.date; }); } catch (e) {}
+        self.setState({ goals: true, dp: st.prio, dm: st.mins });
+      },
+      saveGoals: () => self.setState({ goals: false, prio: self.state.dp, mins: self.state.dm, date: self.gdate || self.state.date }),
+      goalsT: st.goals ? 'translateY(0)' : 'translateY(105%)',
+      goalsPE: st.goals ? 'auto' : 'none',
+      closeAll: () => self.setState({ edit: false, goals: false }),
+      anyPE: anyOpen ? 'auto' : 'none',
+      openEdit: () => {
+        self.draft = { name: st.name, uni: st.uni, deg: st.deg };
+        try {
+          document.querySelectorAll('[data-f]').forEach((el) => { el.value = self.draft[el.getAttribute('data-f')] || ''; });
+        } catch (e) {}
+        self.setState({ edit: true });
+      },
+      closeEdit: () => self.setState({ edit: false }),
+      inName: setF('name'),
+      inUni: setF('uni'),
+      inDeg: setF('deg'),
+      save: () => {
+        if (self.state.saving) return;
+        self.setState({ saving: true });
+        self.ts = setTimeout(() => {
+          self.setState({ saving: false, edit: false, name: self.draft.name, uni: self.draft.uni, deg: self.draft.deg });
+        }, 600);
+      },
+      saveLabel: st.saving ? 'Salvo…' : 'Salva',
+      saveOp: st.saving ? 0.6 : 1,
+      sheetT: sheetOpen ? 'translateY(0)' : 'translateY(105%)',
+      sheetPE: sheetOpen ? 'auto' : 'none',
+      scrimOp: anyOpen ? 1 : 0,
+    };
+  }
+}
+</script>
+</body>
+</html>

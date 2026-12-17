@@ -1,0 +1,4 @@
+Stop examly-8081 (8081).
+```bash
+cd "C:\Users\claud\Documents\GitHub\Examly_APP" && pm2 stop examly-8081
+```

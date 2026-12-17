@@ -50,11 +50,11 @@ export type AureyMessage = {
 
 /**
  * What a thread is "about". `'global'` is the one open-ended conversation
- * (reachable from anywhere); an exam or session scope keeps a separate,
+ * (reachable from anywhere); an exam, topic or session scope keeps a separate,
  * focused thread so asking about Analisi I doesn't drag in Reti di
  * Calcolatori's history.
  */
-export type AureyThreadScope = 'global' | { examId: string } | { sessionId: string };
+export type AureyThreadScope = 'global' | { examId: string } | { sessionId: string } | { topicId: string };
 
 export type AureyThread = {
   id: string;

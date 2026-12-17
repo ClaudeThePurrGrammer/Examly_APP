@@ -2,11 +2,12 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
 import type { AureyContext, AureyScreenContext } from '@/features/aurey/aurey.types';
+import { weakestTopicsFor } from '@/features/aurey/aurey-context-core';
 import { pickFocusExam } from '@/services/deterministic-plan';
 import { getPreferences } from '@/services/preferences.service';
 import { getExams } from '@/services/semester.service';
 import { getSessions } from '@/services/sessions.service';
-import { ensureTopicsForExams, sortByPriority } from '@/services/topics.service';
+import { ensureTopicsForExams } from '@/services/topics.service';
 import { daysUntil, fromISODate, toISODate } from '@/utils/date';
 
 /**
@@ -18,11 +19,7 @@ export function useAureyContext(screen: AureyScreenContext): AureyContext | null
   const [context, setContext] = useState<AureyContext | null>(null);
 
   const load = useCallback(async () => {
-    const [exams, sessions, preferences] = await Promise.all([
-      getExams(),
-      getSessions(),
-      getPreferences(),
-    ]);
+    const [exams, sessions, preferences] = await Promise.all([getExams(), getSessions(), getPreferences()]);
     const topics = await ensureTopicsForExams(exams);
 
     const today = toISODate(new Date());
@@ -36,12 +33,6 @@ export function useAureyContext(screen: AureyScreenContext): AureyContext | null
           daysLeft: daysUntil(focusExamEntity.date, todayDate),
         }
       : null;
-
-    const weakestTopics = focusExamEntity
-      ? sortByPriority(topics.filter((topic) => topic.examId === focusExamEntity.id))
-          .slice(0, 3)
-          .map((topic) => ({ title: topic.title, masteryPercent: Math.round((topic.mastery / 4) * 100) }))
-      : [];
 
     // A study session's own URL only carries `sessionId` — the topic/exam
     // it belongs to come from the session record itself, not the route.
@@ -68,7 +59,9 @@ export function useAureyContext(screen: AureyScreenContext): AureyContext | null
         }
       : null;
 
-    const examIdToResolve = screen.examId ?? activeSessionEntity?.examId;
+    // A topic screen carries no exam param: the exam is the topic's own, otherwise
+    // "fra i più indietro di <esame in evidenza>" would name the wrong exam.
+    const examIdToResolve = screen.examId ?? activeSessionEntity?.examId ?? activeTopicEntity?.examId;
     const viewedExamEntity = examIdToResolve
       ? (exams.find((exam) => exam.id === examIdToResolve) ?? null)
       : null;
@@ -79,6 +72,8 @@ export function useAureyContext(screen: AureyScreenContext): AureyContext | null
           daysLeft: daysUntil(viewedExamEntity.date, todayDate),
         }
       : null;
+
+    const weakestTopics = weakestTopicsFor(topics, viewedExamEntity, focusExamEntity);
 
     const todaysPlan = sessions
       .filter((session) => session.date === today && session.status === 'planned')

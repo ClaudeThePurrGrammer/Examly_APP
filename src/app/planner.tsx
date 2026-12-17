@@ -1,28 +1,35 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
+import { useSharedValue } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ScreenScaffold } from '@/components/layout/screen-scaffold';
+import { DetailScaffold, DETAIL_HEADER_TOP_OFFSET } from '@/components/layout/detail-scaffold';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Chip } from '@/components/ui/chip';
-import { EmptyState } from '@/components/ui/empty-state';
-import { ErrorState } from '@/components/ui/error-state';
 import { FadeIn } from '@/components/ui/fade-in';
-import { Icon, type IconName } from '@/components/ui/icon';
+import { HeroHeader } from '@/components/ui/hero';
+import { Icon } from '@/components/ui/icon';
 import { LoadingState } from '@/components/ui/loading-state';
+import { SceneState } from '@/components/ui/scene-state';
 import { SectionHeader } from '@/components/ui/section-header';
 import { Stat } from '@/components/ui/stat';
 import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
+import { useReducedMotion } from '@/components/ui/use-reduced-motion';
 import { STAT_LABEL, planSummary } from '@/constants/copy';
-import { usePlannerData } from '@/features/planner/use-planner-data';
 import {
-  EMPTY_PLAN_REQUEST,
-  parsePlanRequest,
-  type PlanRequest,
-} from '@/services/plan-request';
+  ConsidersCard,
+  GeneratingRow,
+  STEP_DONE,
+  STEP_IDLE,
+  STEP_MS,
+  startStepping,
+} from '@/features/planner/considers-card';
+import { usePlannerData } from '@/features/planner/use-planner-data';
+import { EMPTY_PLAN_REQUEST, parsePlanRequest, type PlanRequest } from '@/services/plan-request';
 import { useTheme } from '@/hooks/use-theme';
 import { getAIService, type StudyPlanSuggestion, type SuggestedTask } from '@/services/AIService';
 import { ensureSessionForTopic } from '@/services/sessions.service';
@@ -31,18 +38,14 @@ import { formatDuration } from '@/utils/date';
 
 const TIME_OPTIONS = [20, 30, 45, 60, 90, 120];
 
-const CONSIDERS: { icon: IconName; label: string }[] = [
-  { icon: 'exam', label: 'Esami in arrivo' },
-  { icon: 'topic', label: 'Argomenti rimasti' },
-  { icon: 'progress', label: 'Livello di preparazione' },
-  { icon: 'clock', label: 'Tempo disponibile' },
-  { icon: 'calendar', label: 'Scadenze' },
-  { icon: 'plan', label: 'Sessioni incomplete' },
-];
-
 export default function PlannerScreen() {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const data = usePlannerData();
+  const reducedMotion = useReducedMotion();
+  // Which "Cosa considera Examly" row is lit. A shared value so the six-step
+  // sequence never re-renders the screen.
+  const considerStep = useSharedValue(STEP_IDLE);
 
   const [minutes, setMinutes] = useState<number | null>(null);
   const [wish, setWish] = useState('');
@@ -67,6 +70,8 @@ export default function PlannerScreen() {
     setSuggestion(null);
     setAppliedSessions(null);
     setGenerating(true);
+    if (!reducedMotion) startStepping(considerStep);
+    const startedAt = Date.now();
 
     // Always goes through the AIService interface — never a concrete
     // provider — so this call doesn't change when a real engine replaces
@@ -77,12 +82,18 @@ export default function PlannerScreen() {
         availableMinutes: selectedMinutes,
         request: withRequest,
       });
+      // Hold the six rows for their full run so the sequence is readable even
+      // when the local engine answers instantly (the board waits 6 x 240 ms too).
+      const hold = reducedMotion ? 0 : STEP_MS * 6 - (Date.now() - startedAt);
+      if (hold > 0) await new Promise((resolve) => setTimeout(resolve, hold));
       setSuggestion(result);
     } catch {
       // A failed generation has to end the loading state, or the screen
       // spins on "sto generando" with no way back.
       setSuggestion(null);
     } finally {
+      // Settled state: all rows checked, or none if it failed before showing anything.
+      considerStep.value = STEP_DONE;
       setGenerating(false);
     }
   };
@@ -121,29 +132,48 @@ export default function PlannerScreen() {
     if (created.length > 0) setAppliedSessions(created);
   };
 
+  if (data.error) return <SceneState kind="error" onRetry={data.reload} />;
+  if (!data.loading && data.empty) {
+    return (
+      <SceneState
+        kind="empty"
+        icon="exam"
+        title="Aggiungi un esame"
+        description="Il planner ha bisogno di almeno un esame per sapere cosa proporti."
+        actionLabel="Aggiungi esame"
+        onAction={() => router.push('/add/exam')}
+      />
+    );
+  }
+
   return (
-    <ScreenScaffold
-      title="Planner AI"
-      subtitle="Un piano costruito su quello che so davvero di te — non un testo fisso."
-      showsBackButton>
+    <DetailScaffold overHeader>
+      {/* Static header: same green block as the detail pages, so the title is
+          there while the semester loads and the page does not jump. */}
+      <FadeIn duration={640}>
+        <HeroHeader
+          style={{
+            paddingTop: insets.top + DETAIL_HEADER_TOP_OFFSET,
+            paddingHorizontal: 24,
+            paddingBottom: 26,
+            gap: 8,
+          }}>
+          <Text style={{ ...theme.typeV2.pageTitle, color: theme.hero.on }}>Planner AI</Text>
+          <Text style={{ ...theme.typeV2.body, color: theme.hero.onMuted }}>
+            Un piano costruito su misura per te
+          </Text>
+        </HeroHeader>
+      </FadeIn>
+
       {data.loading ? (
         <LoadingState label="Guardo il tuo semestre…" fill={false} />
-      ) : data.error ? (
-        <ErrorState onRetry={data.reload} />
-      ) : data.empty ? (
-        <EmptyState
-          title="Aggiungi un esame"
-          description="Il planner ha bisogno di almeno un esame per sapere cosa proporti."
-          actionLabel="Aggiungi esame"
-          onAction={() => router.push('/add/exam')}
-        />
       ) : (
-        <>
-          <FadeIn style={{ gap: theme.spacing.md }}>
-            <SectionHeader icon="sparkle" title="Che sessione vuoi" />
+        <View style={{ paddingHorizontal: 20, gap: 22 }}>
+          <FadeIn style={{ gap: theme.spacing.sm }}>
+            <SectionLabel>Personalizza la tua sessione</SectionLabel>
             <Card style={{ gap: theme.spacing.md }}>
               <TextField
-                label="Dillo con parole tue"
+                label="Descrivi la tua routine"
                 placeholder="Es. un'ora su Analisi, solo le cose che non so"
                 value={wish}
                 onChangeText={setWish}
@@ -162,8 +192,8 @@ export default function PlannerScreen() {
             </Card>
           </FadeIn>
 
-          <FadeIn delay={50} style={{ gap: theme.spacing.md }}>
-            <Text variant="heading">Oppure dimmi solo quanto tempo hai</Text>
+          <FadeIn delay={50} style={{ gap: theme.spacing.sm }}>
+            <SectionLabel>Oppure dimmi solo quanto tempo hai</SectionLabel>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
               {TIME_OPTIONS.map((option) => (
                 <Chip
@@ -176,25 +206,11 @@ export default function PlannerScreen() {
             </View>
           </FadeIn>
 
-          {generating ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
-              <ActivityIndicator size="small" color={theme.colors.accent} />
-              <Text variant="caption" tone="muted">
-                Sto guardando esami, argomenti e tempo a disposizione…
-              </Text>
-            </View>
-          ) : null}
+          {generating ? <GeneratingRow /> : null}
 
-          <FadeIn delay={100} style={{ gap: theme.spacing.md }}>
-            <SectionHeader icon="plan" title="Cosa considera Examly" />
-            <Card style={{ gap: theme.spacing.md }}>
-              {CONSIDERS.map((item) => (
-                <View key={item.label} style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}>
-                  <Icon name={item.icon} size={17} color={theme.colors.accent} />
-                  <Text variant="bodyMedium">{item.label}</Text>
-                </View>
-              ))}
-            </Card>
+          <FadeIn delay={100} style={{ gap: theme.spacing.sm }}>
+            <SectionLabel>Cosa considera Examly</SectionLabel>
+            <ConsidersCard step={considerStep} />
           </FadeIn>
 
           {suggestion && !generating ? (
@@ -212,9 +228,18 @@ export default function PlannerScreen() {
               />
             </FadeIn>
           ) : null}
-        </>
+        </View>
       )}
-    </ScreenScaffold>
+    </DetailScaffold>
+  );
+}
+
+function SectionLabel({ children }: { children: string }) {
+  const theme = useTheme();
+  return (
+    <Text style={{ ...theme.typeV2.sectionLabel, color: theme.colors.textMuted, textTransform: 'uppercase' }}>
+      {children}
+    </Text>
   );
 }
 
@@ -235,8 +260,8 @@ function RequestReadback({ request, typing }: { request: PlanRequest; typing: bo
   if (!typing) {
     return (
       <Text variant="caption" tone="subtle">
-        Puoi dire l’esame, quanto tempo hai, se vuoi partire dalle cose che non sai o ripassare, e
-        cosa saltare.
+        Puoi dire l’esame, quanto tempo hai, se vuoi partire dalle cose che non sai o ripassare, e cosa
+        saltare.
       </Text>
     );
   }
@@ -244,8 +269,8 @@ function RequestReadback({ request, typing }: { request: PlanRequest; typing: bo
   if (request.nothingUnderstood) {
     return (
       <Text variant="caption" tone="subtle">
-        Qui non ho riconosciuto nulla da applicare: genererei il piano normale. Prova a nominare
-        l’esame, i minuti, o cosa saltare.
+        Qui non ho riconosciuto nulla da applicare: genererei il piano normale. Prova a nominare l’esame, i
+        minuti, o cosa saltare.
       </Text>
     );
   }

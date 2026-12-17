@@ -1,8 +1,16 @@
+import { removeAvatarPhoto } from '@/features/profile/avatar-photo';
 import { clearAICache } from '@/services/ai-cache.service';
-import { DEFAULT_PREFERENCES, buildDemoLessons, buildDemoSemester, buildDemoTasks, buildDemoTopics } from '@/services/demo-data';
+import {
+  DEFAULT_PREFERENCES,
+  buildDemoLessons,
+  buildDemoSemester,
+  buildDemoTasks,
+  buildDemoTopics,
+} from '@/services/demo-data';
 import { saveLessons } from '@/services/lessons.service';
+import { queueProfilePush } from '@/services/profile-sync.service';
 import { savePreferences } from '@/services/preferences.service';
-import { saveSemester } from '@/services/semester.service';
+import { getProfile, saveSemester } from '@/services/semester.service';
 import { StorageKeys, clearAll, readJSON, writeJSON } from '@/services/storage';
 import { saveTasks } from '@/services/tasks.service';
 import { ensureTopicsForExams, saveTopics } from '@/services/topics.service';
@@ -60,6 +68,7 @@ export async function completeOnboarding({
   // The flag goes last: if anything above throws, onboarding is shown again
   // rather than leaving the student on an empty Home.
   await writeJSON(StorageKeys.onboardingCompleted, true);
+  queueProfilePush();
 
   return { usedDemoData: !hasRealData };
 }
@@ -75,6 +84,12 @@ export const INITIAL_PREFERENCES: StudyPreferences = DEFAULT_PREFERENCES;
 
 /** Wipes everything and sends the student back through onboarding. */
 export async function resetOnboarding(): Promise<void> {
+  // The photo is a file, not a storage key: clearAll() would leave it behind.
+  try {
+    removeAvatarPhoto((await getProfile()).avatar?.photo);
+  } catch {
+    // An unreadable profile has no photo to find; the wipe goes on.
+  }
   await clearAll();
   await clearAICache();
 }

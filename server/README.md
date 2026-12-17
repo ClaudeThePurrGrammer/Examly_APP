@@ -1,24 +1,30 @@
 # Examly AI backend
 
 The middle layer in `App (React Native) → Backend/API → AIService → Provider AI`.
-This is the **only** place the Gemini API key lives. The Expo app never sees it
-and never calls Gemini directly — it only calls this backend's HTTP endpoints,
-through `src/services/remote-ai.service.ts`.
+The Expo app only calls this backend's HTTP endpoints, through
+`src/services/remote-ai.service.ts` and `src/services/material-convert.service.ts`.
 
-Provider: **Google Gemini** (`gemini-3.6-flash` by default), chosen because
-Google AI Studio issues API keys with a real free tier that does not require a
-credit card, unlike most alternatives as of when this was written. Provider
-free-tier terms change over time — before you rely on this for anything beyond
-testing, check the current numbers yourself:
+Provider: **OpenRouter, with the student's own account** (since November 2026;
+before that, Google Gemini with this project's key). Each student links their
+OpenRouter account once in the app (Impostazioni → AI gratuita, OAuth with
+PKCE); the app then sends the student's key in the `X-OpenRouter-Key` header
+with every AI request. The server uses it for that one request: it is never
+stored and never logged. Only free models are requested (`:free` ids and the
+Free Models Router `openrouter/free`, see `lib/openrouter.ts`), so the limits
+are the student's own: on OpenRouter's free tier, 20 requests a minute and 50
+a day (1000 after buying at least 10 credits), as documented at
+https://openrouter.ai/docs/api/reference/limits — check the current numbers
+before relying on them.
 
-- https://ai.google.dev/gemini-api/docs/rate-limits
-- https://aistudio.google.com/apikey (where you get the key)
+Without a linked account every AI endpoint answers
+`401 {code: 'openrouter_key_missing'}` without calling any model.
 
 ## Endpoints
 
 | Route | Purpose | AI does |
 |---|---|---|
 | `POST /api/aurey/chat` | **Aurey** — Examly's assistant, streamed by default | The whole reply, grounded in her own persona/rules (`lib/aurey/persona.ts`) and, when relevant, a guide to the app (`lib/aurey/app-guide.md`). Rate-limited per installId. See "Aurey" below. |
+| `POST /api/ai/plan-build` | **AI di servizio**: builds today's study plan | Chooses which topics and how many minutes, on the service models (`OPENROUTER_SERVICE_MODELS`). The code checks the answer (`lib/service-plan.ts`: known topics, at least 10 minutes each, at most 4 activities, never over the time available) and refuses a plan that breaks a rule with `422 ai_plan_invalid`; the app then uses its deterministic plan. |
 | `POST /api/ai/plan` | Writes the reply/rationale/considerations text around a study plan | Only the prose. Which topics and how many minutes is decided locally in the app (`src/services/deterministic-plan.ts`) — the model never sees that decision as something to change, only to explain. |
 | `POST /api/ai/chat` | Older, non-streaming chat endpoint | The whole reply. Kept as-is and unused by Aurey now — nothing else in the app depends on it changing. |
 | `POST /api/ai/quiz` | Generates multiple-choice questions for a topic | The whole quiz — writing good questions needs real subject knowledge. |
@@ -52,11 +58,10 @@ is left exactly as it was; nothing was removed.
 `data: {"token":"…"}\n\n`, in the order the text was generated; the stream
 ends with `data: {"done":true}\n\n`, or with `data: {"error":"…"}\n\n` (in
 Italian, ready to show) if something went wrong mid-stream. This shape is
-Examly's own, not Gemini's SSE format re-exposed — the server reads Gemini's
-`:streamGenerateContent?alt=sse` stream (verified against the current Gemini
-API docs: https://ai.google.dev/api/generate-content), strips internal
-"thought" parts the same way the non-streaming path already did, and
-re-emits only clean text deltas.
+Examly's own, not OpenRouter's SSE format re-exposed — the server reads
+OpenRouter's OpenAI-style stream (`stream: true`), skips its keep-alive
+comments and re-emits only clean text deltas; a mid-stream error from
+OpenRouter ends the stream with `data: {"error":"…","code":"…"}`.
 
 **Non-streaming (`stream: false`):** one `{ role: 'assistant', content }`
 JSON response, otherwise identical (same validation, same persona, same rate
@@ -99,7 +104,7 @@ Every request first calls `checkAureyRateLimit(identity, plan)`
   use `AI_DAILY_LIMIT_ANON` / `_FREE` / `_PRO` (20 / 200 / 200).
 
 A request that fails either gets `429` with a clear Italian message and a
-`Retry-After` header — it never reaches Gemini.
+`Retry-After` header — it never reaches the model.
 
 **Storage:** uses the free **Upstash for Redis** integration (Vercel
 Marketplace → search "Upstash") when `UPSTASH_REDIS_REST_URL` and
@@ -142,13 +147,14 @@ All configurable via env vars, defaults in `lib/aurey/limits.ts`:
 
 | Var | Default | What |
 |---|---|---|
-| `AUREY_MAX_MESSAGE_LENGTH` | 4000 | Max characters per message; a longer one gets `413` before anything is sent to Gemini. |
+| `AUREY_MAX_MESSAGE_LENGTH` | 4000 | Max characters per message; a longer one gets `413` before anything is sent to the model. |
 | `AUREY_MAX_HISTORY_MESSAGES` | 12 | Oldest turns beyond this are dropped server-side, not summarized. |
 | `AUREY_RATE_LIMIT_PER_MINUTE` | 8 | See "Rate limiting". |
 | `AUREY_ANON_DAILY_LIMIT` / `AUREY_FREE_DAILY_LIMIT` / `AUREY_PRO_DAILY_LIMIT` | 10 / 30 / 100 | See "Rate limiting". |
 | `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | unset | Auth + plan lookup. Vercel only: never in the client, never committed. |
 | `AUTH_REQUIRED` | off | `1` rejects calls without a token (401). |
-| `AUREY_GEMINI_TIMEOUT_MS` | 30000 | Gemini has this long to answer (streaming or not) before the request is aborted and the student sees a clear Italian timeout message. |
+| `AUREY_AI_TIMEOUT_MS` | 45000 | The model has this long to answer (streaming or not) before the request is aborted and the student sees a clear Italian timeout message. Keep it under `maxDuration` (60 s) in `vercel.json`. |
+| `OPENROUTER_FREE_MODELS` | unset | Optional `:free` model ids to try first, comma-separated; `openrouter/free` is always last. |
 
 ### Nessun log del contenuto
 
@@ -177,7 +183,7 @@ screen) — it just surfaces the error with whatever streamed so far kept.
 
 ## Deploy (Vercel, free tier)
 
-You need a Vercel account (free) and the Gemini API key. This project was
+You need a Vercel account (free). No AI key is needed: students bring their own. This project was
 written for you to deploy — it hasn't been deployed anywhere yet, and this
 assistant does not deploy it for you.
 
@@ -186,8 +192,6 @@ cd server
 npm install
 npx vercel login          # first time only
 npx vercel                # links/creates the project, deploys a preview
-npx vercel env add GEMINI_API_KEY production   # paste your key when prompted
-npx vercel env add GEMINI_API_KEY preview
 npx vercel --prod         # deploy the real, production URL
 ```
 
@@ -219,7 +223,7 @@ while running `npm run dev` here locally with `vercel dev`.)
 
 ```bash
 cd server
-cp .env.example .env      # then paste your real GEMINI_API_KEY into .env
+cp .env.example .env      # no AI key needed: the app sends the student's own
 npm install
 npm run dev                # starts `vercel dev` on http://localhost:3000
 ```
@@ -228,8 +232,9 @@ Then in the Expo app: `EXPO_PUBLIC_AI_API_BASE_URL=http://localhost:3000 npx exp
 (use your computer's LAN IP instead of `localhost` if testing from a physical
 device via Expo Go, since the phone can't resolve the dev machine's `localhost`).
 
-Quick manual checks against a running `vercel dev` (no Gemini key needed to
-see the validation/limit paths — only the successful-reply path needs one):
+Quick manual checks against a running `vercel dev` (no OpenRouter key needed to
+see the validation/limit paths — only the successful-reply path needs one, in
+the `X-OpenRouter-Key` header):
 
 ```bash
 # missing installId → 400
@@ -258,7 +263,7 @@ curl -N -X POST http://localhost:3000/api/aurey/chat \
 - `/api/ai/plan` sends a short, already-decided task list, not the student's
   full data — smaller prompt, smaller bill, and less of the student's data
   leaves the device than necessary.
-- Nothing here calls Gemini for math (durations, percentages, sorting) — that
+- Nothing here calls the model for math (durations, percentages, sorting) — that
   stays local and free, in the app itself.
 - The free tier's own rate limits are the practical ceiling; if you exceed
   them, `RemoteAIService.generateStudyPlan` falls back to the fully local
@@ -276,11 +281,13 @@ while leaving the door open to extend it later without changing the
 
 ## Security notes
 
-- `GEMINI_API_KEY` lives only in Vercel's environment variables. It is never
-  in this repo, never in `app.json`, never in any `EXPO_PUBLIC_*` variable
-  (anything prefixed `EXPO_PUBLIC_` **does** end up in the client bundle —
-  never put a secret behind that prefix). The same goes for
-  `UPSTASH_REDIS_REST_TOKEN` and `SUPABASE_SERVICE_ROLE_KEY` (which bypasses RLS).
+- No AI key of this project is involved any more: the student's own OpenRouter
+  key arrives with each request (`X-OpenRouter-Key`), is used for that request
+  only, and is never stored or logged; on the phone it lives in the secure
+  store. Server secrets (`UPSTASH_REDIS_REST_TOKEN`, `SUPABASE_SERVICE_ROLE_KEY`,
+  which bypasses RLS) live only in Vercel's environment variables: never in this
+  repo, never in `app.json`, never in any `EXPO_PUBLIC_*` variable (anything
+  prefixed `EXPO_PUBLIC_` **does** end up in the client bundle).
 - `.env` is git-ignored. `.env.example` documents variable *names* only.
 - CORS is permissive (`Access-Control-Allow-Origin: *`) because the primary
   client is a native app, not a browser page — CORS doesn't protect a public,

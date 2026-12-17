@@ -42,7 +42,7 @@ const STROKE = LOGO_STROKE;
 
 const FRAME = LOGO_FRAME;
 const SPINE = LOGO_SPINE;
-const GRID =
+export const GRID =
   'M500,400 L890,400 M650,400 L650,650 M500,490 L650,490 M575,400 L575,490';
 const SPIRAL = LOGO_SPIRAL;
 export const LOGO_PAGES = [
@@ -58,7 +58,7 @@ const PAGES = LOGO_PAGES;
 
 // Filled book gutter: binds the spine and every page layer into one centre,
 // fanning out towards the bottom as in the original brand mark.
-const GUTTER = `M${500 - STROKE / 2},765 L${500 + STROKE / 2},765 C${502 + STROKE / 2},845 538,900 588,934 C552,948 518,966 500,986 C482,966 448,948 412,934 C462,900 ${498 - STROKE / 2},845 ${500 - STROKE / 2},765 Z`;
+export const GUTTER = `M${500 - STROKE / 2},765 L${500 + STROKE / 2},765 C${502 + STROKE / 2},845 538,900 588,934 C552,948 518,966 500,986 C482,966 448,948 412,934 C462,900 ${498 - STROKE / 2},845 ${500 - STROKE / 2},765 Z`;
 
 const DEFAULT_SIZE: Record<LogoVariant, number> = { icon: 32, full: 32 };
 

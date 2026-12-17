@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Examly Impostazioni</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body { margin: 0; }
+button { font-family: inherit; }
+a { text-decoration: none; }
+.noscroll { scrollbar-width: none; -ms-overflow-style: none; }
+.noscroll::-webkit-scrollbar { display: none; }
+.rise { animation: rise 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.rise2 { animation: rise 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.press { cursor: pointer; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.press:active { transform: scale(0.97); transition-duration: 100ms; }
+.press:focus-visible { outline: 2px solid #1e6f4c; outline-offset: 2px; }
+.sk { animation: skp 1400ms ease-in-out infinite; }
+@keyframes skp { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+.sw { transition: background-color 220ms cubic-bezier(0.23, 1, 0.32, 1); }
+.knob { transition: transform 240ms cubic-bezier(0.23, 1, 0.32, 1); }
+.thumb { transition: transform 260ms cubic-bezier(0.23, 1, 0.32, 1); }
+.seg { transition: color 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+.foot { transition: opacity 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .rise, .rise2 { animation: fade 150ms linear backwards; }
+  .sk { animation: none; }
+  .press, .press:active { transition: none; transform: none; }
+  .shx, .sw, .knob, .thumb, .seg, .foot, .toast { transition: none !important; }
+}
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.glass { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); box-shadow: inset 0 1px 0 rgba(255,255,255,0.18); }
+.tile { transition: border-color 200ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+.tchk { transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1), transform 220ms cubic-bezier(0.23, 1, 0.32, 1); }
+@media (prefers-reduced-motion: reduce) { .tile, .tchk { transition: none !important; } }
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; background: #fbfcfa; color: #10201a; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+
+  <div class="rise" style="flex: none; position: relative; overflow: hidden; background: linear-gradient(160deg,#23805a 0%,#1e6f4c 38%,#14513a 78%,#0f3f2d 100%); border-radius: 0 0 32px 32px; padding: 56px 20px 24px; color: #ffffff; display: flex; flex-direction: column; gap: 18px; z-index: 2; box-shadow: 0 14px 30px -12px rgba(20,81,58,0.55)">
+    <div style="position:absolute;top:-120px;right:-100px;width:340px;height:340px;border-radius:999px;background:radial-gradient(circle,rgba(255,255,255,0.16),rgba(255,255,255,0) 68%);pointer-events:none"></div>
+    <a class="press glass" href="Profilo.dc.html" aria-label="Torna al Profilo" style="position: relative; width: 44px; height: 44px; flex: none; border-radius: 999px; color: #ffffff; display: flex; align-items: center; justify-content: center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg>
+    </a>
+    <div style="position: relative; display: flex; flex-direction: column; gap: 2px">
+      <h1 style="margin: 0; font-size: 32px; line-height: 38px; font-weight: 600; letter-spacing: -0.03em">Impostazioni</h1>
+      <span style="font-size: 14px; color: rgba(255,255,255,0.78)">Aspetto, notifiche e dati di Examly</span>
+    </div>
+  </div>
+
+  <div class="noscroll" style="flex: 1; min-height: 0; overflow-y: auto; padding: 22px 20px 48px; display: flex; flex-direction: column; gap: 22px" aria-busy="{{ busy }}">
+
+    <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}">
+      <div class="sk" style="display: flex; flex-direction: column; gap: 22px; flex: none">
+        <sc-for list="{{ skel }}" as="k" hint-placeholder-count="3">
+          <div style="display: flex; flex-direction: column; gap: 10px"><span style="width: 70px; height: 10px; border-radius: 5px; background: #e3e9e5"></span><div style="height: {{ k.h }}; border-radius: 20px; border: 1px solid #e3e9e5; background: #ffffff"></div></div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ ready }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 22px; flex: none">
+
+        <div class="rise2" style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #626f69; padding-left: 4px">Aspetto</span>
+          <div role="radiogroup" aria-label="Aspetto" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px">
+            <sc-for list="{{ modes }}" as="m" hint-placeholder-count="3"><button class="press tile" type="button" role="radio" aria-checked="{{ m.on }}" onClick="{{ m.pick }}" style="padding: 8px 8px 12px; border-radius: 20px; background: #ffffff; font-family: inherit; display: flex; flex-direction: column; align-items: stretch; gap: 10px; border: 1.5px solid {{ m.bd }}; box-shadow: {{ m.sh }}">
+              <span style="position: relative; height: 64px; border-radius: 13px; overflow: hidden; background: {{ m.prev }}; border: 1px solid rgba(16,32,26,0.08)">
+                <span style="position: absolute; left: 9px; top: 10px; width: 26px; height: 6px; border-radius: 3px; background: {{ m.bar }}"></span>
+                <span style="position: absolute; left: 9px; top: 24px; width: 42px; height: 5px; border-radius: 3px; background: {{ m.line }}"></span>
+                <span style="position: absolute; left: 9px; top: 35px; width: 32px; height: 5px; border-radius: 3px; background: {{ m.line }}"></span>
+                <span class="tchk" style="position: absolute; right: 6px; bottom: 6px; width: 18px; height: 18px; border-radius: 999px; background: #1e6f4c; color: #ffffff; display: flex; align-items: center; justify-content: center; opacity: {{ m.chk }}; transform: scale({{ m.chkS }})"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6"></polyline></svg></span>
+              </span>
+              <span style="font-size: 14px; font-weight: 600; color: {{ m.fg }}; text-align: center">{{ m.label }}</span>
+            </button></sc-for>
+          </div>
+          <span class="foot" style="font-size: 12px; line-height: 17px; color: #626f69; padding: 0 4px; opacity: {{ footOp }}">{{ modeFoot }}</span>
+        </div>
+
+        <div class="rise2" style="display: flex; flex-direction: column; gap: 8px; animation-delay: 40ms">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #626f69; padding-left: 4px">Notifiche</span>
+          <div style="background: #ffffff; border: 1px solid #e3e9e5; border-radius: 20px; box-shadow: 0 4px 14px rgba(16,32,26,0.06); padding: 0 16px">
+            <div style="display: flex; align-items: center; gap: 12px; min-height: 60px">
+              <span style="width: 36px; height: 36px; flex: none; border-radius: 12px; background: linear-gradient(160deg,#23805a,#14513a); display: flex; align-items: center; justify-content: center; color: #ffffff"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg></span>
+              <span style="flex: 1; font-size: 15px">Promemoria di studio</span>
+              <button class="sw press" type="button" role="switch" aria-checked="{{ sw0.on }}" aria-label="Promemoria di studio" onClick="{{ sw0.tap }}" style="flex: none; position: relative; width: 51px; height: 31px; border: 0; border-radius: 999px; padding: 0; background: {{ sw0.bg }}"><span class="knob" style="position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 999px; background: #ffffff; box-shadow: 0 2px 5px rgba(16,32,26,0.25); transform: {{ sw0.t }}"></span></button>
+            </div>
+          </div>
+          <span style="font-size: 12px; line-height: 17px; color: #626f69; padding: 0 4px">Un avviso quando una sessione è in programma. Solo una preferenza per ora: l'invio vero arriverà in una fase successiva.</span>
+        </div>
+
+        <div class="rise2" style="display: flex; flex-direction: column; gap: 8px; animation-delay: 80ms">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #626f69; padding-left: 4px">Feedback aptico</span>
+          <div style="background: #ffffff; border: 1px solid #e3e9e5; border-radius: 20px; box-shadow: 0 4px 14px rgba(16,32,26,0.06); padding: 0 16px">
+            <div style="display: flex; align-items: center; gap: 12px; min-height: 60px">
+              <span style="width: 36px; height: 36px; flex: none; border-radius: 12px; background: linear-gradient(160deg,#23805a,#14513a); display: flex; align-items: center; justify-content: center; color: #ffffff"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11v9H4v-9h3Z"></path><path d="M7 11l4-7c1.6 0 2.5 1.1 2.2 2.6L12.6 10H19a1.8 1.8 0 0 1 1.8 2.1l-1.2 6A2 2 0 0 1 17.6 20H7"></path></svg></span>
+              <span style="flex: 1; font-size: 15px">Feedback aptico</span>
+              <button class="sw press" type="button" role="switch" aria-checked="{{ sw1.on }}" aria-label="Feedback aptico" onClick="{{ sw1.tap }}" style="flex: none; position: relative; width: 51px; height: 31px; border: 0; border-radius: 999px; padding: 0; background: {{ sw1.bg }}"><span class="knob" style="position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 999px; background: #ffffff; box-shadow: 0 2px 5px rgba(16,32,26,0.25); transform: {{ sw1.t }}"></span></button>
+            </div>
+          </div>
+          <span style="font-size: 12px; line-height: 17px; color: #626f69; padding: 0 4px">Una lieve vibrazione sulle conferme importanti: fine sessione, fine quiz, eliminazioni.</span>
+        </div>
+
+        <div class="rise2" style="display: flex; flex-direction: column; gap: 8px; animation-delay: 120ms">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #626f69; padding-left: 4px">Aurey</span>
+          <div style="background: #ffffff; border: 1px solid #e3e9e5; border-radius: 20px; box-shadow: 0 4px 14px rgba(16,32,26,0.06); padding: 0 16px">
+            <div style="display: flex; align-items: center; gap: 12px; min-height: 64px">
+              <span style="width: 36px; height: 36px; flex: none; border-radius: 12px; background: linear-gradient(160deg,#23805a,#14513a); display: flex; align-items: center; justify-content: center; color: #ffffff"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg></span>
+              <span style="flex: 1; font-size: 15px; line-height: 20px">Metti in pausa il timer mentre parlo con Aurey</span>
+              <button class="sw press" type="button" role="switch" aria-checked="{{ sw2.on }}" aria-label="Metti in pausa il timer mentre parlo con Aurey" onClick="{{ sw2.tap }}" style="flex: none; position: relative; width: 51px; height: 31px; border: 0; border-radius: 999px; padding: 0; background: {{ sw2.bg }}"><span class="knob" style="position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 999px; background: #ffffff; box-shadow: 0 2px 5px rgba(16,32,26,0.25); transform: {{ sw2.t }}"></span></button>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px; min-height: 56px; border-top: 1px solid #e3e9e5">
+              <span style="width: 36px; height: 36px; flex: none; border-radius: 12px; background: linear-gradient(160deg,#23805a,#14513a); display: flex; align-items: center; justify-content: center; color: #ffffff"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 14 9.5 20 11.5 14 13.5 12 19.5 10 13.5 4 11.5 10 9.5Z"></path></svg></span>
+              <span style="flex: 1; font-size: 15px">Modalità</span>
+              <span style="font-size: 15px; color: #4e6159">Demo</span>
+            </div>
+            <a class="press" href="AureyPersonalizza.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 56px; border-top: 1px solid #e3e9e5; color: #10201a">
+              <span style="width: 36px; height: 36px; flex: none; border-radius: 12px; background: linear-gradient(160deg,#23805a,#14513a); display: flex; align-items: center; justify-content: center; color: #ffffff"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9Z"></path></svg></span>
+              <span style="flex: 1; font-size: 15px">Personalizza Aurey</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#626f69" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 5 16 12 9 19"></polyline></svg>
+            </a>
+            <button class="press" type="button" onClick="{{ askAurey }}" style="width: 100%; border: 0; border-top: 1px solid #e3e9e5; background: transparent; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0; text-align: left; font-size: 15px; color: #9c4a24">
+              <span style="width: 36px; height: 36px; flex: none; border-radius: 12px; background: rgba(156,74,36,0.1); display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7"></path></svg></span>
+              <span style="flex: 1; font-weight: 500">Cancella conversazioni</span>
+            </button>
+          </div>
+          <span style="font-size: 12px; line-height: 17px; color: #626f69; padding: 0 4px">Modalità demo: il backend AI non è collegato in questa build, Aurey risponde con contenuti dimostrativi.</span>
+        </div>
+
+        <div class="rise2" style="display: flex; flex-direction: column; gap: 8px; animation-delay: 160ms">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #626f69; padding-left: 4px">Piano</span>
+          <div style="background: #ffffff; border: 1px solid #e3e9e5; border-radius: 20px; box-shadow: 0 4px 14px rgba(16,32,26,0.06); padding: 0 16px">
+            <div style="display: flex; align-items: center; gap: 12px; min-height: 56px">
+              <span style="width: 36px; height: 36px; flex: none; border-radius: 12px; background: linear-gradient(160deg,#23805a,#14513a); display: flex; align-items: center; justify-content: center; color: #ffffff"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6"></polyline></svg></span>
+              <span style="flex: 1; font-size: 15px">Piano attuale</span>
+              <span style="font-size: 15px; color: #4e6159">Free</span>
+            </div>
+          </div>
+          <span style="font-size: 12px; line-height: 17px; color: #626f69; padding: 0 4px">Examly è gratuita. Il piano Free include un numero di messaggi Aurey al giorno.</span>
+        </div>
+
+        <div class="rise2" style="display: flex; flex-direction: column; gap: 8px; animation-delay: 200ms">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #626f69; padding-left: 4px">Account</span>
+          <a class="press" href="Profilo.dc.html" style="background: #ffffff; border: 1px solid #e3e9e5; border-radius: 20px; box-shadow: 0 4px 14px rgba(16,32,26,0.06); padding: 0 16px; min-height: 64px; display: flex; align-items: center; gap: 12px; color: #10201a">
+            <span style="width: 44px; height: 44px; flex: none; border-radius: 14px; background: linear-gradient(160deg,#23805a,#14513a); color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 600; box-shadow: 0 8px 18px -10px rgba(20,81,58,0.6)">C</span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; font-weight: 600">Claudio</span><span style="font-size: 13px; color: #626f69">Università di Bologna</span></span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#626f69" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><polyline points="9 5 16 12 9 19"></polyline></svg>
+          </a>
+        </div>
+
+        <div class="rise2" style="display: flex; flex-direction: column; gap: 8px; animation-delay: 240ms">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #626f69; padding-left: 4px">Dati</span>
+          <div style="background: #ffffff; border: 1px solid #e3e9e5; border-radius: 20px; box-shadow: 0 4px 14px rgba(16,32,26,0.06); padding: 0 16px">
+            <button class="press" type="button" onClick="{{ askReset }}" style="width: 100%; border: 0; background: transparent; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0; text-align: left; font-size: 15px; color: #9c4a24">
+              <span style="width: 36px; height: 36px; flex: none; border-radius: 12px; background: rgba(156,74,36,0.1); display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7"></path></svg></span>
+              <span style="flex: 1; font-weight: 500">Cancella i dati e ricomincia</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="rise2" style="display: flex; flex-direction: column; gap: 8px; animation-delay: 280ms">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #626f69; padding-left: 4px">Info</span>
+          <div style="background: #ffffff; border: 1px solid #e3e9e5; border-radius: 20px; box-shadow: 0 4px 14px rgba(16,32,26,0.06); padding: 0 16px">
+            <div style="display: flex; align-items: center; gap: 12px; min-height: 56px">
+              <span style="flex: 1; font-size: 15px">Examly</span>
+              <span style="font-size: 15px; color: #4e6159; font-variant-numeric: tabular-nums">v1.0.0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+
+  <div class="toast" role="status" style="position: absolute; left: 24px; right: 24px; top: 60px; z-index: 40; border-radius: 999px; background: #ffffff; color: #14513a; box-shadow: 0 14px 30px -12px rgba(16,32,26,0.35); font-size: 14px; font-weight: 600; padding: 12px 18px; text-align: center; opacity: {{ toastOp }}; transform: {{ toastT }}; transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1), transform 260ms cubic-bezier(0.23, 1, 0.32, 1); pointer-events: none">{{ toast }}</div>
+
+  <div class="shx" onClick="{{ closeConfirm }}" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 20; background: rgba(16,32,26,0.32); opacity: {{ scrimOp }}; pointer-events: {{ cPE }}; transition: opacity 260ms ease"></div>
+
+  <div class="shx" role="alertdialog" aria-label="{{ cTitle }}" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 30; box-sizing: border-box; background: #ffffff; border-radius: 28px 28px 0 0; box-shadow: 0 -12px 40px rgba(16,32,26,0.16); padding: 10px 24px 32px; transform: {{ cT }}; transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1); pointer-events: {{ cPE }}; display: flex; flex-direction: column; gap: 6px">
+    <div style="align-self: center; width: 36px; height: 4px; border-radius: 2px; background: #e3e9e5; margin-bottom: 10px"></div>
+    <span style="font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.02em">{{ cTitle }}</span>
+    <span style="font-size: 14px; line-height: 20px; color: #4e6159; padding-bottom: 14px">{{ cBody }}</span>
+    <button class="press" type="button" onClick="{{ confirm }}" style="border: 0; min-height: 52px; border-radius: 999px; background: #9c4a24; color: #ffffff; font-size: 16px; font-weight: 600">{{ cBtn }}</button>
+    <button class="press" type="button" onClick="{{ closeConfirm }}" style="margin-top: 4px; min-height: 52px; border-radius: 999px; border: 1px solid #e3e9e5; background: #ffffff; color: #10201a; font-size: 16px; font-weight: 600">Annulla</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { loading: true, mode: 'system', foot: 1, sw: [true, true, false], confirm: null, toast: '', toastOn: false };
+
+  componentWillUnmount() {
+    if (this.tl) clearTimeout(this.tl);
+    if (this.tt) clearTimeout(this.tt);
+  }
+
+  renderVals() {
+    const self = this;
+    const st = this.state;
+    if (!this.booted) {
+      this.booted = true;
+      this.tl = setTimeout(() => self.setState({ loading: false }), 550);
+    }
+    const MODES = [
+      { k: 'light', label: 'Chiaro', foot: 'Tema chiaro fisso, indipendentemente dal dispositivo.' },
+      { k: 'dark', label: 'Scuro', foot: 'Tema scuro fisso, indipendentemente dal dispositivo.' },
+      { k: 'system', label: 'Automatico', foot: 'Segue il tema del dispositivo e cambia da solo quando lo cambi tu.' },
+    ];
+    const mi = MODES.findIndex((m) => m.k === st.mode);
+    const modes = MODES.map((m) => ({
+      label: m.label,
+      on: st.mode === m.k,
+      fg: st.mode === m.k ? '#1e6f4c' : '#4e6159',
+      bd: st.mode === m.k ? '#1e6f4c' : '#e3e9e5',
+      sh: st.mode === m.k ? '0 10px 22px -12px rgba(20,81,58,0.5)' : '0 2px 8px rgba(16,32,26,0.04)',
+      chk: st.mode === m.k ? 1 : 0,
+      chkS: st.mode === m.k ? 1 : 0.7,
+      prev: m.k === 'light' ? '#fbfcfa' : m.k === 'dark' ? '#10201a' : 'linear-gradient(90deg,#fbfcfa 50%,#10201a 50%)',
+      bar: '#1e6f4c',
+      line: m.k === 'dark' ? 'rgba(255,255,255,0.22)' : m.k === 'light' ? '#dfe6e1' : 'rgba(128,140,134,0.45)',
+      pick: () => {
+        if (self.state.mode === m.k) return;
+        self.setState({ mode: m.k, foot: 0 });
+        setTimeout(() => self.setState({ foot: 1 }), 120);
+      },
+    }));
+    const toggle = (i) => ({
+      on: st.sw[i],
+      bg: st.sw[i] ? '#1e6f4c' : '#d3dbd6',
+      t: st.sw[i] ? 'translateX(20px)' : 'translateX(0)',
+      tap: () => { const a = self.state.sw.slice(); a[i] = !a[i]; self.setState({ sw: a }); },
+    });
+    const COPY = {
+      aurey: { t: 'Cancellare le conversazioni con Aurey?', b: 'Tutte le chat con Aurey verranno rimosse da questo dispositivo. Le tue materie e il tuo piano non cambiano.', btn: 'Cancella conversazioni', done: 'Conversazioni cancellate' },
+      reset: { t: 'Ricominciare da capo?', b: 'Corsi, esami, scadenze e preferenze verranno cancellati da questo dispositivo.', btn: 'Cancella e ricomincia', done: 'Dati cancellati (solo anteprima)' },
+    };
+    const c = COPY[st.confirm || 'aurey'];
+    const open = !!st.confirm;
+    const flash = (msg) => {
+      self.setState({ toast: msg, toastOn: true });
+      if (self.tt) clearTimeout(self.tt);
+      self.tt = setTimeout(() => self.setState({ toastOn: false }), 2200);
+    };
+    return {
+      loading: st.loading,
+      ready: !st.loading,
+      busy: st.loading ? 'true' : 'false',
+      skel: [{ h: '66px' }, { h: '78px' }, { h: '200px' }],
+      modes: modes,
+      thumbT: 'translateX(' + (mi * 100) + '%)',
+      modeFoot: MODES[mi].foot,
+      footOp: st.foot,
+      sw0: toggle(0),
+      sw1: toggle(1),
+      sw2: toggle(2),
+      askAurey: () => self.setState({ confirm: 'aurey' }),
+      askReset: () => self.setState({ confirm: 'reset' }),
+      closeConfirm: () => self.setState({ confirm: null }),
+      confirm: () => { const k = self.state.confirm; self.setState({ confirm: null }); flash(COPY[k || 'aurey'].done); },
+      cTitle: c.t, cBody: c.b, cBtn: c.btn,
+      cT: open ? 'translateY(0)' : 'translateY(105%)',
+      cPE: open ? 'auto' : 'none',
+      scrimOp: open ? 1 : 0,
+      toast: st.toast,
+      toastOp: st.toastOn ? 1 : 0,
+      toastT: st.toastOn ? 'translateY(0)' : 'translateY(-12px)',
+    };
+  }
+}
+</script>
+</body>
+</html>

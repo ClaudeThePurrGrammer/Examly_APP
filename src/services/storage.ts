@@ -20,6 +20,12 @@ export const StorageKeys = {
   lessons: 'examly:lessons',
   tasks: 'examly:tasks',
   sessions: 'examly:sessions',
+  materials: 'examly:materials',
+  /** Course programme (Markdown) per exam, keyed by exam id. Local only for now. */
+  examPrograms: 'examly:exam-programs',
+  quizAttempts: 'examly:quiz-attempts',
+  decks: 'examly:decks',
+  flashcards: 'examly:flashcards',
   notificationsEnabled: 'examly:notifications-enabled',
   hapticsEnabled: 'examly:haptics-enabled',
   aureyThreads: 'examly:aurey-threads',
@@ -32,10 +38,10 @@ export const StorageKeys = {
   aureyBubbleSide: 'examly:aurey-bubble-side',
   /** ISO date the attention dot was last dismissed on, so it can return tomorrow. */
   aureyAttentionDismissedOn: 'examly:aurey-attention-dismissed-on',
-  /** Which quiet milestones have been announced, and today's lines — see `features/home/milestones.ts`. */
-  homeMilestones: 'examly:home-milestones',
-  /** ISO date Home was last opened, so the first open of a day can differ. */
-  homeLastOpenedOn: 'examly:home-last-opened-on',
+  /** Which look of Aurey's mark the student picked ("Personalizza Aurey"). */
+  aureyMarkVariant: 'examly:aurey-mark-variant',
+  /** Id of the account the data on this phone belongs to; a different login must not inherit it. */
+  dataOwner: 'examly:data-owner',
 } as const;
 
 export type StorageKey = (typeof StorageKeys)[keyof typeof StorageKeys];
@@ -50,8 +56,28 @@ export async function readJSON<T>(key: StorageKey, fallback: T): Promise<T> {
   }
 }
 
+type WriteListener = (key: StorageKey) => void;
+
+let writeListener: WriteListener | null = null;
+const extraListeners = new Set<WriteListener>();
+
+/** One observer of every stored write (the account sync uses it to know when to upload). */
+export function setWriteListener(listener: WriteListener | null): void {
+  writeListener = listener;
+}
+
+/** Extra observers (e.g. reminder rescheduling) that must not displace the account sync's slot above. */
+export function addWriteListener(listener: WriteListener): () => void {
+  extraListeners.add(listener);
+  return () => {
+    extraListeners.delete(listener);
+  };
+}
+
 export async function writeJSON<T>(key: StorageKey, value: T): Promise<void> {
   await AsyncStorage.setItem(key, JSON.stringify(value));
+  writeListener?.(key);
+  extraListeners.forEach((listener) => listener(key));
 }
 
 export async function removeKeys(keys: StorageKey[]): Promise<void> {
@@ -89,12 +115,14 @@ export async function updateJSON<T>(
   const previous = keyQueues.get(key) ?? Promise.resolve();
 
   // A failed write must not block the queue for every later caller.
-  const run: Promise<T> = previous.catch(() => undefined).then(async () => {
-    const current = await readJSON<T>(key, fallback);
-    const next = await update(current);
-    await writeJSON(key, next);
-    return next;
-  });
+  const run: Promise<T> = previous
+    .catch(() => undefined)
+    .then(async () => {
+      const current = await readJSON<T>(key, fallback);
+      const next = await update(current);
+      await writeJSON(key, next);
+      return next;
+    });
 
   keyQueues.set(key, run);
   try {
@@ -118,6 +146,10 @@ const DEVICE_LEVEL_KEYS: StorageKey[] = [
   // Where the student parked Aurey's bubble describes this phone's
   // handedness, not the semester — it survives a data reset.
   StorageKeys.aureyBubbleSide,
+  // A look chosen for the phone's Aurey, not part of the semester.
+  StorageKeys.aureyMarkVariant,
+  // Says whose data is on the phone; a data reset keeps the same owner.
+  StorageKeys.dataOwner,
 ];
 
 /**

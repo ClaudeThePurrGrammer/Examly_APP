@@ -1,18 +1,16 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
-import { EmptyState } from '@/components/ui/empty-state';
-import { ErrorState } from '@/components/ui/error-state';
 import { FadeIn } from '@/components/ui/fade-in';
 import { hapticFor } from '@/components/ui/haptics';
 import { LoadingState } from '@/components/ui/loading-state';
-import { ProgressRing } from '@/components/ui/progress-ring';
+import { SceneState } from '@/components/ui/scene-state';
 import { Text } from '@/components/ui/text';
+import { ChoiceRow, QuizHeader, QuizResultSummary } from '@/features/quiz/quiz-parts';
 import { useTheme } from '@/hooks/use-theme';
 import { getAIService, type QuizQuestion } from '@/services/AIService';
 import { applyQuizResultToMastery } from '@/services/quiz-scoring';
@@ -22,6 +20,8 @@ import type { Topic } from '@/types';
 type Screen = 'loading' | 'not-found' | 'ready' | 'generating' | 'error' | 'quiz' | 'result';
 
 const QUESTION_COUNT_OPTIONS = [3, 5, 8];
+
+const toPercent = (mastery: number) => Math.round((mastery / 4) * 100);
 
 export default function QuizScreen() {
   const { topicId } = useLocalSearchParams<{ topicId: string }>();
@@ -35,7 +35,9 @@ export default function QuizScreen() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [answers, setAnswers] = useState<boolean[]>([]);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  // Kept apart from topic.mastery, which is overwritten on finish: the result
+  // counts up from this value.
+  const [masteryBefore, setMasteryBefore] = useState(0);
 
   const load = useCallback(async () => {
     setView('loading');
@@ -45,7 +47,6 @@ export default function QuizScreen() {
       setTopic(found);
       setView(found ? 'ready' : 'not-found');
     } catch {
-      setErrorMessage('Non sono riuscito a caricare l’argomento.');
       setView('error');
     }
   }, [topicId]);
@@ -63,13 +64,9 @@ export default function QuizScreen() {
       setCurrentIndex(0);
       setSelected(null);
       setAnswers([]);
+      setMasteryBefore(topic.mastery);
       setView('quiz');
-    } catch (error) {
-      setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : 'Assistente non disponibile al momento: riprova tra poco.',
-      );
+    } catch {
       setView('error');
     }
   };
@@ -99,97 +96,96 @@ export default function QuizScreen() {
     void hapticFor('completed');
   };
 
-  if (view === 'loading') {
-    return <LoadingState label="Preparo il quiz…" />;
-  }
-
-  if (view === 'not-found') {
-    return (
-      <EmptyState
-        title="Argomento non trovato"
-        description="Potrebbe essere stato rimosso."
-        actionLabel="Torna indietro"
-        actionIcon="chevron-left"
-        onAction={() => router.back()}
-      />
-    );
-  }
-
+  // Error and not-found come before the main render, as in the exam detail.
+  if (view === 'not-found') return <SceneState kind="notFound" subject="Argomento" closeIcon />;
   if (view === 'error') {
+    return <SceneState kind="error" onRetry={topic ? generateQuiz : load} />;
+  }
+
+  if (view === 'loading') {
     return (
-      <ErrorState
-        title="Il quiz non è disponibile"
-        description={errorMessage ?? 'Verifica la connessione o riprova tra poco.'}
-        onRetry={topic ? generateQuiz : load}
-      />
+      <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+        <QuizHeader title="Preparo il quiz…" />
+        <LoadingState />
+      </View>
     );
   }
 
-  if (!topic) {
-    return <ErrorState onRetry={load} />;
-  }
+  if (!topic) return <SceneState kind="error" onRetry={load} />;
+
+  const footer =
+    view === 'quiz' ? (
+      <Button
+        label={currentIndex + 1 < questions.length ? 'Avanti' : 'Vedi risultato'}
+        disabled={selected === null}
+        onPress={confirmAnswer}
+      />
+    ) : view === 'result' ? (
+      <View style={{ gap: theme.spacing.md }}>
+        <Button label="Rifai il quiz" variant="secondary" onPress={generateQuiz} />
+        <Button label="Fatto" onPress={() => router.back()} />
+      </View>
+    ) : view === 'ready' ? (
+      <Button label="Genera quiz" icon="sparkle" onPress={generateQuiz} />
+    ) : null;
 
   return (
-    <>
-      {/* No per-screen title override: the route is titled "Quiz" and the
-          body names the topic, so the topic appears once, not twice. */}
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: theme.colors.background,
-          padding: theme.spacing.xl,
-          paddingBottom: theme.spacing.xl + insets.bottom,
-        }}>
-        {view === 'ready' || view === 'generating' ? (
-          <FadeIn style={{ flex: 1, justifyContent: 'center', gap: theme.spacing.xl }}>
-            <View style={{ alignItems: 'center', gap: theme.spacing.sm }}>
-              <Text variant="title" style={{ textAlign: 'center' }}>
-                Quiz su {topic.title}
-              </Text>
-              <Text variant="body" tone="muted" style={{ textAlign: 'center' }}>
-                Preparazione attuale: {Math.round((topic.mastery / 4) * 100)}%. Il risultato del
-                quiz aggiornerà questa percentuale.
-              </Text>
-            </View>
+    <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+      <QuizHeader
+        title={view === 'result' ? 'Quiz completato' : topic.title}
+        counter={view === 'quiz' ? `${currentIndex + 1}/${questions.length}` : undefined}
+        progress={view === 'quiz' ? { current: currentIndex, total: questions.length } : undefined}
+      />
 
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ flexGrow: 1, padding: 20, paddingTop: 24, gap: theme.spacing.xl }}>
+        {view === 'ready' || view === 'generating' ? (
+          <FadeIn style={{ gap: theme.spacing.xl }}>
+            <Text style={{ ...theme.typeV2.body, color: theme.colors.textMuted }}>
+              Preparazione attuale: {toPercent(topic.mastery)}%. Il risultato del quiz aggiornerà questa
+              percentuale.
+            </Text>
             {view === 'generating' ? (
               <LoadingState label="Genero le domande…" fill={false} />
             ) : (
-              <>
-                <View style={{ gap: theme.spacing.sm }}>
-                  <Text variant="label" tone="muted" style={{ textAlign: 'center' }}>
-                    QUANTE DOMANDE
-                  </Text>
-                  <View style={{ flexDirection: 'row', justifyContent: 'center', gap: theme.spacing.sm }}>
-                    {QUESTION_COUNT_OPTIONS.map((option) => (
-                      <Chip
-                        key={option}
-                        label={String(option)}
-                        selected={questionCount === option}
-                        onPress={() => setQuestionCount(option)}
-                      />
-                    ))}
-                  </View>
+              <View style={{ gap: theme.spacing.sm }}>
+                <Text style={{ ...theme.typeV2.sectionLabel, color: theme.colors.textMuted }}>
+                  QUANTE DOMANDE
+                </Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
+                  {QUESTION_COUNT_OPTIONS.map((option) => (
+                    <Chip
+                      key={option}
+                      label={String(option)}
+                      selected={questionCount === option}
+                      onPress={() => setQuestionCount(option)}
+                    />
+                  ))}
+                  <Text style={{ ...theme.typeV2.meta, color: theme.colors.textMuted }}>domande</Text>
                 </View>
-                <Button label="Genera quiz" icon="sparkle" onPress={generateQuiz} />
-              </>
+              </View>
             )}
           </FadeIn>
         ) : null}
 
+        {/* key restarts the entrance for each question; the header stays outside
+            so the two FadeIns never nest. */}
         {view === 'quiz' && currentQuestion ? (
-          <FadeIn style={{ flex: 1, gap: theme.spacing.xl }}>
-            <View style={{ gap: theme.spacing.xs }}>
-              <Text variant="label" tone="accent">
+          <FadeIn key={currentIndex} style={{ gap: theme.spacing.xl }}>
+            <View style={{ gap: theme.spacing.sm }}>
+              <Text style={{ ...theme.typeV2.sectionLabel, color: theme.colors.accent }}>
                 DOMANDA {currentIndex + 1} DI {questions.length}
               </Text>
-              <Text variant="heading">{currentQuestion.prompt}</Text>
+              <Text style={{ ...theme.typeV2.cardTitle, color: theme.colors.text }}>
+                {currentQuestion.prompt}
+              </Text>
             </View>
-
-            <View style={{ gap: theme.spacing.sm }}>
+            <View accessibilityRole="radiogroup" style={{ gap: theme.spacing.sm }}>
               {currentQuestion.choices.map((choice, index) => (
                 <ChoiceRow
                   key={index}
+                  index={index}
                   label={choice}
                   selected={selected === index}
                   onPress={() => {
@@ -199,66 +195,29 @@ export default function QuizScreen() {
                 />
               ))}
             </View>
-
-            <View style={{ flex: 1 }} />
-
-            <Button
-              label={currentIndex + 1 < questions.length ? 'Avanti' : 'Vedi risultato'}
-              disabled={selected === null}
-              onPress={confirmAnswer}
-            />
           </FadeIn>
         ) : null}
 
         {view === 'result' ? (
-          <FadeIn style={{ flex: 1, justifyContent: 'center', gap: theme.spacing.xl }}>
-            <View style={{ alignItems: 'center', gap: theme.spacing.md }}>
-              <ProgressRing value={topic.mastery / 4} />
-              <Text variant="title">Quiz completato</Text>
-              <Text variant="body" tone="muted" style={{ textAlign: 'center' }}>
-                {answers.filter(Boolean).length} risposte corrette su {answers.length}. La
-                preparazione su {topic.title} è ora {Math.round((topic.mastery / 4) * 100)}%.
-              </Text>
-              <Badge label={topic.title} tone="accent" />
-            </View>
-            <View style={{ gap: theme.spacing.md }}>
-              <Button label="Rifai il quiz" variant="secondary" onPress={generateQuiz} />
-              <Button label="Fatto" onPress={() => router.back()} />
-            </View>
+          <FadeIn style={{ gap: theme.spacing.xl }}>
+            <Text style={{ ...theme.typeV2.body, color: theme.colors.textMuted, textAlign: 'center' }}>
+              {answers.filter(Boolean).length} risposte corrette su {answers.length}. La preparazione su{' '}
+              {topic.title} è ora {toPercent(topic.mastery)}%.
+            </Text>
+            <QuizResultSummary
+              beforePercent={toPercent(masteryBefore)}
+              afterPercent={toPercent(topic.mastery)}
+              answers={answers}
+            />
           </FadeIn>
         ) : null}
-      </View>
-    </>
-  );
-}
+      </ScrollView>
 
-function ChoiceRow({
-  label,
-  selected,
-  onPress,
-}: {
-  label: string;
-  selected: boolean;
-  onPress: () => void;
-}) {
-  const theme = useTheme();
-
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="radio"
-      accessibilityState={{ selected }}
-      android_ripple={{ color: theme.colors.accentMuted }}
-      style={({ pressed }) => ({
-        borderRadius: theme.radius.base,
-        borderWidth: theme.borderWidth.hairline,
-        borderColor: selected ? theme.colors.accent : theme.colors.border,
-        backgroundColor: selected ? theme.colors.accentMuted : pressed ? theme.colors.muted : theme.colors.card,
-        padding: theme.spacing.lg,
-      })}>
-      <Text variant="bodyMedium" tone={selected ? 'accent' : 'default'}>
-        {label}
-      </Text>
-    </Pressable>
+      {footer ? (
+        <View style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 12 + insets.bottom }}>
+          {footer}
+        </View>
+      ) : null}
+    </View>
   );
 }

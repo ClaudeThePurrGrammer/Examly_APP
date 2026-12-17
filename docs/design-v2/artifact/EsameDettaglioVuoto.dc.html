@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Examly Dettaglio esame vuoto</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body { margin: 0; }
+button { font-family: inherit; }
+a { text-decoration: none; }
+.noscroll { scrollbar-width: none; -ms-overflow-style: none; }
+.noscroll::-webkit-scrollbar { display: none; }
+.rise { animation: rise 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.pill { animation: pill 300ms cubic-bezier(0.23, 1, 0.32, 1) backwards; will-change: transform; }
+@keyframes pill { from { transform: translateX(var(--from, 0px)); opacity: var(--fo, 0); } }
+.ico-on { animation: icoOn 260ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes icoOn { from { color: #626f69; } }
+@keyframes pillfade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.ring { stroke-dasharray: 204.2; animation: ring 800ms cubic-bezier(0.22, 1, 0.36, 1) 260ms backwards; }
+@keyframes ring { from { stroke-dashoffset: 204.2; } }
+.fill { transform-origin: left center; animation: fill 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes fill { from { transform: scaleX(0); } }
+.seg { transform-origin: left center; animation: seg 360ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes seg { from { opacity: 0; transform: scaleX(0.4); } }
+.press { cursor: pointer; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.press:active { transform: scale(0.97); transition-duration: 100ms; }
+.press:focus-visible { outline: 2px solid #1e6f4c; outline-offset: 2px; }
+.dot { animation: dot 2400ms ease-in-out infinite; }
+@keyframes dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: fade 150ms linear backwards; }
+  .ring, .fill, .seg, .dot { animation: none; }
+  .press, .press:active { transition: none; transform: none; }
+  .sheet, .scrim { transition: none !important; }
+}
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .pill { animation: pillfade 150ms linear backwards; }
+  .ico-on { animation: none; }
+}
+.rise2 { animation: rise 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.sk { animation: skp 1400ms ease-in-out infinite; }
+@keyframes skp { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+.cell { transition: background-color 180ms cubic-bezier(0.23, 1, 0.32, 1), color 180ms cubic-bezier(0.23, 1, 0.32, 1), border-color 180ms cubic-bezier(0.23, 1, 0.32, 1); }
+.fA { animation: fa 240ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+.fB { animation: fb 240ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes fa { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes fb { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.gin { animation: gin 260ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes gin { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.tr { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } .gin, .fA, .fB { animation: fade 150ms linear backwards; } .cell { transition: none !important; } .rise2 { animation: fade 150ms linear backwards; } .shx { transition: none !important; } }
+
+.hrise { animation: rise 640ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@media (prefers-reduced-motion: reduce) { .hrise { animation: fade 150ms linear backwards; } }
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; background: #fbfcfa; color: #10201a; font-family: Inter, system-ui, sans-serif">
+
+  <a class="press" href="Esami2.dc.html#f=2" aria-label="Indietro" style="position: absolute; top: 56px; left: 20px; z-index: 10; width: 44px; height: 44px; border-radius: 999px; background: {{ backBg }}; color: {{ backFg }}; border: {{ backBd }}; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; transition: background-color 260ms cubic-bezier(0.23, 1, 0.32, 1), color 260ms cubic-bezier(0.23, 1, 0.32, 1)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg>
+  </a>
+
+  <div class="noscroll" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; overflow-y: auto; padding-bottom: 40px" aria-busy="{{ busy }}">
+
+    <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}">
+      <div class="sk" style="display: flex; flex-direction: column; gap: 22px">
+        <div style="height: 372px; border-radius: 0 0 32px 32px; background: #e3e9e5"></div>
+        <div style="padding: 0 24px; display: flex; flex-direction: column; gap: 10px">
+          <span style="width: 90px; height: 10px; border-radius: 5px; background: #e3e9e5"></span>
+          <div style="border: 1px solid #e3e9e5; border-radius: 20px; background: #ffffff">
+            <sc-for list="{{ skel }}" as="k" hint-placeholder-count="4"><div style="display: flex; flex-direction: column; gap: 9px; padding: 15px 16px; border-top: {{ k.border }}"><span style="width: {{ k.w }}; height: 12px; border-radius: 6px; background: #e3e9e5"></span><span style="width: 96px; height: 5px; border-radius: 3px; background: #eef2ef"></span></div></sc-for>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ ready }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 22px">
+
+        <div class="hrise" style="background: linear-gradient(150deg, #1e6f4c, #14513a); border-radius: 0 0 32px 32px; box-shadow: 0 14px 30px -12px rgba(20,81,58,0.55); padding: 116px 24px 26px; color: #ffffff; display: flex; flex-direction: column">
+          <h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -0.025em">{{ name }}</h1>
+
+          <div style="display: flex; align-items: center; gap: 20px; margin-top: 22px">
+            <div style="position: relative; width: 96px; height: 96px; flex: none">
+              <svg width="96" height="96" viewBox="0 0 72 72" fill="none" style="transform: rotate(-90deg)">
+                <circle cx="36" cy="36" r="32.5" stroke="rgba(255,255,255,0.2)" stroke-width="7"></circle>
+                <circle class="ring" cx="36" cy="36" r="32.5" stroke="#ffffff" stroke-width="7" stroke-linecap="round" style="stroke-dashoffset: {{ ringOff }}"></circle>
+              </svg>
+              <span style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px">
+                <span style="font-size: 24px; line-height: 26px; font-weight: 600; font-variant-numeric: tabular-nums" data-count="{{ pctNum }}">{{ pctText }}</span>
+                <span style="font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.72)">pronto</span>
+              </span>
+            </div>
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-start">
+              <span style="font-size: 34px; line-height: 38px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums">{{ countdown }}</span>
+              <span style="display: {{ behindDisplay }}; align-items: center; gap: 6px; height: 24px; box-sizing: border-box; padding: 0 10px; border-radius: 999px; background: #ffffff; color: #9c4a24; font-size: 12px; font-weight: 600"><span class="dot" style="width: 6px; height: 6px; border-radius: 999px; background: #9c4a24"></span>In ritardo</span>
+              <span style="font-size: 13px; line-height: 18px; color: rgba(255,255,255,0.8)">all'esame · {{ dateLong }}</span>
+            </div>
+          </div>
+
+          <div style="display: {{ paceDisplay }}; margin-top: 20px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.18); font-size: 14px; line-height: 20px; font-weight: 500">{{ paceLine }}</div>
+          <div style="margin-top: 8px; font-size: 14px; line-height: 20px; color: rgba(255,255,255,0.86)">{{ summaryLine }}</div>
+
+          <button class="press" type="button" style="margin-top: 20px; border: 0; min-height: 52px; border-radius: 999px; background: #ffffff; color: #14513a; font-family: inherit; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 10px 24px -10px rgba(0,0,0,0.35)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="1.2"></rect><path d="M3.5 9.5H20.5"></path><path d="M8 3V6.5M16 3V6.5"></path><path d="M12 9.5V20.5"></path><path d="M12 15H20.5"></path></svg>Costruisci piano di studio</button>
+        </div>
+
+        <div class="rise2" style="padding: 0 24px; display: flex; flex-direction: column; gap: 8px; animation-delay: 120ms">
+          <div style="display: flex; align-items: center; justify-content: space-between; min-height: 36px">
+            <span style="font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: #626f69">{{ sectionTitle }}</span>
+            <button class="press" type="button" style="border: 0; background: transparent; height: 36px; margin-right: -8px; padding: 0 8px; display: flex; align-items: center; gap: 4px; font-family: inherit; font-size: 14px; font-weight: 600; color: #1e6f4c"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>Aggiungi</button>
+          </div>
+
+          <sc-if value="{{ hasTopics }}" hint-placeholder-val="{{ true }}">
+            <div style="background: #ffffff; border: 1px solid #e3e9e5; border-radius: 20px; box-shadow: 0 4px 14px rgba(16,32,26,0.06); overflow: hidden">
+              <sc-for list="{{ topics }}" as="t" hint-placeholder-count="6">
+                <div class="{{ t.outer }}" style="animation-delay: {{ t.delay }}ms">
+                  <div class="press tr" role="button" tabindex="0" aria-label="{{ t.aria }}" onPointerDown="{{ t.down }}" onPointerUp="{{ t.up }}" onPointerLeave="{{ t.up }}" onPointerCancel="{{ t.up }}" onClick="{{ t.tap }}" style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-top: {{ t.border }}">
+                    <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px">
+                      <span style="font-size: 15px; font-weight: 600; letter-spacing: -0.01em">{{ t.title }}</span>
+                      <span style="display: flex; align-items: center; gap: 10px">
+                        <span style="display: flex; gap: 3px" aria-hidden="true">
+                          <sc-for list="{{ t.ticks }}" as="k" hint-placeholder-count="4"><span style="width: 18px; height: 5px; border-radius: 3px; background: {{ k.bg }}"></span></sc-for>
+                        </span>
+                        <span style="font-size: 12px; color: {{ t.stColor }}; font-weight: {{ t.stWeight }}">{{ t.status }}</span>
+                      </span>
+                    </span>
+                    <button class="press" type="button" aria-label="Altre azioni" onPointerDown="{{ t.stop }}" onPointerUp="{{ t.stop }}" onClick="{{ t.more }}" style="flex: none; width: 36px; height: 36px; margin-right: -8px; border: 0; border-radius: 999px; background: transparent; color: #626f69; padding: 0; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18.5" cy="12" r="1.6"></circle></svg></button>
+                  </div>
+                </div>
+              </sc-for>
+              <button class="press" type="button" onClick="{{ toggleAll }}" aria-expanded="{{ allOpen }}" style="display: {{ allDisplay }}; width: 100%; border: 0; border-top: 1px solid #e3e9e5; background: transparent; padding: 14px 16px; align-items: center; justify-content: center; gap: 6px; font-family: inherit; font-size: 15px; font-weight: 600; color: #1e6f4c">
+                <span>{{ allLabel }}</span>
+                <span style="display: flex; transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1); transform: {{ allRot }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+              </button>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ noTopics }}" hint-placeholder-val="{{ false }}">
+            <div style="background: #ffffff; border: 1px solid #e3e9e5; border-radius: 20px; box-shadow: 0 4px 14px rgba(16,32,26,0.06); padding: 28px 24px 24px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px">
+              <div style="width: 48px; height: 48px; border-radius: 999px; background: rgba(30,111,76,0.1); color: #1e6f4c; display: flex; align-items: center; justify-content: center; margin-bottom: 4px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13.5V3.5H20V13.5"></path><path d="M12 3.5V18.5"></path><path d="M4 13.5C7.5 14.2 10.6 15.8 12 18.5C13.4 15.8 16.5 14.2 20 13.5"></path></svg></div>
+              <span style="font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em">Nessun argomento</span>
+              <span style="font-size: 14px; line-height: 20px; color: #4e6159; max-width: 260px">Aggiungi gli argomenti dell'esame: da lì vedrai cosa ripassare per primo.</span>
+              <button class="press" type="button" style="margin-top: 10px; border: 0; height: 44px; padding: 0 22px; border-radius: 999px; background: #1e6f4c; color: #ffffff; font-family: inherit; font-size: 15px; font-weight: 600">Aggiungi argomento</button>
+            </div>
+          </sc-if>
+        </div>
+
+        <div class="rise2" style="padding: 0 24px; animation-delay: 180ms">
+          <div class="press" role="button" tabindex="0" style="background: #ffffff; border: 1px solid #e3e9e5; border-radius: 20px; box-shadow: 0 4px 14px rgba(16,32,26,0.06); padding: 14px 16px; display: flex; align-items: center; gap: 14px">
+            <span style="width: 36px; height: 36px; flex: none; border-radius: 999px; background: rgba(30,111,76,0.1); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1e6f4c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3H14.5L18.5 7V21H6Z"></path><path d="M14.5 3V7H18.5"></path><path d="M9 12H15.5M9 15.5H13"></path></svg></span>
+            <span style="flex: 1; font-size: 15px; font-weight: 600; letter-spacing: -0.01em">Materiale di studio</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#626f69" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 5 16 12 9 19"></polyline></svg>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+
+  <div class="shx" onClick="{{ closeSheet }}" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 20; background: rgba(16,32,26,0.32); opacity: {{ scrimOp }}; pointer-events: {{ anyPE }}; transition: opacity 260ms ease"></div>
+
+  <div class="shx" role="dialog" aria-label="Anteprima argomento" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 30; box-sizing: border-box; background: #ffffff; border-radius: 24px 24px 0 0; box-shadow: 0 -12px 40px rgba(16,32,26,0.16); padding: 10px 24px 30px; transform: {{ prT }}; transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1); pointer-events: {{ prPE }}; display: flex; flex-direction: column; gap: 6px">
+    <div style="align-self: center; width: 36px; height: 4px; border-radius: 2px; background: #e3e9e5; margin-bottom: 10px"></div>
+    <span style="font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.02em; text-align: center">{{ sel.title }}</span>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px 0 18px">
+      <div style="position: relative; width: 104px; height: 104px">
+        <svg width="104" height="104" viewBox="0 0 72 72" fill="none" style="transform: rotate(-90deg)">
+          <circle cx="36" cy="36" r="32.5" stroke="#e3e9e5" stroke-width="7"></circle>
+          <circle cx="36" cy="36" r="32.5" stroke="#1e6f4c" stroke-width="7" stroke-linecap="round" style="stroke-dasharray: 204.2; stroke-dashoffset: {{ prOff }}; transition: stroke-dashoffset 600ms cubic-bezier(0.22, 1, 0.36, 1) 120ms"></circle>
+        </svg>
+        <span style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums">{{ sel.percent }}</span>
+      </div>
+      <span style="padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: {{ sel.bBg }}; color: {{ sel.bFg }}">{{ sel.status }}</span>
+      <span style="font-size: 13px; color: #626f69">{{ sel.course }}</span>
+      <span style="font-size: 13px; line-height: 18px; color: #4e6159; text-align: center; max-width: 280px">{{ sel.summary }}</span>
+    </div>
+    <button class="press" type="button" onClick="{{ closeSheet }}" style="border: 0; min-height: 52px; border-radius: 999px; background: #1e6f4c; color: #ffffff; font-family: inherit; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5 18.5 12 8 18.5V5.5Z"></path></svg>Studia ora</button>
+    <button class="press" type="button" onClick="{{ closeSheet }}" style="margin-top: 4px; min-height: 52px; border-radius: 999px; border: 1px solid #e3e9e5; background: #ffffff; color: #10201a; font-family: inherit; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1e6f4c" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6"></polyline></svg>Fai il quiz</button>
+    <button class="press" type="button" onClick="{{ closeSheet }}" style="margin-top: 4px; min-height: 52px; border-radius: 999px; border: 1px solid #e3e9e5; background: #ffffff; color: #10201a; font-family: inherit; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1e6f4c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z"></path><line x1="8" y1="8" x2="15" y2="8"></line></svg>Apri scheda argomento</button>
+  </div>
+
+  <div class="shx" role="dialog" aria-label="Azioni argomento" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 30; box-sizing: border-box; background: #ffffff; border-radius: 24px 24px 0 0; box-shadow: 0 -12px 40px rgba(16,32,26,0.16); padding: 10px 24px 32px; transform: {{ mnT }}; transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1); pointer-events: {{ mnPE }}; display: flex; flex-direction: column; gap: 6px">
+    <div style="align-self: center; width: 36px; height: 4px; border-radius: 2px; background: #e3e9e5; margin-bottom: 10px"></div>
+    <span style="font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.02em; padding-bottom: 8px">{{ sel.title }}</span>
+    <button class="press" type="button" onClick="{{ closeSheet }}" style="border: 0; background: transparent; padding: 12px 0; display: flex; align-items: center; gap: 14px; text-align: left; color: #10201a; font-family: inherit">
+      <span style="width: 36px; height: 36px; flex: none; border-radius: 999px; background: rgba(30,111,76,0.1); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1e6f4c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z"></path><line x1="8" y1="8" x2="15" y2="8"></line></svg></span>
+      <span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; font-weight: 500">Apri scheda</span></span>
+    </button>
+    <div style="height: 1px; background: #e3e9e5; margin-left: 50px"></div>
+    <button class="press" type="button" onClick="{{ closeSheet }}" style="border: 0; background: transparent; padding: 12px 0; display: flex; align-items: center; gap: 14px; text-align: left; color: #10201a; font-family: inherit">
+      <span style="width: 36px; height: 36px; flex: none; border-radius: 999px; background: rgba(30,111,76,0.1); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1e6f4c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5 18.5 12 8 18.5V5.5Z"></path></svg></span>
+      <span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; font-weight: 500">Studia ora</span></span>
+    </button>
+    <div style="height: 1px; background: #e3e9e5; margin-left: 50px"></div>
+    <button class="press" type="button" onClick="{{ closeSheet }}" style="border: 0; background: transparent; padding: 12px 0; display: flex; align-items: center; gap: 14px; text-align: left; color: #10201a; font-family: inherit">
+      <span style="width: 36px; height: 36px; flex: none; border-radius: 999px; background: rgba(30,111,76,0.1); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1e6f4c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6"></polyline></svg></span>
+      <span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; font-weight: 500">Fai il quiz</span><span style="font-size: 13px; line-height: 18px; color: #626f69">È il quiz che muove la padronanza</span></span>
+    </button>
+    <div style="height: 1px; background: #e3e9e5; margin-left: 50px"></div>
+    <button class="press" type="button" onClick="{{ closeSheet }}" style="border: 0; background: transparent; padding: 12px 0; display: flex; align-items: center; gap: 14px; text-align: left; color: #10201a; font-family: inherit">
+      <span style="width: 36px; height: 36px; flex: none; border-radius: 999px; background: rgba(30,111,76,0.1); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1e6f4c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9Z"></path></svg></span>
+      <span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; font-weight: 500">Chiedi ad Aurey</span></span>
+    </button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { loading: true, sheet: null, sel: 0, all: false };
+
+  componentWillUnmount() {
+    if (this.timer) clearTimeout(this.timer);
+    if (this.tl) clearTimeout(this.tl);
+  }
+
+  // The big number counts up once, written straight to the node (no setState per frame).
+  countUp() {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const el = document.querySelector('[data-count]');
+      if (!el) return;
+      const target = parseInt(el.getAttribute('data-count'), 10);
+      if (!target) return;
+      const t0 = performance.now();
+      const step = (now) => {
+        const k = Math.min((now - t0) / 800, 1);
+        const e = 1 - Math.pow(1 - k, 3);
+        el.textContent = Math.round(target * e) + '%';
+        if (k < 1) requestAnimationFrame(step);
+      };
+      el.textContent = '0%';
+      requestAnimationFrame(step);
+    } catch (e) {}
+  }
+
+  renderVals() {
+    const self = this;
+    const MODE = 'empty'; // 'full' | 'empty' (exam without topics)
+    const ACCENT = '#1e6f4c';
+    const WARM = '#9c4a24';
+    const NAME = 'Calcolo Numerico';
+    const DAYS_LEFT = 26;
+    const DATE_LONG = '29 ottobre 2026';
+    // Sample data. Mastery is 0-4, as in the app; percent = mean mastery / 4.
+    const ALL = [
+      { title: 'Interpolazione polinomiale', m: 0 },
+      { title: 'Equazioni differenziali ordinarie', m: 0 },
+      { title: 'Fattorizzazione LU', m: 1 },
+      { title: 'Errori e condizionamento', m: 1 },
+      { title: 'Metodo di Newton', m: 1 },
+      { title: 'Autovalori e metodo delle potenze', m: 1 },
+      { title: 'Minimi quadrati', m: 1 },
+      { title: 'Quadratura numerica', m: 2 },
+      { title: 'Metodi iterativi', m: 2 },
+      { title: 'Zeri di funzione', m: 2 },
+      { title: 'Stabilità numerica', m: 2 },
+      { title: 'Sistemi lineari', m: 2 },
+    ];
+    const TOPICS = MODE === 'empty' ? [] : ALL;
+    const total = TOPICS.length;
+    const sum = TOPICS.reduce((a, t) => a + t.m, 0);
+    const pctN = total ? Math.round((sum / (total * 4)) * 100) : 0;
+    const toCons = TOPICS.filter((t) => t.m < 3).length;
+    // Same rule as the app: behind when topics-to-consolidate per week exceed 3.
+    const behind = total > 0 && (toCons * 7) / Math.max(DAYS_LEFT, 1) > 3;
+    const statusOf = (m) => (m <= 1 ? { s: 'Necessita attenzione', warm: true } : m === 2 ? { s: 'In corso', warm: false } : { s: 'Consolidato', warm: false });
+    const badgeOf = (m) => (m <= 1 ? { s: 'Necessita attenzione', bg: 'rgba(156,74,36,0.12)', fg: WARM } : m === 2 ? { s: 'In corso', bg: '#f1f5f2', fg: '#4e6159' } : { s: 'Consolidato', bg: 'rgba(30,111,76,0.12)', fg: ACCENT });
+    const summary = (p) => (p >= 75 ? 'Consolidato: un ripasso ogni tanto e resta lì.' : p >= 50 ? 'In corso: un altro quiz e lo porti a consolidato.' : p >= 25 ? 'Iniziato. Il prossimo quiz dirà quanto è entrato davvero.' : 'Non ancora verificato. Un quiz è il modo più veloce per saperlo.');
+    const tickOn = (m) => (m <= 1 ? WARM : m === 2 ? 'rgba(30,111,76,0.55)' : ACCENT);
+
+    if (!this.booted) {
+      this.booted = true;
+      this.tl = setTimeout(() => {
+        self.setState({ loading: false });
+        setTimeout(() => self.countUp(), 80);
+      }, 700);
+    }
+
+    const showAll = this.state.all;
+    const sorted = TOPICS.slice().sort((a, b) => a.m - b.m);
+    const topics = sorted.map((t, i) => {
+      const st = statusOf(t.m);
+      const p = Math.round((t.m / 4) * 100);
+      const extra = i >= 6;
+      return {
+        title: t.title,
+        status: st.s,
+        stColor: st.warm ? WARM : '#626f69',
+        stWeight: st.warm ? 500 : 400,
+        outer: extra ? 'gin' : '',
+        delay: extra ? (i - 6) * 40 : 0,
+        ticks: [0, 1, 2, 3].map((k) => ({ bg: k < t.m ? tickOn(t.m) : '#e3e9e5' })),
+        border: i === 0 ? '0 solid transparent' : '1px solid #e3e9e5',
+        aria: t.title + ', ' + st.s + ', ' + p + '%',
+        // Tap opens the preview, 350 ms press opens the menu (as in the app).
+        down: () => {
+          self.lp = false;
+          if (self.timer) clearTimeout(self.timer);
+          self.timer = setTimeout(() => { self.lp = true; self.setState({ sheet: 'menu', sel: i }); }, 350);
+        },
+        up: () => { if (self.timer) clearTimeout(self.timer); self.timer = null; },
+        tap: () => { if (self.lp) { self.lp = false; return; } self.setState({ sheet: 'preview', sel: i }); },
+        stop: (e) => { try { e.stopPropagation(); } catch (err) {} },
+        more: (e) => { try { e.stopPropagation(); } catch (err) {} self.setState({ sheet: 'menu', sel: i }); },
+      };
+    });
+    const shown = showAll ? topics : topics.slice(0, 6);
+
+    const sT = sorted[this.state.sel] || { title: '', m: 0 };
+    const sB = badgeOf(sT.m);
+    const sP = Math.round((sT.m / 4) * 100);
+    const open = this.state.sheet;
+    const sel = { title: sT.title, course: NAME, status: sB.s, bBg: sB.bg, bFg: sB.fg, percent: sP + '%', summary: summary(sP) };
+
+    const paceLine = toCons + (toCons === 1 ? ' argomento da consolidare' : ' argomenti da consolidare') + ' entro il 29 ottobre';
+    const loading = this.state.loading;
+    return {
+      loading: loading,
+      ready: !loading,
+      busy: loading ? 'true' : 'false',
+      backBg: loading ? '#ffffff' : 'rgba(16,32,26,0.28)',
+      backFg: loading ? '#10201a' : '#ffffff',
+      backBd: loading ? '1px solid #e3e9e5' : '1px solid transparent',
+      skel: [{ w: '62%', border: '0 solid transparent' }, { w: '48%', border: '1px solid #e3e9e5' }, { w: '70%', border: '1px solid #e3e9e5' }, { w: '54%', border: '1px solid #e3e9e5' }],
+      name: NAME,
+      pctNum: String(pctN),
+      pctText: pctN + '%',
+      ringOff: (204.2 * (1 - pctN / 100)).toFixed(2),
+      countdown: DAYS_LEFT === 0 ? 'Oggi' : DAYS_LEFT === 1 ? 'Domani' : DAYS_LEFT + ' giorni',
+      dateLong: DATE_LONG,
+      behindDisplay: behind ? 'flex' : 'none',
+      paceDisplay: total ? 'block' : 'none',
+      paceLine: paceLine,
+      summaryLine: summary(pctN),
+      sectionTitle: toCons > 0 ? 'Da riprendere' : 'Argomenti',
+      hasTopics: total > 0,
+      noTopics: total === 0,
+      topics: shown,
+      toggleAll: () => self.setState({ all: !self.state.all }),
+      allOpen: showAll,
+      allLabel: showAll ? 'Mostra meno' : 'Mostra tutti (' + total + ')',
+      allDisplay: total > 6 ? 'flex' : 'none',
+      allRot: showAll ? 'rotate(180deg)' : 'rotate(0deg)',
+      sel: sel,
+      prOff: open === 'preview' ? (204.2 * (1 - sP / 100)).toFixed(2) : '204.2',
+      prT: open === 'preview' ? 'translateY(0)' : 'translateY(105%)',
+      prPE: open === 'preview' ? 'auto' : 'none',
+      mnT: open === 'menu' ? 'translateY(0)' : 'translateY(105%)',
+      mnPE: open === 'menu' ? 'auto' : 'none',
+      scrimOp: open ? 1 : 0,
+      anyPE: open ? 'auto' : 'none',
+      closeSheet: () => self.setState({ sheet: null }),
+    };
+  }
+}
+</script>
+</body>
+</html>

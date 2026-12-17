@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Examly Planner</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body { margin: 0; }
+button { font-family: inherit; }
+a { text-decoration: none; }
+.noscroll { scrollbar-width: none; -ms-overflow-style: none; }
+.noscroll::-webkit-scrollbar { display: none; }
+.rise { animation: rise 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.pill { animation: pill 300ms cubic-bezier(0.23, 1, 0.32, 1) backwards; will-change: transform; }
+@keyframes pill { from { transform: translateX(var(--from, 0px)); opacity: var(--fo, 0); } }
+.ico-on { animation: icoOn 260ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes icoOn { from { color: #626f69; } }
+@keyframes pillfade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.ring { stroke-dasharray: 204.2; animation: ring 800ms cubic-bezier(0.22, 1, 0.36, 1) 260ms backwards; }
+@keyframes ring { from { stroke-dashoffset: 204.2; } }
+.fill { transform-origin: left center; animation: fill 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes fill { from { transform: scaleX(0); } }
+.seg { transform-origin: left center; animation: seg 360ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes seg { from { opacity: 0; transform: scaleX(0.4); } }
+.press { cursor: pointer; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.press:active { transform: scale(0.97); transition-duration: 100ms; }
+.press:focus-visible { outline: 2px solid #1e6f4c; outline-offset: 2px; }
+.dot { animation: dot 2400ms ease-in-out infinite; }
+@keyframes dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: fade 150ms linear backwards; }
+  .ring, .fill, .seg, .dot { animation: none; }
+  .press, .press:active { transition: none; transform: none; }
+  .sheet, .scrim { transition: none !important; }
+}
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .pill { animation: pillfade 150ms linear backwards; }
+  .ico-on { animation: none; }
+}
+.rise2 { animation: rise 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.sk { animation: skp 1400ms ease-in-out infinite; }
+@keyframes skp { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+.cell { transition: background-color 180ms cubic-bezier(0.23, 1, 0.32, 1), color 180ms cubic-bezier(0.23, 1, 0.32, 1), border-color 180ms cubic-bezier(0.23, 1, 0.32, 1); }
+.fA { animation: fa 240ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+.fB { animation: fb 240ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes fa { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes fb { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.gin { animation: gin 260ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes gin { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.tr { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } .gin, .fA, .fB { animation: fade 150ms linear backwards; } .cell { transition: none !important; } .rise2 { animation: fade 150ms linear backwards; } .shx { transition: none !important; } }
+
+.chk { stroke-dasharray: 30; animation: chk 440ms cubic-bezier(0.22, 1, 0.36, 1) 180ms backwards; }
+@keyframes chk { from { stroke-dashoffset: 30; } }
+.pop { animation: pop 420ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes pop { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
+.rate { transition: background-color 160ms cubic-bezier(0.23, 1, 0.32, 1), color 160ms cubic-bezier(0.23, 1, 0.32, 1), border-color 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+.tabr { transition: opacity 220ms cubic-bezier(0.23, 1, 0.32, 1); }
+@media (prefers-reduced-motion: reduce) { .chk, .pop { animation: fade 150ms linear backwards; } .rate, .tabr { transition: none; } }
+
+.halo { animation: halo 4200ms cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+@keyframes halo { 0%, 100% { transform: scale(0.97); opacity: 0.55; } 50% { transform: scale(1.04); opacity: 1; } }
+.burst { animation: burst 900ms cubic-bezier(0.22, 1, 0.36, 1) 160ms backwards; }
+@keyframes burst { from { transform: scale(0.7); opacity: 0.9; } to { transform: scale(1.9); opacity: 0; } }
+.glass { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); box-shadow: inset 0 1px 0 rgba(255,255,255,0.18); }
+.tk { transition: stroke-opacity 400ms cubic-bezier(0.23, 1, 0.32, 1); }
+.arc { transition: stroke-dashoffset 1000ms linear; }
+.arc2 { transition: stroke-dashoffset 1100ms cubic-bezier(0.22, 1, 0.36, 1); }
+.st1 { animation-delay: 60ms; } .st2 { animation-delay: 120ms; } .st3 { animation-delay: 180ms; } .st4 { animation-delay: 240ms; } .st5 { animation-delay: 300ms; }
+.sw { transition: transform 300ms cubic-bezier(0.23, 1, 0.32, 1), opacity 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+@media (prefers-reduced-motion: reduce) { .halo, .burst { animation: none; } .arc, .arc2, .tk, .sw { transition: none; } }
+.spinr { animation: spinr 900ms linear infinite; transform-origin: center; }
+@keyframes spinr { to { transform: rotate(360deg); } }
+.crow { transition: opacity 220ms cubic-bezier(0.23, 1, 0.32, 1); }
+.cdisc { transition: background-color 220ms cubic-bezier(0.23, 1, 0.32, 1), color 220ms cubic-bezier(0.23, 1, 0.32, 1); }
+.cck { transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1), transform 240ms cubic-bezier(0.23, 1, 0.32, 1); }
+.ta { width: 100%; box-sizing: border-box; min-height: 92px; resize: none; border: 1px solid #e3e9e5; border-radius: 16px; background: #f1f5f2; padding: 12px 14px; font-family: inherit; font-size: 15px; line-height: 21px; color: #10201a; outline: none; transition: border-color 180ms cubic-bezier(0.23, 1, 0.32, 1), background-color 180ms cubic-bezier(0.23, 1, 0.32, 1); }
+.ta:focus { border-color: #1e6f4c; background: #ffffff; }
+.ta::placeholder { color: #626f69; }
+@media (prefers-reduced-motion: reduce) { .spinr { animation: none; } .crow, .cdisc, .cck, .ta { transition: none !important; } }
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; background: #fbfcfa; color: #10201a; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column" aria-busy="{{ busy }}">
+  <div style="flex:none;position:relative;overflow:hidden;background:linear-gradient(160deg,#23805a 0%,#1e6f4c 38%,#14513a 78%,#0f3f2d 100%);border-radius:0 0 32px 32px;padding:56px 20px 24px;color:#ffffff;display:flex;flex-direction:column;gap:18px;z-index:2;box-shadow:0 14px 30px -12px rgba(20,81,58,0.55)">
+    <div style="position:absolute;top:-120px;right:-100px;width:340px;height:340px;border-radius:999px;background:radial-gradient(circle,rgba(255,255,255,0.16),rgba(255,255,255,0) 68%);pointer-events:none"></div>
+    <a class="press glass" href="Home2.dc.html" aria-label="Indietro" style="position:relative;width:44px;height:44px;flex:none;border-radius:999px;color:#ffffff;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg></a>
+    <div style="position:relative;display:flex;flex-direction:column;gap:4px">
+      <h1 style="margin:0;font-size:32px;line-height:38px;font-weight:600;letter-spacing:-0.03em">Planner AI</h1>
+      <span style="font-size:14px;line-height:20px;color:rgba(255,255,255,0.78);max-width:320px">Un piano costruito su misura per te</span>
+    </div>
+  </div>
+
+  <div class="noscroll" id="pl-scroll" style="flex:1;min-height:0;overflow-y:auto;padding:22px 20px 48px;display:flex;flex-direction:column;gap:22px">
+
+    <sc-if value="{{ isLoad }}" hint-placeholder-val="{{ false }}">
+      <div class="sk" style="display:flex;flex-direction:column;gap:22px;flex:none">
+        <span style="font-size:14px;color:#626f69;text-align:center">Guardo il tuo semestre…</span>
+        <div style="height:250px;border-radius:22px;border:1px solid #e3e9e5;background:#ffffff"></div>
+        <div style="height:60px;border-radius:22px;border:1px solid #e3e9e5;background:#ffffff"></div>
+        <div style="height:200px;border-radius:22px;border:1px solid #e3e9e5;background:#ffffff"></div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isReady }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-direction:column;gap:22px;flex:none">
+
+        <div class="rise2" style="display:flex;flex-direction:column;gap:10px">
+          <span style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#626f69;padding-left:4px">Personalizza la tua sessione</span>
+          <div style="background:#ffffff;border:1px solid #e3e9e5;border-radius:22px;box-shadow:0 4px 14px rgba(16,32,26,0.06);padding:16px;display:flex;flex-direction:column;gap:14px">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <span style="font-size:14px;font-weight:600">Descrivi la tua routine</span>
+              <textarea class="ta" onInput="{{ onWish }}" placeholder="Es. un’ora su Calcolo, solo le cose che non so"></textarea>
+            </div>
+            <sc-if value="{{ hintIdle }}" hint-placeholder-val="{{ true }}"><span class="fA" style="font-size:13px;line-height:18px;color:#626f69">Definisci la materia d’esame, il tempo a disposizione, il livello di difficoltà ed eventualmente cosa saltare.</span></sc-if>
+            <sc-if value="{{ hintNone }}" hint-placeholder-val="{{ false }}"><span class="fA" style="font-size:13px;line-height:18px;color:#626f69">Qui non ho riconosciuto nulla da applicare: genererei il piano normale. Prova a nominare l’esame, i minuti, o cosa saltare.</span></sc-if>
+            <sc-if value="{{ hintOk }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <span style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#626f69;padding-left:4px">Ho capito</span>
+                <div style="display:flex;flex-wrap:wrap;gap:8px">
+                  <sc-for list="{{ understood }}" as="u" hint-placeholder-count="2"><span class="pop" style="height:32px;box-sizing:border-box;padding:0 12px;border-radius:999px;background:rgba(30,111,76,0.1);color:#1e6f4c;font-size:13px;font-weight:600;display:flex;align-items:center">{{ u.t }}</span></sc-for>
+                </div>
+              </div>
+            </sc-if>
+            <button class="press cta" type="button" onClick="{{ genWish }}" style="width:100%;min-height:56px;box-sizing:border-box;border-radius:999px;background:#1e6f4c;color:#ffffff;border:0;font-family:inherit;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 10px 24px -10px rgba(20,81,58,0.6);opacity:{{ wishOp }};pointer-events:{{ wishPE }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9Z"></path></svg>Genera il piano</button>
+          </div>
+        </div>
+
+        <div class="rise2" style="display:flex;flex-direction:column;gap:10px;animation-delay:50ms">
+          <span style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#626f69;padding-left:4px">Oppure dimmi solo quanto tempo hai</span>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+            <sc-for list="{{ chips }}" as="o" hint-placeholder-count="6"><button class="press rate" type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="height:48px;padding:0;border-radius:16px;font-family:inherit;font-size:15px;font-weight:600;background:{{ o.bg }};color:{{ o.fg }};border:1px solid {{ o.bd }};box-shadow:{{ o.sh }}">{{ o.label }}</button></sc-for>
+          </div>
+        </div>
+
+        <sc-if value="{{ isGen }}" hint-placeholder-val="{{ false }}">
+          <div class="fA" style="display:flex;align-items:center;gap:10px;padding:0 4px">
+            <svg class="spinr" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1e6f4c" stroke-width="2.4" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9" opacity="0.9"></path></svg>
+            <span style="font-size:13px;line-height:18px;color:#4e6159">Sto guardando esami, argomenti e tempo a disposizione…</span>
+          </div>
+        </sc-if>
+
+        <div class="rise2" style="display:flex;flex-direction:column;gap:10px;animation-delay:100ms">
+          <span style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#626f69;padding-left:4px">Cosa considera Examly</span>
+          <div style="background:#ffffff;border:1px solid #e3e9e5;border-radius:22px;box-shadow:0 4px 14px rgba(16,32,26,0.06);padding:16px;display:flex;flex-direction:column;gap:14px">
+            <div class="crow" style="display:flex;align-items:center;gap:12px;opacity:{{ c0.op }}">
+              <span class="cdisc" style="width:36px;height:36px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;background:{{ c0.bg }};color:{{ c0.fg }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3H14.5L18.5 7V21H6Z"></path><path d="M14.5 3V7H18.5"></path><path d="M9 10.5H15.5M9 13.5H13"></path></svg></span>
+              <span style="flex:1;font-size:15px;font-weight:500">Esami in arrivo</span>
+              <span class="cck" style="display:flex;color:#1e6f4c;opacity:{{ c0.ck }};transform:scale({{ c0.cs }})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6"></polyline></svg></span>
+            </div>
+            <div class="crow" style="display:flex;align-items:center;gap:12px;opacity:{{ c1.op }}">
+              <span class="cdisc" style="width:36px;height:36px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;background:{{ c1.bg }};color:{{ c1.fg }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6.5h14M5 12h14M5 17.5h9"></path></svg></span>
+              <span style="flex:1;font-size:15px;font-weight:500">Argomenti rimasti</span>
+              <span class="cck" style="display:flex;color:#1e6f4c;opacity:{{ c1.ck }};transform:scale({{ c1.cs }})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6"></polyline></svg></span>
+            </div>
+            <div class="crow" style="display:flex;align-items:center;gap:12px;opacity:{{ c2.op }}">
+              <span class="cdisc" style="width:36px;height:36px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;background:{{ c2.bg }};color:{{ c2.fg }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5H20.5"></path><path d="M6.5 20.5V15.5M12 20.5V11.5M17.5 20.5V7"></path></svg></span>
+              <span style="flex:1;font-size:15px;font-weight:500">Livello di preparazione</span>
+              <span class="cck" style="display:flex;color:#1e6f4c;opacity:{{ c2.ck }};transform:scale({{ c2.cs }})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6"></polyline></svg></span>
+            </div>
+            <div class="crow" style="display:flex;align-items:center;gap:12px;opacity:{{ c3.op }}">
+              <span class="cdisc" style="width:36px;height:36px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;background:{{ c3.bg }};color:{{ c3.fg }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"></circle><polyline points="12 7.5 12 12 15.5 14"></polyline></svg></span>
+              <span style="flex:1;font-size:15px;font-weight:500">Tempo disponibile</span>
+              <span class="cck" style="display:flex;color:#1e6f4c;opacity:{{ c3.ck }};transform:scale({{ c3.cs }})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6"></polyline></svg></span>
+            </div>
+            <div class="crow" style="display:flex;align-items:center;gap:12px;opacity:{{ c4.op }}">
+              <span class="cdisc" style="width:36px;height:36px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;background:{{ c4.bg }};color:{{ c4.fg }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"></rect><path d="M3.5 10H20.5"></path><path d="M8 3V6.5M16 3V6.5"></path></svg></span>
+              <span style="flex:1;font-size:15px;font-weight:500">Scadenze</span>
+              <span class="cck" style="display:flex;color:#1e6f4c;opacity:{{ c4.ck }};transform:scale({{ c4.cs }})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6"></polyline></svg></span>
+            </div>
+            <div class="crow" style="display:flex;align-items:center;gap:12px;opacity:{{ c5.op }}">
+              <span class="cdisc" style="width:36px;height:36px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;background:{{ c5.bg }};color:{{ c5.fg }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6"></polyline></svg></span>
+              <span style="flex:1;font-size:15px;font-weight:500">Sessioni incomplete</span>
+              <span class="cck" style="display:flex;color:#1e6f4c;opacity:{{ c5.ck }};transform:scale({{ c5.cs }})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6"></polyline></svg></span>
+            </div>
+          </div>
+        </div>
+
+        <sc-if value="{{ isResult }}" hint-placeholder-val="{{ false }}">
+          <div data-result="1" class="fA" style="display:flex;flex-direction:column;gap:18px">
+            <div style="background:#ffffff;border:1.5px solid #1e6f4c;border-radius:22px;box-shadow:0 14px 30px -16px rgba(20,81,58,0.45);padding:18px;display:flex;flex-direction:column;gap:14px">
+              <div style="display:flex;align-items:center;gap:8px;color:#1e6f4c"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9Z"></path></svg><span style="font-size:11px;font-weight:600;letter-spacing:0.08em">EXAMLY</span></div>
+              <span style="font-size:17px;line-height:24px;font-weight:600;letter-spacing:-0.01em">{{ reply }}</span>
+              <div style="display:flex;flex-direction:column">
+                <sc-for list="{{ tasks }}" as="k" hint-placeholder-count="3"><div style="padding:12px 0;border-top:{{ k.bt }};display:flex;flex-direction:column;gap:4px">
+                  <div style="display:flex;align-items:center;gap:10px">
+                    <span class="cck" style="flex:none;width:{{ k.cw }};display:flex;color:#1e6f4c;opacity:{{ k.ck }};transform:scale({{ k.cs }});overflow:hidden"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6"></polyline></svg></span>
+                    <span style="flex:1;font-size:15px;font-weight:500">{{ k.title }}</span>
+                    <span style="font-size:13px;color:#626f69;font-variant-numeric:tabular-nums">{{ k.dur }}</span>
+                  </div>
+                  <span style="font-size:13px;line-height:18px;color:#626f69">{{ k.why }}</span>
+                </div></sc-for>
+              </div>
+              <div style="border-top:1px solid #e3e9e5;padding-top:12px;display:flex;flex-direction:column;gap:2px">
+                <span style="font-size:32px;line-height:36px;font-weight:600;letter-spacing:-0.03em;color:#1e6f4c;font-variant-numeric:tabular-nums">{{ total }}</span>
+                <span style="font-size:13px;color:#626f69">di studio oggi · {{ summary }}</span>
+              </div>
+              <sc-if value="{{ notApplied }}" hint-placeholder-val="{{ true }}">
+                <button class="press" type="button" onClick="{{ apply }}" style="width:100%;min-height:56px;box-sizing:border-box;border-radius:999px;background:#1e6f4c;color:#ffffff;border:0;font-family:inherit;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 10px 24px -10px rgba(20,81,58,0.6)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6"></polyline></svg>Applica questo piano</button>
+              </sc-if>
+              <sc-if value="{{ applied }}" hint-placeholder-val="{{ false }}">
+                <div class="fA" style="display:flex;flex-direction:column;gap:12px">
+                  <div style="display:flex;align-items:center;gap:8px;color:#1e6f4c;font-size:15px;font-weight:600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6"></polyline></svg>Piano applicato al giorno di oggi</div>
+                  <a class="press" href="Sessione.dc.html" style="min-height:56px;box-sizing:border-box;border-radius:999px;background:#1e6f4c;color:#ffffff;border:0;font-family:inherit;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 10px 24px -10px rgba(20,81,58,0.6)"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2Z"></path></svg>Inizia la prima attività</a>
+                  <a class="press" href="Home2.dc.html" style="min-height:56px;box-sizing:border-box;border-radius:999px;background:#ffffff;color:#10201a;border:1px solid #e3e9e5;font-family:inherit;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px">Torna alla Home</a>
+                </div>
+              </sc-if>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <span style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#626f69;padding-left:4px">Perché questo piano</span>
+              <div style="display:flex;flex-direction:column;gap:6px;padding:0 4px">
+                <sc-for list="{{ factors }}" as="f" hint-placeholder-count="3"><span style="font-size:13px;line-height:18px;color:#4e6159">· {{ f.t }}</span></sc-for>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { phase: 'load', wish: '', minutes: 0, step: -1, applied: false, usedWish: false };
+
+  componentWillUnmount() {
+    if (this.t1) clearTimeout(this.t1);
+    if (this.iv) clearInterval(this.iv);
+    if (this.t2) clearTimeout(this.t2);
+  }
+
+  renderVals() {
+    const self = this;
+    const st = this.state;
+    const dur = (m) => (m < 60 ? m + ' min' : (m % 60 === 0 ? Math.floor(m / 60) + 'h' : Math.floor(m / 60) + 'h ' + (m % 60) + 'm'));
+    const EXAMS = [['calcolo', 'Calcolo Numerico'], ['fisica', 'Fisica Applicata'], ['ingegneria', 'Ingegneria del Software'], ['economia', 'Economia e Gestione delle Imprese']];
+    const POOL = [
+      { title: 'Ripassa Fattorizzazione LU', m: 25, why: 'Calcolo Numerico · padronanza 25%, tra i più indietro' },
+      { title: 'Studia Interpolazione polinomiale', m: 20, why: 'Calcolo Numerico · mai ripassato' },
+      { title: 'Fai il quiz su Legge di Gauss', m: 15, why: 'Fisica Applicata · ultimo quiz due settimane fa' },
+      { title: 'Ripassa Diagrammi UML', m: 25, why: 'Ingegneria del Software · padronanza 50%' },
+      { title: 'Studia Metodi iterativi', m: 30, why: 'Calcolo Numerico · non ancora iniziato' },
+    ];
+
+    // What the sentence says, in the same levers the app reads.
+    const text = (st.wish || '').toLowerCase();
+    const und = [];
+    let askMin = 0;
+    for (const e of EXAMS) { if (text.indexOf(e[0]) >= 0) { und.push(e[1]); break; } }
+    let mm = text.match(/(\d+)\s*(min|minuti|m)\b/);
+    if (mm) askMin = parseInt(mm[1], 10);
+    else if ((mm = text.match(/(\d+)\s*(ore|ora|h)\b/))) askMin = parseInt(mm[1], 10) * 60;
+    else if (/un['’ ]\s*ora|un ora/.test(text)) askMin = 60;
+    else if (/mezz['’ ]?ora/.test(text)) askMin = 30;
+    if (askMin) und.push(askMin + ' min');
+    if (/non so|non sappiamo|deboli|indietro|peggio/.test(text)) und.push('argomenti più deboli');
+    else if (/ripass/.test(text)) und.push('ripasso');
+    const sm = text.match(/senza ([a-zàèéìòù ]+?)(?:[,.]|$)/);
+    if (sm) und.push('senza ' + sm[1].trim());
+    const typing = text.trim().length > 0;
+
+    const make = (minutes) => {
+      const picked = [];
+      let sum = 0;
+      let pool = POOL.slice();
+      if (st.usedWish) {
+        const ex = EXAMS.filter((e) => und.indexOf(e[1]) >= 0)[0];
+        if (ex && pool.some((t) => t.why.indexOf(ex[1]) === 0)) pool = pool.filter((t) => t.why.indexOf(ex[1]) === 0);
+        if (sm) { const w = sm[1].trim().split(' ')[0]; if (w.length > 2) { const keep = pool.filter((t) => t.title.toLowerCase().indexOf(w) < 0); if (keep.length) pool = keep; } }
+      }
+      for (const t of pool) { if (sum + t.m <= minutes || picked.length === 0) { picked.push(t); sum += t.m; } }
+      return { picked: picked, sum: sum };
+    };
+    const plan = make(st.minutes || 60);
+
+    const pushNext = () => {
+      self.setState({ phase: 'gen', step: 0, applied: false });
+      if (self.iv) clearInterval(self.iv);
+      self.iv = setInterval(() => {
+        const n = self.state.step + 1;
+        if (n >= 6) {
+          clearInterval(self.iv); self.iv = null;
+          self.setState({ step: 6, phase: 'result' });
+          self.t2 = setTimeout(() => {
+            try {
+              const el = document.querySelector('[data-result]');
+              if (el && el.scrollIntoView) el.scrollIntoView({ behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'start' });
+            } catch (e) {}
+          }, 140);
+        } else self.setState({ step: n });
+      }, 240);
+    };
+    const gen = (m, usedWish) => { self.setState({ minutes: m, usedWish: usedWish }); pushNext(); };
+
+    if (!this.booted) {
+      this.booted = true;
+      this.t1 = setTimeout(() => self.setState({ phase: 'ready' }), 600);
+    }
+
+    const ready = st.phase === 'ready' || st.phase === 'gen' || st.phase === 'result';
+    const rowState = (i) => {
+      const s = st.step;
+      if (s < 0) return { op: 1, bg: 'rgba(30,111,76,0.1)', fg: '#1e6f4c', ck: 0, cs: 0.7 };
+      if (i < s) return { op: 1, bg: '#1e6f4c', fg: '#ffffff', ck: 1, cs: 1 };
+      if (i === s && s < 6) return { op: 1, bg: 'rgba(30,111,76,0.1)', fg: '#1e6f4c', ck: 0, cs: 0.7 };
+      if (s >= 6) return { op: 1, bg: '#1e6f4c', fg: '#ffffff', ck: 1, cs: 1 };
+      return { op: 0.45, bg: 'rgba(30,111,76,0.1)', fg: '#1e6f4c', ck: 0, cs: 0.7 };
+    };
+    const asked = st.usedWish ? und : [];
+    const total = plan.sum;
+    const out = {
+      busy: st.phase === 'load' ? 'true' : 'false',
+      isLoad: st.phase === 'load',
+      isReady: ready,
+      isGen: st.phase === 'gen',
+      isResult: st.phase === 'result',
+      onWish: (e) => { try { self.setState({ wish: e.target.value }); } catch (x) {} },
+      hintIdle: !typing,
+      hintNone: typing && und.length === 0,
+      hintOk: typing && und.length > 0,
+      understood: und.map((t) => ({ t: t })),
+      wishOp: typing && st.phase !== 'gen' ? 1 : 0.4,
+      wishPE: typing && st.phase !== 'gen' ? 'auto' : 'none',
+      genWish: () => gen(askMin || st.minutes || 60, true),
+      chips: [20, 30, 45, 60, 90, 120].map((m) => {
+        const on = st.minutes === m && !st.usedWish;
+        return { label: dur(m), on: on, bg: on ? '#1e6f4c' : '#ffffff', fg: on ? '#ffffff' : '#10201a', bd: on ? '#1e6f4c' : '#e3e9e5', sh: on ? '0 10px 22px -12px rgba(20,81,58,0.6)' : '0 2px 8px rgba(16,32,26,0.04)', pick: () => gen(m, false) };
+      }),
+      reply: 'Ho preparato ' + (plan.picked.length === 1 ? '1 attività' : plan.picked.length + ' attività') + ' per ' + dur(total) + ', partendo dagli argomenti più indietro.',
+      tasks: plan.picked.map((t, i) => ({ title: t.title, dur: dur(t.m), why: t.why, bt: i === 0 ? '0' : '1px solid #e3e9e5', ck: st.applied ? 1 : 0, cs: st.applied ? 1 : 0.7, cw: st.applied ? '16px' : '0px' })),
+      total: dur(total),
+      summary: (plan.picked.length === 1 ? '1 attività' : plan.picked.length + ' attività') + ', dagli argomenti più indietro in giù.',
+      notApplied: !st.applied,
+      applied: st.applied,
+      apply: () => self.setState({ applied: true }),
+      factors: [{ t: 'Calcolo Numerico è l’esame più vicino: 26 giorni.' }, { t: 'Prima gli argomenti con padronanza più bassa.' }, { t: 'Tempo scelto: ' + dur(st.minutes || 60) + '.' }].concat(asked.length ? [{ t: 'Hai chiesto: ' + asked.join(' · ') + '.' }] : []),
+    };
+    for (let i = 0; i < 6; i++) out['c' + i] = rowState(i);
+    return out;
+  }
+}
+</script>
+</body>
+</html>

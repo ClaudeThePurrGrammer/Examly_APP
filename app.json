@@ -9,7 +9,11 @@
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#fcfcfa",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.claudioandriani140406.examly",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -17,7 +21,8 @@
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.claudioandriani140406.examly"
     },
     "web": {
       "output": "static",
@@ -37,7 +42,16 @@
           "imageWidth": 76
         }
       ],
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Examly usa la tua libreria foto solo per scegliere l'immagine del profilo.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,
@@ -45,7 +59,11 @@
     },
     "extra": {
       "_comment": "aiApiBaseUrl is a plain address, never a secret — the AI provider's API key lives only in the backend's server env vars (see server/README.md). Empty until you deploy the backend.",
-      "aiApiBaseUrl": "https://aureyai.vercel.app"
+      "aiApiBaseUrl": "https://aureyai.vercel.app",
+      "router": {},
+      "eas": {
+        "projectId": "94002fa6-670f-4335-a024-ef881222b9aa"
+      }
     }
   }
 }

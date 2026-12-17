@@ -1,19 +1,18 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 
-import { AI_GENERIC_ERROR, allowAIRequest } from '../../lib/ai-guard';
+import { allowAIRequest, requireOpenRouterKey, sendAIError } from '../../lib/ai-guard';
 import { withCORS } from '../../lib/cors';
-import { generateWithGemini, parseJSONResponse } from '../../lib/gemini';
+import { generateText, parseJSONResponse } from '../../lib/openrouter';
 
 /**
  * POST /api/ai/analyze-material
  *
  * Scoped to pasted text on purpose (Fase 10 allows a clear, modular
  * fallback when full document analysis is too costly for the chosen free
- * tier). Plain text is a single cheap text-generation call on Gemini
- * Flash — well within the free tier — whereas OCR/PDF/image analysis
- * would need a multimodal call and a client-side file picker, a bigger
- * feature this endpoint deliberately leaves for later without breaking
- * what already works.
+ * tier). Plain text is a single text-generation call on a free OpenRouter
+ * model, whereas OCR/PDF/image analysis would need a multimodal call and a
+ * client-side file picker, a bigger feature this endpoint deliberately
+ * leaves for later without breaking what already works.
  */
 
 const RESPONSE_SCHEMA = {
@@ -37,6 +36,8 @@ async function handler(req: VercelRequest, res: VercelResponse) {
     return;
   }
 
+  const apiKey = requireOpenRouterKey(req, res); // 401 already sent when null
+  if (!apiKey) return;
   // Nessuna chiamata al modello prima di aver superato il limite.
   if (!(await allowAIRequest(req, res))) return; // 401/429 already sent
 
@@ -53,13 +54,14 @@ ${trimmed}
 """`;
 
   try {
-    const responseText = await generateWithGemini({
+    const responseText = await generateText({
+      apiKey,
       systemInstruction:
         'Sei un assistente che analizza materiale di studio universitario e ne estrae struttura e argomenti chiave.',
       prompt,
       responseSchema: RESPONSE_SCHEMA,
       maxOutputTokens: 3072,
-      signal: AbortSignal.timeout(30_000),
+      signal: AbortSignal.timeout(50_000),
     });
 
     const parsed = parseJSONResponse<{
@@ -75,8 +77,7 @@ ${trimmed}
     });
   } catch (error) {
     // L'errore grezzo del provider resta nei log del server, non nella risposta.
-    console.error('[ai] errore', error);
-    res.status(502).json({ error: AI_GENERIC_ERROR });
+    sendAIError(res, error, 'analyze-material');
   }
 }
 

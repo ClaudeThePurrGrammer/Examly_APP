@@ -1,5 +1,6 @@
+import { StorageKeys, readJSON, updateJSON } from '@/services/storage';
 import { applyToTopicMastery } from '@/services/topics.service';
-import type { MasteryLevel } from '@/types';
+import type { MasteryLevel, QuizAttempt } from '@/types';
 
 /**
  * The one rule for turning a quiz result into padronanza. Used by
@@ -34,6 +35,12 @@ export function computeMasteryFromQuizResult(
   return Math.min(4, Math.max(0, Math.round(blended))) as MasteryLevel;
 }
 
+export async function getQuizAttempts(): Promise<QuizAttempt[]> {
+  return readJSON<QuizAttempt[]>(StorageKeys.quizAttempts, []);
+}
+
+let attemptCounter = 0;
+
 /**
  * Computes the new mastery from the topic's current one and persists it in
  * a single queued update, so two quizzes finishing at once can't overwrite
@@ -44,9 +51,26 @@ export async function applyQuizResultToMastery(
   correctCount: number,
   totalCount: number,
 ): Promise<MasteryLevel> {
-  const written = await applyToTopicMastery(topicId, (previous) =>
-    computeMasteryFromQuizResult(correctCount, totalCount, previous),
-  );
+  let masteryBefore: MasteryLevel = 0;
+  const written = await applyToTopicMastery(topicId, (previous) => {
+    masteryBefore = previous;
+    return computeMasteryFromQuizResult(correctCount, totalCount, previous);
+  });
+
+  // Recorded so the topic stops reading "non verificato"; only when the
+  // topic still exists and a question was actually answered (DB: 1–50).
+  if (written !== null && totalCount > 0) {
+    const attempt: QuizAttempt = {
+      id: `quiz-${Date.now().toString(36)}-${attemptCounter++}`,
+      topicId,
+      questionCount: totalCount,
+      correctCount,
+      masteryBefore,
+      masteryAfter: written,
+      createdAt: new Date().toISOString(),
+    };
+    await updateJSON<QuizAttempt[]>(StorageKeys.quizAttempts, [], (attempts) => [...attempts, attempt]);
+  }
 
   // The topic vanished mid-quiz (deleted exam): report what the quiz alone
   // would have said rather than throwing at the end of a finished quiz.

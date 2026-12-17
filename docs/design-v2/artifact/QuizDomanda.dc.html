@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Examly Quiz domanda</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body { margin: 0; }
+button { font-family: inherit; }
+a { text-decoration: none; }
+.noscroll { scrollbar-width: none; -ms-overflow-style: none; }
+.noscroll::-webkit-scrollbar { display: none; }
+.rise { animation: rise 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.pill { animation: pill 300ms cubic-bezier(0.23, 1, 0.32, 1) backwards; will-change: transform; }
+@keyframes pill { from { transform: translateX(var(--from, 0px)); opacity: var(--fo, 0); } }
+.ico-on { animation: icoOn 260ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes icoOn { from { color: #626f69; } }
+@keyframes pillfade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.ring { stroke-dasharray: 204.2; animation: ring 800ms cubic-bezier(0.22, 1, 0.36, 1) 260ms backwards; }
+@keyframes ring { from { stroke-dashoffset: 204.2; } }
+.fill { transform-origin: left center; animation: fill 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes fill { from { transform: scaleX(0); } }
+.seg { transform-origin: left center; animation: seg 360ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes seg { from { opacity: 0; transform: scaleX(0.4); } }
+.press { cursor: pointer; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.press:active { transform: scale(0.97); transition-duration: 100ms; }
+.press:focus-visible { outline: 2px solid #1e6f4c; outline-offset: 2px; }
+.dot { animation: dot 2400ms ease-in-out infinite; }
+@keyframes dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: fade 150ms linear backwards; }
+  .ring, .fill, .seg, .dot { animation: none; }
+  .press, .press:active { transition: none; transform: none; }
+  .sheet, .scrim { transition: none !important; }
+}
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .pill { animation: pillfade 150ms linear backwards; }
+  .ico-on { animation: none; }
+}
+.rise2 { animation: rise 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.sk { animation: skp 1400ms ease-in-out infinite; }
+@keyframes skp { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+.cell { transition: background-color 180ms cubic-bezier(0.23, 1, 0.32, 1), color 180ms cubic-bezier(0.23, 1, 0.32, 1), border-color 180ms cubic-bezier(0.23, 1, 0.32, 1); }
+.fA { animation: fa 240ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+.fB { animation: fb 240ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes fa { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes fb { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.gin { animation: gin 260ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes gin { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.tr { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } .gin, .fA, .fB { animation: fade 150ms linear backwards; } .cell { transition: none !important; } .rise2 { animation: fade 150ms linear backwards; } .shx { transition: none !important; } }
+
+.chk { stroke-dasharray: 30; animation: chk 440ms cubic-bezier(0.22, 1, 0.36, 1) 180ms backwards; }
+@keyframes chk { from { stroke-dashoffset: 30; } }
+.pop { animation: pop 420ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes pop { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
+.rate { transition: background-color 160ms cubic-bezier(0.23, 1, 0.32, 1), color 160ms cubic-bezier(0.23, 1, 0.32, 1), border-color 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+.tabr { transition: opacity 220ms cubic-bezier(0.23, 1, 0.32, 1); }
+@media (prefers-reduced-motion: reduce) { .chk, .pop { animation: fade 150ms linear backwards; } .rate, .tabr { transition: none; } }
+
+.halo { animation: halo 4200ms cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+@keyframes halo { 0%, 100% { transform: scale(0.97); opacity: 0.55; } 50% { transform: scale(1.04); opacity: 1; } }
+.burst { animation: burst 900ms cubic-bezier(0.22, 1, 0.36, 1) 160ms backwards; }
+@keyframes burst { from { transform: scale(0.7); opacity: 0.9; } to { transform: scale(1.9); opacity: 0; } }
+.glass { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); box-shadow: inset 0 1px 0 rgba(255,255,255,0.18); }
+.tk { transition: stroke-opacity 400ms cubic-bezier(0.23, 1, 0.32, 1); }
+.arc { transition: stroke-dashoffset 1000ms linear; }
+.arc2 { transition: stroke-dashoffset 1100ms cubic-bezier(0.22, 1, 0.36, 1); }
+.st1 { animation-delay: 60ms; } .st2 { animation-delay: 120ms; } .st3 { animation-delay: 180ms; } .st4 { animation-delay: 240ms; } .st5 { animation-delay: 300ms; }
+.sw { transition: transform 300ms cubic-bezier(0.23, 1, 0.32, 1), opacity 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+@media (prefers-reduced-motion: reduce) { .halo, .burst { animation: none; } .arc, .arc2, .tk, .sw { transition: none; } }
+.cho { transition: background-color 180ms cubic-bezier(0.23, 1, 0.32, 1), border-color 180ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 180ms cubic-bezier(0.23, 1, 0.32, 1); }
+.segb { transition: background-color 300ms cubic-bezier(0.23, 1, 0.32, 1); }
+.cta { transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1), transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+.bar { animation: barsh 1500ms cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+@keyframes barsh { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.spin { animation: spin 2400ms cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+@keyframes spin { 0%, 100% { transform: scale(0.92) rotate(-8deg); } 50% { transform: scale(1.08) rotate(8deg); } }
+.dotp { animation: pop 380ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@media (prefers-reduced-motion: reduce) { .cho, .segb, .cta { transition: none; } .bar, .spin { animation: none; } .dotp { animation: fade 150ms linear backwards; } }
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; background: #fbfcfa; color: #10201a; font-family: Inter, system-ui, sans-serif" aria-busy="{{ busy }}">
+
+  <sc-if value="{{ isLoad }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(160deg,#23805a 0%,#1e6f4c 38%,#14513a 78%,#0f3f2d 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px">
+      <div style="position:absolute;top:-120px;right:-120px;width:380px;height:380px;border-radius:999px;background:radial-gradient(circle,rgba(255,255,255,0.16),rgba(255,255,255,0) 68%);pointer-events:none"></div><div style="position:absolute;bottom:-160px;left:-140px;width:420px;height:420px;border-radius:999px;background:radial-gradient(circle,rgba(111,207,151,0.18),rgba(111,207,151,0) 68%);pointer-events:none"></div>
+      <div class="sk" style="position:relative;display:flex;flex-direction:column;align-items:center;gap:22px">
+        <svg width="140" height="140" viewBox="0 0 72 72" fill="none"><circle cx="36" cy="36" r="32.5" stroke="rgba(255,255,255,0.18)" stroke-width="4"></circle><circle cx="36" cy="36" r="32.5" stroke="rgba(255,255,255,0.7)" stroke-width="4" stroke-linecap="round" style="stroke-dasharray:204.2;stroke-dashoffset:150;transform:rotate(-90deg);transform-origin:center"></circle></svg>
+        <span style="font-size:14px;color:rgba(255,255,255,0.8)">Preparo il quiz…</span>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isSetup }}" hint-placeholder-val="{{ true }}">
+    <div class="rise" style="position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(160deg,#23805a 0%,#1e6f4c 38%,#14513a 78%,#0f3f2d 100%);color:#ffffff;overflow:hidden">
+      <div style="position:absolute;top:-120px;right:-120px;width:380px;height:380px;border-radius:999px;background:radial-gradient(circle,rgba(255,255,255,0.16),rgba(255,255,255,0) 68%);pointer-events:none"></div><div style="position:absolute;bottom:-160px;left:-140px;width:420px;height:420px;border-radius:999px;background:radial-gradient(circle,rgba(111,207,151,0.18),rgba(111,207,151,0) 68%);pointer-events:none"></div>
+      <div style="position:absolute;top:58px;left:20px"><a class="press glass" href="ArgomentoDettaglio.dc.html" aria-label="Indietro" style="width:44px;height:44px;flex:none;border-radius:999px;color:#ffffff;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg></a></div>
+      <div class="rise st1" style="position:absolute;top:150px;left:28px;right:28px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
+        <div class="glass pop" style="width:76px;height:76px;border-radius:999px;display:flex;align-items:center;justify-content:center;margin-bottom:10px"><span class="spin" style="display:flex;animation-play-state:{{ spinState }}"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9Z"></path></svg></span></div>
+        <span style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.72)">Quiz</span>
+        <h1 style="margin:0;font-size:28px;line-height:34px;font-weight:600;letter-spacing:-0.03em">{{ topic }}</h1>
+        <span style="font-size:15px;line-height:22px;color:rgba(255,255,255,0.8);max-width:310px">Preparazione attuale: {{ beforeText }}. Il risultato del quiz aggiornerà questa percentuale.</span>
+      </div>
+
+      <div class="rise st3" style="position:absolute;left:0;right:0;bottom:0;height:318px;box-sizing:border-box;background:#fbfcfa;border-radius:28px 28px 0 0;box-shadow:0 -16px 44px rgba(7,30,21,0.3);padding:24px 20px 34px;display:flex;flex-direction:column">
+        <sc-if value="{{ notGen }}" hint-placeholder-val="{{ true }}">
+          <div class="fA" style="flex:1;display:flex;flex-direction:column;gap:12px">
+            <span style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#626f69">Quante domande</span>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+              <sc-for list="{{ counts }}" as="o" hint-placeholder-count="3"><button class="press rate" type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="height:76px;padding:0;border-radius:18px;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:{{ o.bg }};color:{{ o.fg }};border:1px solid {{ o.bd }};box-shadow:{{ o.sh }}"><span style="font-size:28px;line-height:32px;font-weight:600;font-variant-numeric:tabular-nums">{{ o.n }}</span><span style="font-size:12px;opacity:0.8">domande</span></button></sc-for>
+            </div>
+            <div style="margin-top:auto">
+              <button class="press" type="button" onClick="{{ generate }}" style="width:100%;min-height:56px;box-sizing:border-box;border-radius:999px;background:#1e6f4c;color:#ffffff;border:0;font-family:inherit;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 10px 24px -10px rgba(20,81,58,0.6)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9Z"></path></svg>Genera quiz</button>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isGen }}" hint-placeholder-val="{{ false }}">
+          <div class="fA" style="flex:1;display:flex;flex-direction:column;gap:14px">
+            <span style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#626f69">Genero le domande…</span>
+            <div style="display:flex;flex-direction:column;gap:12px;padding-top:6px">
+              <span class="bar" style="height:56px;border-radius:18px;background:#e3e9e5"></span>
+              <span class="bar" style="height:56px;border-radius:18px;background:#e3e9e5;animation-delay:200ms"></span>
+              <span class="bar" style="height:56px;border-radius:18px;background:#e3e9e5;animation-delay:400ms"></span>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isQuiz }}" hint-placeholder-val="{{ false }}">
+    <div class="rise" style="position:absolute;top:0;left:0;right:0;bottom:0">
+      <div style="background:linear-gradient(160deg,#23805a 0%,#1e6f4c 38%,#14513a 78%,#0f3f2d 100%);border-radius:0 0 32px 32px;overflow:hidden;color:#ffffff;position:relative;padding:58px 20px 26px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+        <div style="position:absolute;top:-120px;right:-120px;width:380px;height:380px;border-radius:999px;background:radial-gradient(circle,rgba(255,255,255,0.16),rgba(255,255,255,0) 68%);pointer-events:none"></div><div style="position:absolute;bottom:-160px;left:-140px;width:420px;height:420px;border-radius:999px;background:radial-gradient(circle,rgba(111,207,151,0.18),rgba(111,207,151,0) 68%);pointer-events:none"></div>
+        <div style="position:relative;display:flex;align-items:center;justify-content:space-between">
+          <a class="press glass" href="ArgomentoDettaglio.dc.html" aria-label="Esci dal quiz" style="width:44px;height:44px;flex:none;border-radius:999px;color:#ffffff;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+          <span class="glass" style="height:36px;box-sizing:border-box;padding:0 14px;border-radius:999px;display:flex;align-items:center;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums">{{ counter }}</span>
+        </div>
+        <div style="position:relative;display:flex;gap:6px;padding-top:6px">
+          <sc-for list="{{ segs }}" as="g" hint-placeholder-count="5"><span class="segb" style="flex:1;height:4px;border-radius:2px;background:{{ g.bg }}"></span></sc-for>
+        </div>
+        <span style="position:relative;font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.72)">Domanda {{ num }} di {{ total }}</span>
+        <div style="position:relative">
+          <sc-if value="{{ even }}" hint-placeholder-val="{{ true }}"><h1 class="fA" style="margin:0;font-size:22px;line-height:29px;font-weight:600;letter-spacing:-0.02em;color:#ffffff;min-height:87px">{{ prompt }}</h1></sc-if>
+          <sc-if value="{{ odd }}" hint-placeholder-val="{{ false }}"><h1 class="fB" style="margin:0;font-size:22px;line-height:29px;font-weight:600;letter-spacing:-0.02em;color:#ffffff;min-height:87px">{{ prompt }}</h1></sc-if>
+        </div>
+      </div>
+
+      <div style="padding:20px 20px 0">
+        <sc-if value="{{ even }}" hint-placeholder-val="{{ true }}"><div class="fA" style="display:flex;flex-direction:column;gap:10px">
+          <sc-for list="{{ choices }}" as="c" hint-placeholder-count="4"><button class="press cho" type="button" role="radio" aria-checked="{{ c.on }}" onClick="{{ c.pick }}" style="width:100%;min-height:64px;box-sizing:border-box;padding:12px 14px;border-radius:18px;font-family:inherit;text-align:left;display:flex;align-items:center;gap:12px;background:{{ c.bg }};border:1.5px solid {{ c.bd }};box-shadow:{{ c.sh }}">
+            <span style="flex:none;width:32px;height:32px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;background:{{ c.bb }};color:{{ c.bf }};transition:background-color 180ms cubic-bezier(0.23,1,0.32,1), color 180ms cubic-bezier(0.23,1,0.32,1)">{{ c.l }}</span>
+            <span style="flex:1;font-size:15px;line-height:21px;font-weight:500;color:#10201a">{{ c.t }}</span>
+          </button></sc-for>
+        </div></sc-if>
+        <sc-if value="{{ odd }}" hint-placeholder-val="{{ false }}"><div class="fB" style="display:flex;flex-direction:column;gap:10px">
+          <sc-for list="{{ choices }}" as="c" hint-placeholder-count="4"><button class="press cho" type="button" role="radio" aria-checked="{{ c.on }}" onClick="{{ c.pick }}" style="width:100%;min-height:64px;box-sizing:border-box;padding:12px 14px;border-radius:18px;font-family:inherit;text-align:left;display:flex;align-items:center;gap:12px;background:{{ c.bg }};border:1.5px solid {{ c.bd }};box-shadow:{{ c.sh }}">
+            <span style="flex:none;width:32px;height:32px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;background:{{ c.bb }};color:{{ c.bf }};transition:background-color 180ms cubic-bezier(0.23,1,0.32,1), color 180ms cubic-bezier(0.23,1,0.32,1)">{{ c.l }}</span>
+            <span style="flex:1;font-size:15px;line-height:21px;font-weight:500;color:#10201a">{{ c.t }}</span>
+          </button></sc-for>
+        </div></sc-if>
+      </div>
+
+      <div style="position:absolute;left:20px;right:20px;bottom:34px">
+        <button class="press cta" type="button" onClick="{{ next }}" style="width:100%;min-height:56px;box-sizing:border-box;border-radius:999px;background:#1e6f4c;color:#ffffff;border:0;font-family:inherit;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 10px 24px -10px rgba(20,81,58,0.6);opacity:{{ ctaOp }};pointer-events:{{ ctaPE }}">{{ ctaLabel }}</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isResult }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;top:0;left:0;right:0;bottom:0">
+      <div class="rise" style="position:absolute;top:0;left:0;right:0;height:392px;background:linear-gradient(160deg,#23805a 0%,#1e6f4c 38%,#14513a 78%,#0f3f2d 100%);border-radius:0 0 36px 36px;overflow:hidden;color:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding-top:30px;box-sizing:border-box;text-align:center">
+        <div style="position:absolute;top:-120px;right:-120px;width:380px;height:380px;border-radius:999px;background:radial-gradient(circle,rgba(255,255,255,0.16),rgba(255,255,255,0) 68%);pointer-events:none"></div><div style="position:absolute;bottom:-160px;left:-140px;width:420px;height:420px;border-radius:999px;background:radial-gradient(circle,rgba(111,207,151,0.18),rgba(111,207,151,0) 68%);pointer-events:none"></div>
+        <div style="position:relative;width:176px;height:176px">
+          <svg width="176" height="176" viewBox="0 0 72 72" fill="none" style="transform:rotate(-90deg)">
+            <circle cx="36" cy="36" r="32.5" stroke="rgba(255,255,255,0.18)" stroke-width="4.5"></circle>
+            <circle class="arc2" cx="36" cy="36" r="32.5" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" style="stroke-dasharray:204.2;stroke-dashoffset:{{ sumOff }}"></circle>
+          </svg>
+          <div style="position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+            <span style="font-size:48px;line-height:52px;font-weight:600;letter-spacing:-0.04em;font-variant-numeric:tabular-nums" data-count="{{ afterNum }}">{{ beforeText }}</span>
+            <span style="font-size:13px;color:rgba(255,255,255,0.75)">padronanza</span>
+          </div>
+        </div>
+        <h1 style="position:relative;margin:6px 0 0;font-size:26px;line-height:32px;font-weight:600;letter-spacing:-0.025em">Quiz completato</h1>
+        <span style="position:relative;max-width:310px;font-size:14px;line-height:20px;color:rgba(255,255,255,0.8)">{{ resultText }}</span>
+      </div>
+
+      <div class="rise st3" style="position:absolute;top:364px;left:20px;right:20px;background:#ffffff;border:1px solid #e3e9e5;border-radius:20px;box-shadow:0 4px 14px rgba(16,32,26,0.06);padding:16px;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:baseline;justify-content:space-between"><span style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#626f69">Le tue risposte</span><span style="font-size:15px;font-weight:600;font-variant-numeric:tabular-nums">{{ score }}</span></div>
+        <div style="display:flex;gap:8px">
+          <sc-for list="{{ dots }}" as="d" hint-placeholder-count="5"><span class="dotp" style="flex:1;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:{{ d.bg }};color:{{ d.fg }};font-size:13px;font-weight:600;animation-delay:{{ d.dl }}">{{ d.n }}</span></sc-for>
+        </div>
+      </div>
+
+      <div class="rise st5" style="position:absolute;left:20px;right:20px;bottom:34px;display:flex;flex-direction:column;gap:12px">
+        <button class="press" type="button" onClick="{{ again }}" style="width:100%;min-height:56px;box-sizing:border-box;border-radius:999px;background:#ffffff;color:#10201a;border:1px solid #e3e9e5;font-family:inherit;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px">Rifai il quiz</button>
+        <a class="press" href="ArgomentoDettaglio.dc.html" style="min-height:56px;box-sizing:border-box;border-radius:999px;background:#1e6f4c;color:#ffffff;border:0;font-family:inherit;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 10px 24px -10px rgba(20,81,58,0.6)">Fatto</a>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { phase: 'quiz', count: 5, i: 1, sel: 2, answers: [true], go: false, qs: null };
+
+  componentWillUnmount() {
+    if (this.t1) clearTimeout(this.t1);
+    if (this.t2) clearTimeout(this.t2);
+    if (this.t3) clearTimeout(this.t3);
+  }
+
+  countUp(from, to) {
+    try {
+      const el = document.querySelector('[data-count]');
+      if (!el) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = to + '%'; return; }
+      const t0 = performance.now();
+      const step = (now) => {
+        const k = Math.min((now - t0) / 800, 1);
+        const e = 1 - Math.pow(1 - k, 3);
+        el.textContent = Math.round(from + (to - from) * e) + '%';
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    } catch (e) {}
+  }
+
+  renderVals() {
+    const self = this;
+    const TOPIC = 'Fattorizzazione LU';
+    const MASTERY = 1; // 0-4, as in the app
+    const st = this.state;
+    // [prompt, right answer, wrong answers, slot of the right answer]
+    const BANK = [
+      ['Quale costo computazionale ha la fattorizzazione LU di una matrice n×n?', 'O(n³)', ['O(n²)', 'O(n)', 'O(2ⁿ)'], 1],
+      ['A cosa serve la matrice di permutazione P in PA = LU?', 'A scambiare le righe per evitare pivot nulli o troppo piccoli', ['Ad accelerare la convergenza', 'A rendere la matrice simmetrica', 'A calcolare gli autovalori'], 2],
+      ['Come si risolve Ax = b dopo aver calcolato A = LU?', 'Una sostituzione in avanti con L e una all’indietro con U', ['Invertendo esplicitamente A', 'Con il metodo di Jacobi', 'Calcolando il determinante di A'], 0],
+      ['Come sono fatte le matrici L e U?', 'L triangolare inferiore con 1 sulla diagonale, U triangolare superiore', ['Entrambe diagonali', 'L triangolare superiore, U inferiore', 'Entrambe simmetriche'], 3],
+      ['Quando la fattorizzazione LU senza pivoting può fallire?', 'Quando un pivot è nullo', ['Quando A è simmetrica', 'Quando n è pari', 'Non può mai fallire'], 1],
+      ['Qual è il vantaggio di LU quando devi risolvere molti sistemi con la stessa A?', 'Si fattorizza una volta e ogni sistema costa O(n²)', ['Elimina ogni errore di arrotondamento', 'Funziona solo per matrici simmetriche', 'Non richiede memoria aggiuntiva'], 0],
+      ['Se A = LU con L a diagonale unitaria, il determinante di A è:', 'Il prodotto degli elementi diagonali di U', ['La somma degli elementi di U', 'Il prodotto degli elementi di L', 'Sempre 1'], 2],
+      ['Nel pivoting parziale, a ogni passo si sceglie come pivot:', 'L’elemento di modulo massimo nella colonna, dalla diagonale in giù', ['L’elemento di modulo minimo', 'Un elemento casuale', 'La somma degli elementi della riga'], 3],
+    ];
+    const LET = ['A', 'B', 'C', 'D'];
+    const pad = (n) => n;
+
+
+    const N = st.count;
+    const q = BANK[st.i % BANK.length];
+    const wrong = q[2].slice();
+    const opts = [];
+    for (let k = 0; k < 4; k++) opts.push(k === q[3] ? q[1] : wrong.shift());
+    const rightIdx = q[3];
+    const correct = st.answers.filter(Boolean).length;
+    const measured = N ? (correct / N) * 4 : 0;
+    const w = Math.min(1, N / 8);
+    const afterLvl = Math.min(4, Math.max(0, Math.round(MASTERY + (measured - MASTERY) * w)));
+    const after = afterLvl * 25;
+    const before = MASTERY * 25;
+    const last = st.i + 1 >= N;
+
+    return {
+      busy: st.phase === 'load' ? 'true' : 'false',
+      isLoad: st.phase === 'load',
+      isSetup: st.phase === 'setup' || st.phase === 'gen',
+      isGen: st.phase === 'gen',
+      notGen: st.phase === 'setup',
+      spinState: st.phase === 'gen' ? 'running' : 'paused',
+      isQuiz: st.phase === 'quiz',
+      isResult: st.phase === 'result',
+      topic: TOPIC,
+      beforeText: before + '%',
+      counts: [3, 5, 8].map((n) => {
+        const on = st.count === n;
+        return { n: n, on: on, bg: on ? '#1e6f4c' : '#ffffff', fg: on ? '#ffffff' : '#10201a', bd: on ? '#1e6f4c' : '#e3e9e5', sh: on ? '0 10px 22px -10px rgba(20,81,58,0.6)' : '0 2px 8px rgba(16,32,26,0.04)', pick: () => self.setState({ count: n }) };
+      }),
+      generate: () => {
+        self.setState({ phase: 'gen' });
+        self.t2 = setTimeout(() => self.setState({ phase: 'quiz', i: 0, sel: -1, answers: [] }), 1500);
+      },
+      counter: (st.i + 1) + '/' + N,
+      num: st.i + 1,
+      total: N,
+      segs: Array.from({ length: N }, (_, k) => ({ bg: k <= st.i ? '#ffffff' : 'rgba(255,255,255,0.25)' })),
+      prompt: q[0],
+      even: st.i % 2 === 0,
+      odd: st.i % 2 === 1,
+      choices: opts.map((t, k) => {
+        const on = st.sel === k;
+        return { l: LET[k], t: t, on: on, bg: on ? 'rgba(30,111,76,0.08)' : '#ffffff', bd: on ? '#1e6f4c' : '#e3e9e5', sh: on ? '0 8px 20px -12px rgba(20,81,58,0.5)' : '0 2px 8px rgba(16,32,26,0.04)', bb: on ? '#1e6f4c' : '#f1f5f2', bf: on ? '#ffffff' : '#4e6159', pick: () => self.setState({ sel: k }) };
+      }),
+      ctaLabel: last ? 'Vedi risultato' : 'Avanti',
+      ctaOp: st.sel < 0 ? 0.4 : 1,
+      ctaPE: st.sel < 0 ? 'none' : 'auto',
+      next: () => {
+        const s = self.state;
+        if (s.sel < 0) return;
+        const ok = s.sel === rightIdx;
+        const na = s.answers.concat([ok]);
+        if (s.i + 1 < s.count) { self.setState({ answers: na, i: s.i + 1, sel: -1 }); return; }
+        const c = na.filter(Boolean).length;
+        const m = (c / s.count) * 4;
+        const lvl = Math.min(4, Math.max(0, Math.round(MASTERY + (m - MASTERY) * Math.min(1, s.count / 8))));
+        self.setState({ answers: na, phase: 'result', go: false });
+        self.t3 = setTimeout(() => { self.setState({ go: true }); self.countUp(before, lvl * 25); }, 350);
+      },
+      sumOff: (204.2 * (1 - (st.go ? after : before) / 100)).toFixed(2),
+      afterNum: String(after),
+      score: correct + ' su ' + st.answers.length,
+      resultText: correct + ' risposte corrette su ' + st.answers.length + '. La preparazione su ' + TOPIC + ' è ora ' + after + '%.',
+      dots: st.answers.map((ok, k) => ({ n: k + 1, bg: ok ? 'rgba(30,111,76,0.12)' : 'rgba(156,74,36,0.12)', fg: ok ? '#1e6f4c' : '#9c4a24', dl: (k * 60) + 'ms' })),
+      again: () => {
+        self.setState({ phase: 'gen', i: 0, sel: -1, answers: [], go: false });
+        self.t2 = setTimeout(() => self.setState({ phase: 'quiz' }), 1500);
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>

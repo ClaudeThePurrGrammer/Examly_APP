@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Examly Progressi</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body { margin: 0; }
+button { font-family: inherit; }
+a { text-decoration: none; }
+.noscroll { scrollbar-width: none; -ms-overflow-style: none; }
+.noscroll::-webkit-scrollbar { display: none; }
+.rise { animation: rise 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.pill { animation: pill 300ms cubic-bezier(0.23, 1, 0.32, 1) backwards; will-change: transform; }
+@keyframes pill { from { transform: translateX(var(--from, 0px)); opacity: var(--fo, 0); } }
+.ico-on { animation: icoOn 260ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes icoOn { from { color: #626f69; } }
+@keyframes pillfade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.ring { stroke-dasharray: 204.2; animation: ring 800ms cubic-bezier(0.22, 1, 0.36, 1) 260ms backwards; }
+@keyframes ring { from { stroke-dashoffset: 204.2; } }
+.fill { transform-origin: left center; animation: fill 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes fill { from { transform: scaleX(0); } }
+.seg { transform-origin: left center; animation: seg 360ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes seg { from { opacity: 0; transform: scaleX(0.4); } }
+.press { cursor: pointer; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.press:active { transform: scale(0.97); transition-duration: 100ms; }
+.press:focus-visible { outline: 2px solid #1e6f4c; outline-offset: 2px; }
+.dot { animation: dot 2400ms ease-in-out infinite; }
+@keyframes dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: fade 150ms linear backwards; }
+  .ring, .fill, .seg, .dot { animation: none; }
+  .press, .press:active { transition: none; transform: none; }
+  .sheet, .scrim { transition: none !important; }
+}
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .pill { animation: pillfade 150ms linear backwards; }
+  .ico-on { animation: none; }
+}
+.rise2 { animation: rise 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.sk { animation: skp 1400ms ease-in-out infinite; }
+@keyframes skp { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+.tr { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } .rise2 { animation: fade 150ms linear backwards; } .shx { transition: none !important; } }
+.aur-hold { stroke-dasharray: 211; animation: aurhold 450ms linear forwards; }
+@keyframes aurhold { from { stroke-dashoffset: 211; } to { stroke-dashoffset: 0; } }
+.aur-menu { transform-origin: 100% 100%; animation: aurmenu 240ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes aurmenu { from { opacity: 0; transform: scale(0.92) translateY(6px); } to { opacity: 1; transform: none; } }
+.aur-dot { animation: aurdot 2400ms ease-in-out infinite; }
+@keyframes aurdot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.aur-orb { transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+@media (prefers-reduced-motion: reduce) { .aur-hold { animation: none; stroke-dashoffset: 0; } .aur-menu { animation: fade 150ms linear backwards; } .aur-dot { animation: none; } .aur-orb { transition: none; } }
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; background: #fbfcfa; color: #10201a; font-family: Inter, system-ui, sans-serif; padding: 56px 0 0; display: flex; flex-direction: column">
+
+  <div class="rise" style="padding: 0 24px 14px; display: flex; flex-direction: column; gap: 2px">
+    <span style="font-size: 13px; font-weight: 500; color: #4e6159">0 esami</span>
+    <h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -0.025em">Progressi</h1>
+  </div>
+  <div class="rise2" role="status" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 40px 140px; gap: 10px; animation-delay: 60ms">
+    <div style="width: 56px; height: 56px; border-radius: 999px; background: #f1f5f2; color: #4e6159; display: flex; align-items: center; justify-content: center; margin-bottom: 6px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5H20.5"></path><path d="M6.5 20.5V15.5M12 20.5V11.5M17.5 20.5V7"></path></svg></div>
+    <div style="font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em">Ancora niente da misurare</div>
+    <div style="font-size: 14px; line-height: 20px; color: #4e6159; max-width: 290px">Quando aggiungi un esame, qui vedi la preparazione argomento per argomento, non le ore passate sui libri.</div>
+    <button class="press" type="button" style="margin-top: 12px; height: 48px; padding: 0 24px; border-radius: 999px; font-family: inherit; font-size: 15px; font-weight: 600; border: 0; background: #1e6f4c; color: #ffffff;">Aggiungi esame</button>
+  </div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 96px; background: #fbfcfa"></div>
+  <nav aria-label="Navigazione principale" style="position: absolute; left: 24px; bottom: 22px; width: 266px; height: 62px; box-sizing: border-box; border-radius: 999px; background: rgba(255,255,255,0.88); border: 1px solid #e3e9e5; box-shadow: 0 10px 28px -4px rgba(16,32,26,0.12); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); display: grid; grid-template-columns: repeat(4, 1fr); align-items: center">
+    <span class="pill" style=" position: absolute; left: 205.5px; top: 6px; width: 54.5px; height: 48px; border-radius: 999px; background: rgba(30,111,76,0.1)"></span>
+    <a href="Home2.dc.html#f=3" aria-label="Home" style="position: relative; height: 62px; color: #626f69; transition: color 260ms cubic-bezier(0.23, 1, 0.32, 1); display: flex; align-items: center; justify-content: center; cursor: pointer">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13.5V3.5H20V13.5" stroke-linejoin="miter" stroke-linecap="square"></path><path d="M12 3.5V18.5"></path><path d="M4 13.5A8 10 0 0 1 12 3.5"></path><path d="M12 9.5H20"></path><path d="M4 13.5C7.5 14.2 10.6 15.8 12 18.5C13.4 15.8 16.5 14.2 20 13.5"></path><path d="M3.5 17.2C7 17.8 10.4 19 12 21C13.6 19 17 17.8 20.5 17.2"></path></svg>
+    </a>
+    <a href="Calendario.dc.html#f=3" aria-label="Calendario" style="position: relative; height: 62px; color: #626f69; transition: color 260ms cubic-bezier(0.23, 1, 0.32, 1); display: flex; align-items: center; justify-content: center; cursor: pointer">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="1.2"></rect><path d="M3.5 9.5H20.5"></path><path d="M8 3V6.5M16 3V6.5"></path><path d="M12 9.5V20.5"></path><path d="M12 15H20.5"></path><path d="M12 20.5A5 5.5 0 0 1 16.7 15"></path></svg>
+    </a>
+    <a href="Esami2.dc.html#f=3" aria-label="Esami" style="position: relative; height: 62px; color: #626f69; transition: color 260ms cubic-bezier(0.23, 1, 0.32, 1); display: flex; align-items: center; justify-content: center; cursor: pointer">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3H14.5L18.5 7V21H6Z"></path><path d="M14.5 3V7H18.5"></path><path d="M9 10.5H15.5M9 13.5H13"></path><path d="M9 17.2L10.9 18.8L14.8 15.4"></path></svg>
+    </a>
+    <a href="Progressi.dc.html#f=3" aria-label="Progressi" aria-current="page" class="ico-on" style="position: relative; height: 62px; color: #1e6f4c; transition: color 260ms cubic-bezier(0.23, 1, 0.32, 1); display: flex; align-items: center; justify-content: center; cursor: pointer">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5H20.5"></path><path d="M6.5 20.5V15.5M12 20.5V11.5M17.5 20.5V7"></path><path d="M4 12.5A13 9.5 0 0 1 16.5 3.5"></path><circle cx="19.2" cy="3.6" r="1.1" fill="currentColor" stroke="none"></circle></svg>
+    </a>
+  </nav>
+  <button class="aur-orb" type="button" aria-label="Aurey. Tieni premuto per le opzioni" onPointerDown="{{ aDown }}" onPointerUp="{{ aUp }}" onPointerLeave="{{ aCancel }}" onPointerCancel="{{ aCancel }}" style="position:absolute;right:24px;bottom:22px;z-index:10;width:62px;height:62px;border:0;padding:0;border-radius:999px;background:linear-gradient(150deg,#34a577 0%,#1e6f4c 55%,#14513a 100%);color:#ffffff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:inset 0 1.5px 0 rgba(255,255,255,0.35), 0 12px 26px -8px rgba(20,81,58,0.6);transform:scale({{ aSc }})">
+    <svg width="34" height="34" viewBox="0 0 100 100" fill="none" class="" aria-hidden="true"><g transform="translate(50 50) scale(1.5) translate(-50 -51.5)"><path d="M50,50 A3,3 0 0 1 56,50 A6,6 0 0 1 44,50 A9,9 0 0 1 62,50 A12,12 0 0 1 38,50 A15,15 0 0 1 68,50 A18,18 0 0 1 32,50" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none"></path><path d="M27.6,50 a4.4,4.4 0 1 0 8.8,0 a4.4,4.4 0 1 0 -8.8,0" fill="currentColor"></path></g></svg>
+    <span class="aur-dot" style="position:absolute;top:3px;right:3px;width:12px;height:12px;border-radius:999px;background:#9c4a24;border:2px solid #fbfcfa;box-sizing:border-box"></span>
+    <sc-if value="{{ aHold }}" hint-placeholder-val="{{ false }}"><svg width="72" height="72" viewBox="0 0 72 72" fill="none" style="position:absolute;top:-5px;left:-5px;pointer-events:none;transform:rotate(-90deg)"><circle class="aur-hold" cx="36" cy="36" r="33.5" stroke="#1e6f4c" stroke-width="3" stroke-linecap="round"></circle></svg></sc-if>
+  </button>
+
+  <sc-if value="{{ aMenu }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ aClose }}" style="position:absolute;top:0;left:0;right:0;bottom:0;z-index:44;background:rgba(7,30,21,0.18)"></div>
+    <div class="aur-menu" role="menu" aria-label="Opzioni di Aurey" style="position:absolute;right:24px;bottom:96px;z-index:45;width:236px;box-sizing:border-box;padding:6px;border-radius:22px;background:rgba(255,255,255,0.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid #e3e9e5;box-shadow:0 18px 40px -12px rgba(16,32,26,0.35);display:flex;flex-direction:column">
+      <a class="press" role="menuitem" href="Aurey.dc.html" style="min-height:52px;box-sizing:border-box;padding:0 12px;border-radius:16px;display:flex;align-items:center;gap:12px;color:#10201a;font-size:15px;font-weight:500"><span style="width:32px;height:32px;border-radius:999px;background:rgba(30,111,76,0.1);color:#1e6f4c;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"></path></svg></span>Apri a schermo intero</a>
+      <div style="height:1px;background:#e3e9e5;margin:2px 12px"></div>
+      <a class="press" role="menuitem" href="AureyPersonalizza.dc.html" style="min-height:52px;box-sizing:border-box;padding:0 12px;border-radius:16px;display:flex;align-items:center;gap:12px;color:#10201a;font-size:15px;font-weight:500"><span style="width:32px;height:32px;border-radius:999px;background:rgba(30,111,76,0.1);color:#1e6f4c;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"></path><circle cx="15" cy="7" r="2"></circle><circle cx="9" cy="17" r="2"></circle></svg></span>Personalizza Aurey</a>
+    </div>
+  </sc-if>
+
+  <div onClick="{{ aClose }}" style="position:absolute;top:0;left:0;right:0;bottom:0;z-index:40;background:rgba(7,30,21,0.4);opacity:{{ aScrimOp }};pointer-events:{{ aPe }};transition:opacity 320ms cubic-bezier(0.23,1,0.32,1)"></div>
+  <div role="dialog" aria-label="Aurey" style="position:absolute;left:0;right:0;bottom:0;z-index:50;height:520px;box-sizing:border-box;background:#fbfcfa;border-radius:28px 28px 0 0;box-shadow:0 -16px 44px rgba(7,30,21,0.3);padding:10px 20px 34px;display:flex;flex-direction:column;gap:14px;transform:translateY({{ aShY }});transition:transform 420ms cubic-bezier(0.32,0.72,0,1)">
+    <div style="align-self:center;width:36px;height:4px;border-radius:2px;background:#e3e9e5;margin-bottom:4px"></div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <span style="width:36px;height:36px;border-radius:12px;background:linear-gradient(150deg,#34a577 0%,#1e6f4c 55%,#14513a 100%);color:#ffffff;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 100 100" fill="none" class="" aria-hidden="true"><g transform="translate(50 50) scale(1.5) translate(-50 -51.5)"><path d="M50,50 A3,3 0 0 1 56,50 A6,6 0 0 1 44,50 A9,9 0 0 1 62,50 A12,12 0 0 1 38,50 A15,15 0 0 1 68,50 A18,18 0 0 1 32,50" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none"></path><path d="M27.6,50 a4.4,4.4 0 1 0 8.8,0 a4.4,4.4 0 1 0 -8.8,0" fill="currentColor"></path></g></svg></span>
+      <span style="flex:1;font-size:18px;font-weight:600;letter-spacing:-0.015em">Aurey</span>
+      <a class="press" href="Aurey.dc.html" aria-label="Apri a schermo intero" style="width:40px;height:40px;border-radius:999px;background:#f1f5f2;color:#4e6159;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"></path></svg></a>
+    </div>
+    <div style="align-self:flex-start;display:flex;align-items:center;gap:8px;height:32px;padding:0 14px;border-radius:999px;background:rgba(30,111,76,0.1);color:#1e6f4c;font-size:13px;font-weight:500"><span style="width:7px;height:7px;border-radius:999px;background:#1e6f4c"></span>Sta guardando Statistica · 12 giorni</div>
+    <span style="font-size:22px;line-height:28px;font-weight:600;letter-spacing:-0.02em">Cosa ti serve adesso?</span>
+    <a class="press" href="Aurey.dc.html" style="display:flex;align-items:center;gap:14px;background:#ffffff;border:1px solid #e3e9e5;border-radius:20px;box-shadow:0 4px 14px rgba(16,32,26,0.06);padding:12px 16px;color:#10201a"><span style="width:40px;height:40px;flex:none;border-radius:999px;background:rgba(30,111,76,0.1);color:#1e6f4c;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6.5h11M9 12h11M9 17.5h11"></path><path d="M3.8 6.6l1.1 1.1 2-2.2M3.8 12.1l1.1 1.1 2-2.2M3.8 17.6l1.1 1.1 2-2.2"></path></svg></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:600;letter-spacing:-0.01em">Cosa studio adesso?</span><span style="font-size:13px;color:#626f69">2 attività nel piano di oggi</span></span></a>
+    <a class="press" href="Aurey.dc.html" style="display:flex;align-items:center;gap:14px;background:#ffffff;border:1px solid #e3e9e5;border-radius:20px;box-shadow:0 4px 14px rgba(16,32,26,0.06);padding:12px 16px;color:#10201a"><span style="width:40px;height:40px;flex:none;border-radius:999px;background:rgba(30,111,76,0.1);color:#1e6f4c;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h10.5A3.5 3.5 0 0 1 19 8v11.5H8.5A3.5 3.5 0 0 1 5 16V4.5Z"></path><path d="M5 16a3.5 3.5 0 0 1 3.5-3.5H19"></path></svg></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:600;letter-spacing:-0.01em">Spiegami Test d’ipotesi</span><span style="font-size:13px;color:#626f69">Sei al 41% — fra i più indietro</span></span></a>
+    <span style="flex:1"></span>
+    <a class="press" href="Aurey.dc.html" style="display:flex;align-items:center;gap:8px;box-sizing:border-box;min-height:54px;padding:6px 6px 6px 18px;border-radius:999px;background:#f1f5f2;color:#626f69;font-size:16px"><span style="flex:1">Scrivi ad Aurey…</span><span style="width:42px;height:42px;border-radius:999px;background:rgba(30,111,76,0.12);color:#1e6f4c;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"></path></svg></span></a>
+  </div>
+
+
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return Object.assign(this.renderVals0(), this.aureyVals()); }
+
+  // Aurey: tap opens the half sheet, a 450 ms hold (the ring fills) opens the options menu.
+  aureyVals() {
+    const self = this;
+    const s = this.state;
+    const clear = function () { if (self.aT) { clearTimeout(self.aT); self.aT = null; } };
+    return {
+      aHold: !!s.aHold, aMenu: !!s.aMenu,
+      aSc: s.aHold ? '0.92' : '1',
+      aScrimOp: s.aOpen ? '1' : '0', aPe: s.aOpen ? 'auto' : 'none', aShY: s.aOpen ? '0px' : '110%',
+      aDown: function () {
+        clear(); self.aFired = false; self.setState({ aHold: true });
+        self.aT = setTimeout(function () { self.aT = null; self.aFired = true; self.setState({ aHold: false, aMenu: true }); }, 450);
+      },
+      aUp: function () {
+        const fired = self.aFired; const pending = !!self.aT; clear(); self.aFired = false;
+        if (!fired && pending) self.setState({ aHold: false, aOpen: true });
+      },
+      aCancel: function () { clear(); self.aFired = false; if (self.state.aHold) self.setState({ aHold: false }); },
+      aClose: function () { self.setState({ aOpen: false, aMenu: false }); },
+    };
+  }
+
+  renderVals0() { return {}; }
+}
+</script>
+</body>
+</html>

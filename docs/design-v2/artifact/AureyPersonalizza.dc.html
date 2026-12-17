@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Personalizza Aurey</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body { margin: 0; }
+button, textarea { font-family: inherit; }
+a { text-decoration: none; }
+.noscroll { scrollbar-width: none; -ms-overflow-style: none; }
+.noscroll::-webkit-scrollbar { display: none; }
+.rise { animation: rise 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.msg { animation: msg 320ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes msg { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.press { cursor: pointer; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.press:active { transform: scale(0.97); transition-duration: 100ms; }
+.press:focus-visible { outline: 2px solid #1e6f4c; outline-offset: 2px; }
+.glass { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); box-shadow: inset 0 1px 0 rgba(255,255,255,0.18); }
+.pop { animation: pop 460ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes pop { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
+.spin { animation: spin 6s linear infinite; transform-origin: 50% 50%; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.dot { animation: dot 2400ms ease-in-out infinite; }
+@keyframes dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.cap { transition: border-color 180ms cubic-bezier(0.23, 1, 0.32, 1), background-color 180ms cubic-bezier(0.23, 1, 0.32, 1); }
+.cap:focus-within { border-color: #1e6f4c !important; background: #ffffff !important; }
+.ta { flex: 1; min-width: 0; box-sizing: border-box; height: 40px; resize: none; border: 0; background: transparent; padding: 10px 0; font-family: inherit; font-size: 16px; line-height: 20px; color: #10201a; outline: none; }
+.ta::placeholder { color: #626f69; }
+.sendb { transition: background-color 180ms cubic-bezier(0.23, 1, 0.32, 1), color 180ms cubic-bezier(0.23, 1, 0.32, 1), transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+.chk { stroke-dasharray: 24; animation: chk 440ms cubic-bezier(0.22, 1, 0.36, 1) 80ms backwards; }
+@keyframes chk { from { stroke-dashoffset: 24; } }
+.sk { animation: skp 1400ms ease-in-out infinite; }
+@keyframes skp { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+.fA { animation: fa 240ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes fa { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .rise, .msg, .pop, .fA { animation: fade 150ms linear backwards; }
+  .spin, .dot, .sk { animation: none; }
+  .chk { animation: none; }
+  .press, .press:active, .cap, .sendb { transition: none; transform: none; }
+}
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.fb { transform-box: fill-box; transform-origin: 50% 50%; } .rcw { animation: spin 6s linear infinite; } .rccw { animation: spinr 4.5s linear infinite; } @keyframes spinr { to { transform: rotate(-360deg); } } @media (prefers-reduced-motion: reduce) { .rcw, .rccw { animation: none; } }
+.fB { animation: fb 240ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes fb { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.cell { transition: background-color 180ms cubic-bezier(0.23, 1, 0.32, 1), border-color 180ms cubic-bezier(0.23, 1, 0.32, 1), transform 180ms cubic-bezier(0.23, 1, 0.32, 1); }
+@media (prefers-reduced-motion: reduce) { .fB, .cell { transition: none; animation: fade 150ms linear backwards; } }
+</style>
+</helmet>
+
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: linear-gradient(160deg,#23805a 0%,#1e6f4c 38%,#14513a 78%,#0f3f2d 100%); font-family: Inter, system-ui, sans-serif; color: #ffffff">
+  <div style="position:absolute;top:-120px;right:-120px;width:380px;height:380px;border-radius:999px;background:radial-gradient(circle,rgba(255,255,255,0.16),rgba(255,255,255,0) 68%)"></div>
+  <div style="position:absolute;bottom:120px;left:-140px;width:340px;height:340px;border-radius:999px;background:radial-gradient(circle,rgba(120,220,170,0.14),rgba(120,220,170,0) 68%)"></div>
+
+  <div class="rise" style="position:absolute;top:56px;left:20px;right:20px;display:flex;align-items:center;gap:14px">
+    <a class="press glass" href="Aurey.dc.html" aria-label="Indietro" style="width:44px;height:44px;border-radius:999px;display:flex;align-items:center;justify-content:center;color:#ffffff;flex:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></a>
+    <div style="display:flex;flex-direction:column;gap:2px">
+      <h1 style="margin:0;font-size:26px;line-height:32px;font-weight:600;letter-spacing:-0.025em">Personalizza Aurey</h1>
+      <span style="font-size:14px;color:rgba(255,255,255,0.78)">Scegli come ti appare</span>
+    </div>
+  </div>
+
+  <div style="position:absolute;top:132px;left:0;right:0;display:flex;justify-content:center">
+    <div style="position:absolute;top:-10px;width:230px;height:230px;border-radius:999px;background:radial-gradient(circle,rgba(255,255,255,0.22),rgba(255,255,255,0) 66%)"></div>
+    <div class="pop" style="position:relative;width:156px;height:156px;border-radius:47px;background:linear-gradient(150deg,#34a577 0%,#1e6f4c 50%,#14513a 100%);box-shadow:inset 0 1.5px 0 rgba(255,255,255,0.35), 0 0 0 1px rgba(255,255,255,0.22), 0 24px 44px -14px rgba(7,30,21,0.55);display:flex;align-items:center;justify-content:center"><svg width="106" height="106" viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="{{ big.bub }}" fill="{{ big.bf }}"></path><g transform="{{ big.tf }}"><g class="{{ big.k1 }}"><path d="{{ big.d }}" stroke="{{ big.col }}" stroke-width="{{ big.sw }}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="{{ big.da }}" stroke-dashoffset="{{ big.dof }}" pathLength="100" fill="none"></path><path d="{{ big.dIn }}" fill="{{ big.col }}"></path></g><g class="{{ big.k2 }}"><path d="{{ big.d3 }}" stroke="{{ big.col }}" stroke-width="{{ big.sw }}" stroke-linecap="round" stroke-dasharray="{{ big.da }}" stroke-dashoffset="{{ big.dof }}" pathLength="100" fill="none"></path></g></g><path d="{{ big.dOut }}" transform="{{ big.tf2 }}" fill="{{ big.col }}"></path></svg></div>
+  </div>
+
+  <div class="rise" style="position:absolute;top:312px;left:20px;right:20px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;animation-delay:80ms">
+    <sc-for list="{{ variants }}" as="v" hint-placeholder-count="4"><button class="press" type="button" onClick="{{ v.pick }}" aria-pressed="{{ v.on }}" style="border:0;background:transparent;padding:0;display:flex;flex-direction:column;align-items:center;gap:8px;color:#ffffff;font-family:inherit">
+      <span class="cell" style="width:76px;height:76px;border-radius:24px;box-sizing:border-box;background:{{ v.bg }};border:2px solid {{ v.ring }};display:flex;align-items:center;justify-content:center;transform:scale({{ v.sc }})"><svg width="48" height="48" viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="{{ v.m.bub }}" fill="{{ v.m.bf }}"></path><g transform="{{ v.m.tf }}"><g class="{{ v.m.k1 }}"><path d="{{ v.m.d }}" stroke="{{ v.m.col }}" stroke-width="{{ v.m.sw }}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="{{ v.m.da }}" stroke-dashoffset="{{ v.m.dof }}" pathLength="100" fill="none"></path><path d="{{ v.m.dIn }}" fill="{{ v.m.col }}"></path></g><g class="{{ v.m.k2 }}"><path d="{{ v.m.d3 }}" stroke="{{ v.m.col }}" stroke-width="{{ v.m.sw }}" stroke-linecap="round" stroke-dasharray="{{ v.m.da }}" stroke-dashoffset="{{ v.m.dof }}" pathLength="100" fill="none"></path></g></g><path d="{{ v.m.dOut }}" transform="{{ v.m.tf2 }}" fill="{{ v.m.col }}"></path></svg></span>
+      <span style="font-size:13px;font-weight:{{ v.fw }};opacity:{{ v.op }}">{{ v.name }}</span>
+    </button></sc-for>
+  </div>
+
+  <div class="{{ flip }}" style="position:absolute;top:430px;left:28px;right:28px;text-align:center;display:flex;flex-direction:column;gap:6px">
+    <span style="font-size:20px;line-height:24px;font-weight:600;letter-spacing:-0.02em">{{ curName }}</span>
+    <span style="font-size:14px;line-height:20px;color:rgba(255,255,255,0.8)">{{ curDesc }}</span>
+  </div>
+
+  <div style="position:absolute;left:0;right:0;bottom:0;top:548px;background:#fbfcfa;border-radius:28px 28px 0 0;box-shadow:0 -16px 44px rgba(7,30,21,0.3);padding:22px 20px 34px;box-sizing:border-box;color:#10201a;display:flex;flex-direction:column;gap:18px">
+    <button class="press" type="button" onClick="{{ toggleThink }}" aria-pressed="{{ thinking }}" style="min-height:52px;box-sizing:border-box;border-radius:999px;border:1px solid {{ thBd }};background:{{ thBg }};color:{{ thFg }};font-family:inherit;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;box-shadow:{{ thSh }};transition:background-color 180ms cubic-bezier(0.23,1,0.32,1),color 180ms cubic-bezier(0.23,1,0.32,1)">{{ thText }}</button>
+    <span style="font-size:13px;line-height:18px;color:#626f69;margin-top:-6px">È quello che vedi quando Aurey sta preparando una risposta.</span>
+
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <span style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#626f69">Dove la vedrai</span>
+      <div style="display:flex;align-items:center;gap:14px">
+        <span style="width:62px;height:62px;flex:none;border-radius:999px;background:linear-gradient(150deg,#34a577 0%,#1e6f4c 55%,#14513a 100%);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1.5px 0 rgba(255,255,255,0.35), 0 12px 26px -10px rgba(20,81,58,0.6)"><svg width="40" height="40" viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="{{ orbM.bub }}" fill="{{ orbM.bf }}"></path><g transform="{{ orbM.tf }}"><g class="{{ orbM.k1 }}"><path d="{{ orbM.d }}" stroke="{{ orbM.col }}" stroke-width="{{ orbM.sw }}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="{{ orbM.da }}" stroke-dashoffset="{{ orbM.dof }}" pathLength="100" fill="none"></path><path d="{{ orbM.dIn }}" fill="{{ orbM.col }}"></path></g><g class="{{ orbM.k2 }}"><path d="{{ orbM.d3 }}" stroke="{{ orbM.col }}" stroke-width="{{ orbM.sw }}" stroke-linecap="round" stroke-dasharray="{{ orbM.da }}" stroke-dashoffset="{{ orbM.dof }}" pathLength="100" fill="none"></path></g></g><path d="{{ orbM.dOut }}" transform="{{ orbM.tf2 }}" fill="{{ orbM.col }}"></path></svg></span>
+        <span style="font-size:14px;line-height:20px;color:#4e6159;flex:1">Il pulsante in basso, accanto alla barra, e il titolo della chat.</span>
+        <span style="width:40px;height:40px;flex:none;border-radius:13px;background:linear-gradient(150deg,#34a577 0%,#1e6f4c 55%,#14513a 100%);display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="{{ chatM.bub }}" fill="{{ chatM.bf }}"></path><g transform="{{ chatM.tf }}"><g class="{{ chatM.k1 }}"><path d="{{ chatM.d }}" stroke="{{ chatM.col }}" stroke-width="{{ chatM.sw }}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="{{ chatM.da }}" stroke-dashoffset="{{ chatM.dof }}" pathLength="100" fill="none"></path><path d="{{ chatM.dIn }}" fill="{{ chatM.col }}"></path></g><g class="{{ chatM.k2 }}"><path d="{{ chatM.d3 }}" stroke="{{ chatM.col }}" stroke-width="{{ chatM.sw }}" stroke-linecap="round" stroke-dasharray="{{ chatM.da }}" stroke-dashoffset="{{ chatM.dof }}" pathLength="100" fill="none"></path></g></g><path d="{{ chatM.dOut }}" transform="{{ chatM.tf2 }}" fill="{{ chatM.col }}"></path></svg></span>
+      </div>
+    </div>
+
+    <span style="flex:1"></span>
+    <a class="press" href="Aurey.dc.html" style="min-height:56px;box-sizing:border-box;border-radius:999px;background:#1e6f4c;color:#ffffff;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px -10px rgba(20,81,58,0.6)">Usa questo aspetto</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { i: 0, thinking: false, flipN: 0 };
+  renderVals() {
+    const self = this;
+    const SP6 = 'M50,50 A3,3 0 0 1 56,50 A6,6 0 0 1 44,50 A9,9 0 0 1 62,50 A12,12 0 0 1 38,50 A15,15 0 0 1 68,50 A18,18 0 0 1 32,50';
+    const SP5 = 'M50,50 A3,3 0 0 1 56,50 A6,6 0 0 1 44,50 A9,9 0 0 1 62,50 A12,12 0 0 1 38,50 A15,15 0 0 1 68,50';
+    const PT = 'M50,50 L50.01,50 L50.01,50.01Z';
+    const NONE = 'M0,0';
+    const ID = 'translate(0 0)';
+    const V = [
+      { name: 'Filo', desc: 'La spirale di Examly. Mentre pensa, gira.', k1: 'rcw', k2: '',
+        d: SP6, sw: 4.2, tf: 'translate(50 50) scale(1.5) translate(-50 -51.5)', dIn: 'M27.6,50 a4.4,4.4 0 1 0 8.8,0 a4.4,4.4 0 1 0 -8.8,0', d3: PT, dOut: NONE, tf2: ID, bub: '', da: 'none', dof: '0' },
+      { name: 'Scintilla', desc: 'Una spirale con una scintilla. Gira la spirale, la scintilla resta ferma.', k1: 'rcw', k2: '',
+        d: SP5, sw: 4.2, tf: 'translate(46 55) scale(1.45) translate(-53 -48.5)', dIn: PT, d3: PT, dOut: 'M76,17 C77,23 79,25 86,27 C79,29 77,31 76,37 C75,31 73,29 66,27 C73,25 75,23 76,17Z', tf2: ID, bub: '', da: 'none', dof: '0' },
+      { name: 'Fumetto', desc: 'La spirale dentro un fumetto. Il fumetto resta fermo, gira solo la spirale.', k1: 'rcw', k2: '',
+        d: SP6, sw: 3.8, tf: 'translate(50 47) scale(1.12) translate(-50 -51.5)', dIn: PT, d3: PT, dOut: NONE, tf2: ID, da: 'none', dof: '0', bub: 'M50,14 C70,14 86,28 86,46 C86,64 70,78 50,78 C46,78 42,77.3 39,76 L24,87 L26,70 C18,64 14,55 14,46 C14,28 30,14 50,14 Z' },
+      { name: 'Alba', desc: 'Tre archi come un’alba. Mentre pensa, i due archi si muovono in versi opposti.', k1: 'rcw', k2: 'rccw',
+        d: 'M18,64 a32,32 0 1 0 64,0 a32,32 0 1 0 -64,0', sw: 7, tf: ID, dIn: 'M50,64 L50.01,64 L50.01,64.01Z', d3: 'M31,64 a19,19 0 1 0 38,0 a19,19 0 1 0 -38,0', dOut: 'M44,64 a6,6 0 1 0 12,0 a6,6 0 1 0 -12,0', tf2: ID, bub: '', da: '50 50', dof: '-50' },
+    ];
+    const think = self.state.thinking;
+    const mk = (v, anim) => ({
+      d: v.d, sw: v.sw, tf: v.tf, dIn: v.dIn, d3: v.d3, dOut: v.dOut, tf2: v.tf2, da: v.da, dof: v.dof,
+      bub: v.bub || NONE,
+      bf: v.bub ? '#ffffff' : 'none',
+      col: v.bub ? '#1e6f4c' : '#ffffff',
+      k1: 'fb ' + (anim && think ? v.k1 : ''),
+      k2: 'fb ' + (anim && think ? v.k2 : ''),
+    });
+    const cur = V[self.state.i];
+    const pick = (n) => () => { if (n !== self.state.i) self.setState({ i: n, flipN: self.state.flipN + 1 }); };
+    return {
+      big: mk(cur, true), bigS: mk(cur, true), orbM: mk(cur, true), chatM: mk(cur, true),
+      curName: cur.name,
+      curDesc: cur.desc,
+      flip: self.state.flipN % 2 ? 'fA' : 'fB',
+      variants: V.map((v, n) => { const on = n === self.state.i; return { name: v.name, on: on, m: mk(v, false), bg: on ? 'linear-gradient(150deg,#34a577 0%,#1e6f4c 55%,#14513a 100%)' : 'rgba(255,255,255,0.12)', ring: on ? '#ffffff' : 'rgba(255,255,255,0.2)', sc: on ? 1 : 0.94, fw: on ? 600 : 500, op: on ? 1 : 0.75, pick: pick(n) }; }),
+      thinking: think,
+      toggleThink: () => self.setState({ thinking: !self.state.thinking }),
+      thText: think ? 'Ferma l’anteprima' : 'Guarda come si muove',
+      thBg: think ? '#1e6f4c' : '#ffffff', thFg: think ? '#ffffff' : '#10201a', thBd: think ? '#1e6f4c' : '#e3e9e5',
+      thSh: think ? '0 10px 24px -10px rgba(20,81,58,0.6)' : '0 2px 8px rgba(16,32,26,0.04)',
+    };
+  }
+}
+</script>
+</body>
+</html>

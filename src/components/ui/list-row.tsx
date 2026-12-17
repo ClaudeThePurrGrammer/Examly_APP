@@ -1,14 +1,18 @@
 import type { ReactNode } from 'react';
-import { Switch, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { HapticEvent } from '@/components/ui/haptics';
+import { GradientFill } from '@/components/ui/hero';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import { Text } from '@/components/ui/text';
+import { Toggle } from '@/components/ui/toggle';
 import { useTheme } from '@/hooks/use-theme';
 
 /** Icon column width + row gap — `ListSection` indents its separators by this much to align under the title. */
 export const LIST_ROW_LEADING_INSET = 56;
+/** Same, for `tileSize="lg"`: 16 padding + 36 tile + 12 gap. */
+export const LIST_ROW_LEADING_INSET_LG = 64;
 
 export type ListRowProps = {
   icon?: IconName;
@@ -18,6 +22,12 @@ export type ListRowProps = {
    * mark and not an icon.
    */
   leading?: ReactNode;
+  /**
+   * `lg` is the v2 Impostazioni tile: 36pt, radius 12, green gradient, white
+   * icon. Opt-in; `sm` keeps the compact tinted tile the other screens use.
+   * A section mixing both sizes should pass `leadingInset` to `ListSection`.
+   */
+  tileSize?: 'sm' | 'lg';
   title: string;
   subtitle?: string;
   /** Trailing value text — a setting's current choice, a version number… */
@@ -26,9 +36,21 @@ export type ListRowProps = {
   onPress?: () => void;
   /** A switch on the right instead of a chevron/value. The row itself doesn't navigate. */
   toggle?: { value: boolean; onValueChange: (next: boolean) => void };
-  /** Centered, red, no icon or chevron — an "Elimina"/"Esci" row, not a navigation one. */
+  /** Centered, no icon or chevron — an "Elimina"/"Esci" row, not a navigation one. */
   destructive?: boolean;
+  /**
+   * Colour of a `destructive` row. Defaults to `danger` (red), which the
+   * context menu relies on; v2 Impostazioni asks for `warm` (terracotta).
+   */
+  tone?: 'danger' | 'warm';
   haptic?: HapticEvent | 'none';
+  /**
+   * The v2 row of Impostazioni: 15/20 regular title, 56 pt min height (60 with a
+   * switch, 64 with a subtitle), separators handled by `ListSection v2`. Implied
+   * by `tileSize="lg"`; pass it alone for a tile-less row (Info). Opt-in so the
+   * other callers keep their rows.
+   */
+  v2?: boolean;
 };
 
 /**
@@ -40,15 +62,60 @@ export type ListRowProps = {
 export function ListRow({
   icon,
   leading,
+  tileSize = 'sm',
   title,
   subtitle,
   value,
   onPress,
   toggle,
   destructive = false,
+  tone = 'danger',
   haptic = 'none',
+  v2: v2Prop = false,
 }: ListRowProps) {
   const theme = useTheme();
+  const large = tileSize === 'lg';
+  const v2 = v2Prop || large;
+
+  if (destructive && v2 && icon) {
+    // Board: a left-aligned row with a warm tile, not the centred legacy label.
+    return (
+      <PressableScale
+        onPress={onPress}
+        haptic={haptic === 'none' ? 'removed' : haptic}
+        accessibilityRole="button"
+        android_ripple={{ color: theme.colors.accentMuted }}
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: theme.spacing.md,
+          minHeight: 56,
+          paddingVertical: theme.spacing.md,
+          paddingHorizontal: theme.spacing.lg,
+        }}>
+        <View
+          style={{
+            width: 36,
+            height: 36,
+            borderRadius: 12,
+            backgroundColor: theme.colors.warmMuted,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}>
+          <Icon name={icon} size={16} strokeWidth={1.8} color={theme.colors.warm} />
+        </View>
+        <Text
+          style={{
+            ...theme.typeV2.bodyCompact,
+            fontFamily: theme.fontFamily.medium,
+            color: theme.colors.warm,
+            flex: 1,
+          }}>
+          {title}
+        </Text>
+      </PressableScale>
+    );
+  }
 
   if (destructive) {
     return (
@@ -61,7 +128,9 @@ export function ListRow({
           paddingHorizontal: theme.spacing.lg,
           alignItems: 'center',
         }}>
-        <Text variant="bodyMedium" style={{ color: theme.colors.danger }}>
+        <Text
+          variant="bodyMedium"
+          style={{ color: tone === 'warm' ? theme.colors.warm : theme.colors.danger }}>
           {title}
         </Text>
       </PressableScale>
@@ -76,47 +145,77 @@ export function ListRow({
         gap: theme.spacing.md,
         paddingVertical: theme.spacing.md,
         paddingHorizontal: theme.spacing.lg,
-        minHeight: 48,
+        // Board heights: 60 with a switch, 64 with a subtitle, else 56.
+        minHeight: v2 ? (toggle ? 60 : subtitle ? 64 : 56) : 48,
       }}>
       {leading || icon ? (
         <View
           style={{
-            width: 28,
-            height: 28,
-            borderRadius: theme.radius.sm,
-            backgroundColor: theme.colors.accentMuted,
+            width: large ? 36 : 28,
+            height: large ? 36 : 28,
+            borderRadius: large ? 12 : theme.radius.sm,
+            backgroundColor: large ? undefined : theme.colors.accentMuted,
             alignItems: 'center',
             justifyContent: 'center',
+            overflow: 'hidden',
           }}>
-          {leading ?? (icon ? <Icon name={icon} size={16} color={theme.colors.accent} /> : null)}
+          {large ? <GradientFill gradient={theme.hero.tile} /> : null}
+          {leading ??
+            (icon ? (
+              <Icon
+                name={icon}
+                size={16}
+                strokeWidth={large ? 1.9 : undefined}
+                color={large ? theme.colors.onAccentFill : theme.colors.accent}
+              />
+            ) : null)}
         </View>
       ) : null}
 
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text variant="bodyMedium">{title}</Text>
+      <View style={{ flex: 1, gap: v2 ? 1 : 2 }}>
+        {v2 ? (
+          <Text style={{ ...theme.typeV2.bodyCompact, color: theme.colors.text }}>{title}</Text>
+        ) : (
+          <Text variant="bodyMedium">{title}</Text>
+        )}
         {subtitle ? (
-          <Text variant="caption" tone="muted">
-            {subtitle}
-          </Text>
+          v2 ? (
+            <Text style={{ ...theme.typeV2.footnote, color: theme.colors.textSubtle }}>{subtitle}</Text>
+          ) : (
+            <Text variant="caption" tone="muted">
+              {subtitle}
+            </Text>
+          )
         ) : null}
       </View>
 
       {value ? (
-        <Text variant="body" tone="muted" numberOfLines={1}>
-          {value}
-        </Text>
+        v2 ? (
+          <Text
+            numberOfLines={1}
+            style={{
+              ...theme.typeV2.bodyCompact,
+              color: theme.colors.textMuted,
+              fontVariant: ['tabular-nums'],
+            }}>
+            {value}
+          </Text>
+        ) : (
+          <Text variant="body" tone="muted" numberOfLines={1}>
+            {value}
+          </Text>
+        )
       ) : null}
 
       {toggle ? (
-        <Switch
-          value={toggle.value}
-          onValueChange={toggle.onValueChange}
-          accessibilityLabel={title}
-          trackColor={{ false: theme.colors.border, true: theme.colors.accentMuted }}
-          thumbColor={toggle.value ? theme.colors.accent : theme.colors.card}
-        />
+        <Toggle value={toggle.value} onValueChange={toggle.onValueChange} accessibilityLabel={title} />
       ) : onPress ? (
-        <Icon name="chevron-right" size={16} color={theme.colors.textSubtle} />
+        <Icon
+          name="chevron-right"
+          size={16}
+          strokeWidth={v2 ? 2 : undefined}
+          color={theme.colors.textSubtle}
+        />
       ) : null}
     </View>
   );

@@ -1,7 +1,29 @@
 {
   "functions": {
+    "api/ai/analyze-material.ts": {
+      "maxDuration": 60
+    },
+    "api/ai/chat.ts": {
+      "maxDuration": 60
+    },
+    "api/ai/convert-material.ts": {
+      "maxDuration": 60
+    },
+    "api/ai/plan-build.ts": {
+      "maxDuration": 60
+    },
+    "api/ai/plan.ts": {
+      "maxDuration": 60
+    },
+    "api/ai/quiz.ts": {
+      "maxDuration": 60
+    },
+    "api/ai/syllabus.ts": {
+      "maxDuration": 60
+    },
     "api/aurey/chat.ts": {
-      "includeFiles": "lib/aurey/app-guide.md"
+      "includeFiles": "lib/aurey/app-guide.md",
+      "maxDuration": 60
     }
   }
 }

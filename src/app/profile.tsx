@@ -1,237 +1,261 @@
-import { useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { router } from 'expo-router';
+import { useState } from 'react';
 import { View } from 'react-native';
 
-import { ScreenScaffold } from '@/components/layout/screen-scaffold';
-import { SectionHeader } from '@/components/ui/section-header';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { ErrorState } from '@/components/ui/error-state';
+import { ConfirmSheet } from '@/components/ui/confirm-sheet';
 import { FadeIn } from '@/components/ui/fade-in';
-import { Icon, type IconName } from '@/components/ui/icon';
 import { ListRow } from '@/components/ui/list-row';
 import { ListSection } from '@/components/ui/list-section';
-import { LoadingState } from '@/components/ui/loading-state';
-import { BottomSheet } from '@/components/ui/bottom-sheet';
-import { Stat } from '@/components/ui/stat';
-import { Text } from '@/components/ui/text';
-import { TextField } from '@/components/ui/text-field';
-import { useTheme } from '@/hooks/use-theme';
-import { STAT_LABEL } from '@/constants/copy';
-import { getPreferences } from '@/services/preferences.service';
-import { computeOverallCompletion } from '@/services/progress.service';
-import { getCourses, getExams, getProfile, saveProfile } from '@/services/semester.service';
-import { getSessions } from '@/services/sessions.service';
-import { ensureTopicsForExams } from '@/services/topics.service';
-import type { StudentProfile, StudyPreferences, StudyPriority } from '@/types';
-import { formatDuration, toDisplayDate } from '@/utils/date';
+import { SceneState } from '@/components/ui/scene-state';
+import { signOut } from '@/features/auth/auth-actions';
+import { useAuth } from '@/features/auth/auth-store';
+import { GoalsSection } from '@/features/profile/goals-section';
+import { GoalsSheet, type GoalsDraft } from '@/features/profile/goals-sheet';
+import { PlanCard } from '@/features/paywall/plan-card';
+import { removeAvatarPhoto } from '@/features/profile/avatar-photo';
+import { ProfileEditSheet } from '@/features/profile/profile-edit-sheet';
+import { ProfileHeader } from '@/features/profile/profile-header';
+import {
+  clampDailyMinutes,
+  displayName,
+  initialsOf,
+  isValidDailyMinutes,
+  profileLine,
+} from '@/features/profile/profile-logic';
+import { ProfileScaffold } from '@/features/profile/profile-scaffold';
+import { ProfileSkeleton } from '@/features/profile/profile-skeleton';
+import { StatGrid, type StatTile } from '@/features/profile/stat-grid';
+import { StudyTimeCard } from '@/features/profile/study-time-card';
+import { useProfileData, type ProfileStats } from '@/features/profile/use-profile-data';
+import { DeleteAccountSheet } from '@/features/settings/delete-account-sheet';
+import { updatePreferences } from '@/services/preferences.service';
+import { saveProfile } from '@/services/semester.service';
+import type { StudentProfile } from '@/types';
+import { formatDuration } from '@/utils/date';
 
-/** Same labels as `onboarding/studio.tsx`'s priority picker — shown back here as the student's stated goal. */
-const PRIORITY_LABELS: Record<StudyPriority, string> = {
-  'superare-tutti': 'Superare tutti gli esami',
-  'voti-alti': 'Puntare a voti alti',
-  recupero: 'Recuperare arretrati',
-  equilibrio: 'Equilibrio',
-};
-
-/** Initials for the header monogram — first letter of up to the first two words. */
-function initialsOf(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return '?';
-  return words
-    .slice(0, 2)
-    .map((word) => word[0]?.toUpperCase())
-    .join('');
+/** The four figures of the grid, from data the app already keeps: nothing here is estimated. */
+function statTiles(stats: ProfileStats): StatTile[] {
+  return [
+    {
+      key: 'sessions',
+      icon: 'check',
+      label: 'Sessioni',
+      value: String(stats.completedSessions),
+      caption: stats.completedSessions === 1 ? 'completata' : 'completate',
+    },
+    {
+      key: 'studied',
+      icon: 'clock',
+      label: 'Tempo di studio',
+      value: formatDuration(stats.totalStudiedMinutes),
+      caption: 'nelle sessioni completate',
+    },
+    {
+      key: 'preparation',
+      icon: 'progress',
+      label: 'Preparazione',
+      value: `${Math.round(stats.overallCompletion * 100)}%`,
+      caption: 'sugli esami in arrivo',
+    },
+    {
+      key: 'streak',
+      icon: 'trophy',
+      label: 'Serie di studio',
+      value: String(stats.streakDays),
+      caption: stats.streakDays === 1 ? 'giorno di fila' : 'giorni di fila',
+    },
+  ];
 }
 
-type Stats = {
-  overallCompletion: number;
-  examCount: number;
-  courseCount: number;
-  completedSessions: number;
-  totalStudiedMinutes: number;
-};
-
-const EMPTY_STATS: Stats = {
-  overallCompletion: 0,
-  examCount: 0,
-  courseCount: 0,
-  completedSessions: 0,
-  totalStudiedMinutes: 0,
-};
-
 export default function ProfileScreen() {
-  const theme = useTheme();
+  const auth = useAuth();
+  const { loading, error, profile, preferences, stats, week, todayISO, setProfile, setPreferences, reload } =
+    useProfileData();
 
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
-  const [profile, setProfile] = useState<StudentProfile>({ name: '', university: '', degree: '' });
-  const [preferences, setPreferences] = useState<StudyPreferences | null>(null);
-  const [stats, setStats] = useState<Stats>(EMPTY_STATS);
+  const [confirmLogout, setConfirmLogout] = useState(false);
+  // A new key per opening: the delete sheet always starts again from its first step.
+  const [deleteSheet, setDeleteSheet] = useState({ open: false, key: 0 });
+
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState<StudentProfile>({ name: '', university: '', degree: '' });
+  const [draft, setDraft] = useState<StudentProfile>({
+    name: '',
+    university: '',
+    degree: '',
+  });
   const [saving, setSaving] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
 
-  const load = useCallback(async () => {
-    try {
-      const [loadedProfile, exams, courses, sessions, loadedPreferences] = await Promise.all([
-        getProfile(),
-        getExams(),
-        getCourses(),
-        getSessions(),
-        getPreferences(),
-      ]);
-      const topics = await ensureTopicsForExams(exams);
-      const completedSessions = sessions.filter((session) => session.status === 'done');
+  const [goalsOpen, setGoalsOpen] = useState(false);
+  const [goalsDraft, setGoalsDraft] = useState<GoalsDraft>({
+    priority: 'equilibrio',
+    dailyMinutes: 90,
+    targetDate: null,
+  });
+  const [savingGoals, setSavingGoals] = useState(false);
+  const [goalsFailed, setGoalsFailed] = useState(false);
 
-      setProfile(loadedProfile);
-      setPreferences(loadedPreferences);
-      setStats({
-        overallCompletion: computeOverallCompletion(exams, topics),
-        examCount: exams.length,
-        courseCount: courses.length,
-        completedSessions: completedSessions.length,
-        totalStudiedMinutes: completedSessions.reduce((sum, session) => sum + session.durationMinutes, 0),
-      });
-      setError(false);
-    } catch {
-      setError(true);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useFocusEffect(
-    useCallback(() => {
-      load();
-    }, [load]),
-  );
-
+  // The drafts are filled when a sheet opens (an event handler), and kept while it
+  // slides away, so the content does not blank out during the exit animation.
   const openEdit = () => {
     setDraft(profile);
+    setSaveFailed(false);
     setEditing(true);
+  };
+
+  // Closing without saving: a photo picked in this sheet was never stored in the profile.
+  const closeEdit = () => {
+    if (draft.avatar?.photo && draft.avatar.photo !== profile.avatar?.photo) {
+      removeAvatarPhoto(draft.avatar.photo);
+    }
+    setEditing(false);
   };
 
   const saveEdit = async () => {
     setSaving(true);
-    await saveProfile(draft);
-    setProfile(draft);
-    setSaving(false);
-    setEditing(false);
+    setSaveFailed(false);
+    try {
+      await saveProfile(draft);
+      // The photo that was replaced or removed is no longer referenced by anything.
+      if (profile.avatar?.photo && profile.avatar.photo !== draft.avatar?.photo) {
+        removeAvatarPhoto(profile.avatar.photo);
+      }
+      setProfile(draft);
+      setEditing(false);
+    } catch {
+      setSaveFailed(true);
+    } finally {
+      setSaving(false);
+    }
   };
 
-  if (loading) {
-    return <LoadingState label="Carico il profilo…" />;
-  }
+  const openGoals = () => {
+    if (!preferences) return;
+    setGoalsDraft({
+      priority: preferences.priority,
+      dailyMinutes: clampDailyMinutes(preferences.dailyMinutes),
+      targetDate: preferences.targetDate,
+    });
+    setGoalsFailed(false);
+    setGoalsOpen(true);
+  };
 
-  if (error) {
-    return <ErrorState onRetry={load} />;
-  }
+  const saveGoals = async () => {
+    if (!isValidDailyMinutes(goalsDraft.dailyMinutes)) return;
+    setSavingGoals(true);
+    setGoalsFailed(false);
+    try {
+      const next = await updatePreferences({
+        priority: goalsDraft.priority,
+        dailyMinutes: goalsDraft.dailyMinutes,
+        targetDate: goalsDraft.targetDate,
+      });
+      setPreferences(next);
+      setGoalsOpen(false);
+    } catch {
+      setGoalsFailed(true);
+    } finally {
+      setSavingGoals(false);
+    }
+  };
 
-  const percent = Math.round(stats.overallCompletion * 100);
-
-  return (
-    <ScreenScaffold title="Profilo" showsBackButton>
-      <FadeIn>
-        <Card style={{ alignItems: 'center', gap: theme.spacing.md }}>
-          <View
-            style={{
-              width: 64,
-              height: 64,
-              borderRadius: theme.radius.lg,
-              backgroundColor: theme.colors.accentMuted,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}>
-            <Text variant="title" tone="accent">
-              {initialsOf(profile.name || 'Studente')}
-            </Text>
-          </View>
-
-          <View style={{ alignItems: 'center', gap: theme.spacing.xs }}>
-            <Text variant="title">{profile.name || 'Studente'}</Text>
-            <Text variant="body" tone="muted" style={{ textAlign: 'center' }}>
-              {profile.degree || 'Corso di studi non impostato'}
-              {profile.university ? ` · ${profile.university}` : ''}
-            </Text>
-          </View>
-
-          <Button label="Modifica profilo" variant="secondary" onPress={openEdit} />
-        </Card>
-      </FadeIn>
-
-      {preferences ? (
-        <FadeIn delay={40}>
-          <ListSection title="Obiettivi">
-            <ListRow icon="plan" title="Priorità" value={PRIORITY_LABELS[preferences.priority]} />
-            <ListRow icon="clock" title="Ritmo abituale" value={`${formatDuration(preferences.dailyMinutes)} al giorno`} />
-            {preferences.targetDate ? (
-              <ListRow icon="calendar" title="Pronto entro" value={toDisplayDate(preferences.targetDate)} />
-            ) : null}
-          </ListSection>
-        </FadeIn>
-      ) : null}
-
-      <FadeIn delay={60} style={{ gap: theme.spacing.md }}>
-        <SectionHeader icon="progress" title="Statistiche rapide" />
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.md }}>
-          <StatCard label={STAT_LABEL.averagePreparation} value={`${percent}%`} icon="progress" />
-          <StatCard label="Esami monitorati" value={String(stats.examCount)} icon="exam" />
-          <StatCard label="Corsi" value={String(stats.courseCount)} icon="book" />
-          <StatCard label="Sessioni completate" value={String(stats.completedSessions)} icon="check" />
-        </View>
-      </FadeIn>
-
-      <FadeIn delay={100}>
-        <ListSection>
-          <ListRow
-            icon="clock"
-            title="Tempo totale studiato"
-            value={formatDuration(stats.totalStudiedMinutes)}
-          />
-        </ListSection>
-      </FadeIn>
-
-      <BottomSheet visible={editing} onClose={() => setEditing(false)} title="Modifica profilo">
-        <View style={{ gap: theme.spacing.md }}>
-          <TextField
-            label="Come ti chiami"
-            placeholder="Il tuo nome"
-            value={draft.name}
-            onChangeText={(value) => setDraft({ ...draft, name: value })}
-            autoCapitalize="words"
-          />
-          <TextField
-            label="Università"
-            placeholder="Es. Università di Bologna"
-            value={draft.university}
-            onChangeText={(value) => setDraft({ ...draft, university: value })}
-          />
-          <TextField
-            label="Corso di studi"
-            placeholder="Es. Ingegneria Informatica"
-            value={draft.degree}
-            onChangeText={(value) => setDraft({ ...draft, degree: value })}
-          />
-          <Button label={saving ? 'Salvo…' : 'Salva'} disabled={saving} onPress={saveEdit} />
-        </View>
-      </BottomSheet>
-    </ScreenScaffold>
-  );
-}
-
-/**
- * One cell of the metrics grid. The number itself is a `Stat` — the same
- * component every other screen uses for a figure — rather than a second
- * way of rendering one.
- */
-function StatCard({ label, value, icon }: { label: string; value: string; icon: IconName }) {
-  const theme = useTheme();
+  // Failure is a full scene with the back arrow, not a tab: Profilo is a page you came to.
+  if (error) return <SceneState kind="error" onRetry={reload} />;
 
   return (
-    <Card style={{ flexBasis: '47%', flexGrow: 1, gap: theme.spacing.sm }}>
-      <Icon name={icon} size={17} color={theme.colors.accent} />
-      <Stat value={value} label={label} />
-    </Card>
+    <ProfileScaffold onRefresh={reload} onEdit={openEdit} editDisabled={loading}>
+      <ProfileHeader
+        loading={loading}
+        initials={initialsOf(displayName(profile.name))}
+        name={displayName(profile.name)}
+        email={auth.email}
+        line={profileLine(profile.degree, profile.university)}
+        avatar={profile.avatar}
+      />
+
+      <View style={{ paddingHorizontal: 24, gap: 26 }}>
+        {loading || !preferences || !week ? (
+          <ProfileSkeleton />
+        ) : (
+          <>
+            {/* Siblings on purpose: FadeIn entrances add up when nested (0 / 60 / … / 240 ms). */}
+            <FadeIn style={{ marginTop: -34 }}>
+              <StatGrid tiles={statTiles(stats)} />
+            </FadeIn>
+            <FadeIn delay={60}>
+              <GoalsSection preferences={preferences} onEdit={openGoals} />
+            </FadeIn>
+            <FadeIn delay={120}>
+              <PlanCard />
+            </FadeIn>
+            <FadeIn delay={180}>
+              <StudyTimeCard
+                totalStudiedMinutes={stats.totalStudiedMinutes}
+                week={week}
+                todayISO={todayISO}
+              />
+            </FadeIn>
+            <FadeIn delay={240} style={{ gap: 6 }}>
+              <ListSection v2 title="Account">
+                <ListRow
+                  tileSize="lg"
+                  icon="settings"
+                  title="Impostazioni"
+                  onPress={() => router.push('/settings')}
+                />
+                <ListRow
+                  tileSize="lg"
+                  icon="user"
+                  title="Esci dall’account"
+                  onPress={() => setConfirmLogout(true)}
+                />
+              </ListSection>
+              {/* Centred and on its own, under the list: the one action here that cannot be undone. */}
+              <ListRow
+                destructive
+                tone="warm"
+                title="Elimina account"
+                onPress={() => setDeleteSheet((current) => ({ open: true, key: current.key + 1 }))}
+              />
+            </FadeIn>
+          </>
+        )}
+      </View>
+
+      <ProfileEditSheet
+        visible={editing}
+        onClose={closeEdit}
+        draft={draft}
+        savedPhoto={profile.avatar?.photo}
+        initials={initialsOf(displayName(draft.name))}
+        onChange={setDraft}
+        saving={saving}
+        failed={saveFailed}
+        onSave={saveEdit}
+      />
+      <GoalsSheet
+        visible={goalsOpen}
+        onClose={() => setGoalsOpen(false)}
+        draft={goalsDraft}
+        onChange={setGoalsDraft}
+        todayISO={todayISO}
+        saving={savingGoals}
+        failed={goalsFailed}
+        onSave={saveGoals}
+      />
+      {/* The same two confirmations as Impostazioni, so leaving or deleting works the same from both. */}
+      <ConfirmSheet
+        visible={confirmLogout}
+        onClose={() => setConfirmLogout(false)}
+        title="Uscire dall’account?"
+        description="Tornerai alla schermata di accesso. I dati di studio restano su questo telefono finché non li cancelli."
+        confirmLabel="Esci"
+        onConfirm={() => signOut()}
+      />
+      <DeleteAccountSheet
+        key={deleteSheet.key}
+        visible={deleteSheet.open}
+        onClose={() => setDeleteSheet((current) => ({ ...current, open: false }))}
+      />
+    </ProfileScaffold>
   );
 }

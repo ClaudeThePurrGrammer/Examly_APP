@@ -49,9 +49,7 @@ export async function ensureSessionForTopic(input: EnsureSessionInput): Promise<
   await updateJSON<StudySession[]>(StorageKeys.sessions, [], (sessions) => {
     const existing = sessions.find(
       (session) =>
-        session.topicId === input.topicId &&
-        session.date === input.date &&
-        session.status === 'planned',
+        session.topicId === input.topicId && session.date === input.date && session.status === 'planned',
     );
 
     if (existing) {
@@ -82,15 +80,28 @@ export async function ensureSessionForTopic(input: EnsureSessionInput): Promise<
  * sicuro?", writes that straight onto the topic's self-reported mastery —
  * the same field the rest of the app already treats as self-reported.
  */
-export async function completeSession(id: string, confidenceRating?: 1 | 2 | 3 | 4 | 5): Promise<void> {
+export async function completeSession(
+  id: string,
+  confidenceRating?: 1 | 2 | 3 | 4 | 5,
+  actualMinutes?: number,
+): Promise<void> {
   let completed: StudySession | null = null;
+  const completedAt = new Date().toISOString();
 
   await updateJSON<StudySession[]>(StorageKeys.sessions, [], (sessions) => {
     const match = sessions.find((candidate) => candidate.id === id);
     if (!match) return sessions;
     completed = match;
     return sessions.map((candidate) =>
-      candidate.id === id ? { ...candidate, status: 'done' as const } : candidate,
+      candidate.id === id
+        ? {
+            ...candidate,
+            status: 'done' as const,
+            completedAt,
+            ...(confidenceRating ? { rating: confidenceRating } : {}),
+            ...(actualMinutes !== undefined ? { actualMinutes: Math.max(0, Math.round(actualMinutes)) } : {}),
+          }
+        : candidate,
     );
   });
 
@@ -103,6 +114,11 @@ export async function completeSession(id: string, confidenceRating?: 1 | 2 | 3 |
   }
 }
 
+/** Completion fields exist only on a done session (DB check), so they leave together. */
+function reopened({ completedAt, actualMinutes, rating, ...rest }: StudySession): StudySession {
+  return { ...rest, status: 'planned' };
+}
+
 /**
  * Puts a completed session back to `planned`. The inverse of
  * `completeSession` *as the daily plan calls it* — without a
@@ -112,9 +128,7 @@ export async function completeSession(id: string, confidenceRating?: 1 | 2 | 3 |
 export async function reopenSession(id: string): Promise<void> {
   await updateJSON<StudySession[]>(StorageKeys.sessions, [], (sessions) =>
     sessions.map((candidate) =>
-      candidate.id === id && candidate.status === 'done'
-        ? { ...candidate, status: 'planned' as const }
-        : candidate,
+      candidate.id === id && candidate.status === 'done' ? reopened(candidate) : candidate,
     ),
   );
 }
@@ -206,9 +220,7 @@ export async function autoRescheduleOverdueSessions(today: ISODate): Promise<Res
   let results: RescheduleResult[] = [];
 
   await updateJSON<StudySession[]>(StorageKeys.sessions, [], (sessions) => {
-    const overdue = sessions.filter(
-      (session) => session.status === 'planned' && session.date < today,
-    );
+    const overdue = sessions.filter((session) => session.status === 'planned' && session.date < today);
     results = [];
     if (overdue.length === 0) return sessions;
 

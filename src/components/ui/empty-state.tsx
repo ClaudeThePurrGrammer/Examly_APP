@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
@@ -28,6 +29,8 @@ export type EmptyStateProps = {
    * size is for a screen that is empty as a whole.
    */
   compact?: boolean;
+  /** Replaces the book from the logo, for an empty state that means something else (a free day). */
+  mark?: ReactNode;
 };
 
 /**
@@ -80,6 +83,7 @@ export function EmptyState({
   onAction,
   actionIcon = 'plus',
   compact = false,
+  mark,
 }: EmptyStateProps) {
   const theme = useTheme();
 
@@ -91,7 +95,7 @@ export function EmptyState({
         paddingVertical: compact ? theme.spacing.lg : theme.spacing['3xl'],
         paddingHorizontal: compact ? 0 : theme.spacing.xl,
       }}>
-      <EmptyMark size={compact ? 44 : 76} />
+      {mark ?? <EmptyMark size={compact ? 44 : 76} />}
 
       <View style={{ gap: theme.spacing.xs, alignItems: 'center' }}>
         <Text variant={compact ? 'bodyMedium' : 'heading'} style={{ textAlign: 'center' }}>

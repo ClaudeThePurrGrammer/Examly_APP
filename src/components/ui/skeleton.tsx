@@ -20,8 +20,17 @@ export type SkeletonProps = {
    * `subtle` is for a block that repeats many times in one view — the 42 day
    * cells of a month, say. At the default weight a grid of them reads as a
    * wall of grey rather than as a page about to fill in.
+   *
+   * `onHero` is for placeholders drawn on the green scene (Profilo's header):
+   * translucent white, since a grey block would look dirty on green. `soft`
+   * is the board's second row (.16 against .22): the title line is stronger
+   * than the subtitle under it.
+   *
+   * `solid` is a full `border` block on the page (Profilo / Impostazioni
+   * loading): the board pulses it 1 -> 0.5 like the scene's, not 0.8 -> 0.35.
    */
-  tone?: 'default' | 'subtle';
+  tone?: 'default' | 'subtle' | 'onHero' | 'solid';
+  soft?: boolean;
 };
 
 /**
@@ -30,22 +39,36 @@ export type SkeletonProps = {
  * Opacity-only (no transform/layout involved), and static under reduced
  * motion instead of pulsing.
  */
-export function Skeleton({ width = '100%', height = 14, radius, tone = 'default' }: SkeletonProps) {
+export function Skeleton({
+  width = '100%',
+  height = 14,
+  radius,
+  tone = 'default',
+  soft = false,
+}: SkeletonProps) {
   const theme = useTheme();
   const reducedMotion = useReducedMotion();
-  const opacity = useSharedValue(reducedMotion ? 0.55 : 0.35);
+  // A translucent white fill already is the dim step, so on the scene the
+  // pulse runs 1 -> 0.5 (as on the board) instead of multiplying it down to
+  // an invisible 0.07.
+  const full = tone === 'onHero' || tone === 'solid';
+  const high = full ? 1 : 0.8;
+  const low = full ? 0.5 : 0.35;
+  // The board's keyframes open on the bright step, so a full-pulse block
+  // starts at `high` instead of flashing in from `low`.
+  const opacity = useSharedValue(reducedMotion ? (full ? 1 : 0.55) : full ? high : low);
 
   useEffect(() => {
     if (reducedMotion) return;
     opacity.value = withRepeat(
       withSequence(
-        withTiming(0.8, { duration: 700, easing: Easing.inOut(Easing.ease) }),
-        withTiming(0.35, { duration: 700, easing: Easing.inOut(Easing.ease) }),
+        withTiming(high, { duration: 700, easing: Easing.inOut(Easing.ease) }),
+        withTiming(low, { duration: 700, easing: Easing.inOut(Easing.ease) }),
       ),
       -1,
       true,
     );
-  }, [reducedMotion, opacity]);
+  }, [reducedMotion, opacity, high, low]);
 
   const animatedStyle = useAnimatedStyle(() => ({ opacity: opacity.value }));
 
@@ -56,7 +79,14 @@ export function Skeleton({ width = '100%', height = 14, radius, tone = 'default'
           width,
           height,
           borderRadius: radius ?? theme.radius.sm,
-          backgroundColor: tone === 'subtle' ? theme.colors.border : theme.colors.textSubtle,
+          backgroundColor:
+            tone === 'onHero'
+              ? soft
+                ? theme.hero.skeletonSoft
+                : theme.hero.skeleton
+              : tone === 'subtle' || tone === 'solid'
+                ? theme.colors.border
+                : theme.colors.textSubtle,
         },
         animatedStyle,
       ]}

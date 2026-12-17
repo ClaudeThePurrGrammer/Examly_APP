@@ -156,6 +156,9 @@ export function DateField({
           maximumDate={maximumDate}
           display={Platform.OS === 'ios' ? 'inline' : 'default'}
           accentColor={theme.colors.accent}
+          // iOS draws the picker from the system appearance; the app theme can differ from it
+          // (light app on a dark phone gave white digits on a white sheet).
+          themeVariant={theme.isDark ? 'dark' : 'light'}
           onChange={onPick}
         />
       ) : null}

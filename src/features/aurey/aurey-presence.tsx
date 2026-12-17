@@ -1,9 +1,14 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
-import {
-  useAnimatedScrollHandler,
-  useSharedValue,
-  type SharedValue,
-} from 'react-native-reanimated';
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { useAnimatedScrollHandler, useSharedValue, type SharedValue } from 'react-native-reanimated';
+
+import type { AureyScreenContext } from '@/features/aurey/aurey.types';
+
+export type AureySheetRequest = {
+  /** Screen point the sheet grows out of (the bubble's or the orb's centre) and that source's diameter. */
+  origin: { x: number; y: number; size: number };
+  /** Snapshotted at open time, so a reply that navigates doesn't switch threads mid-read. */
+  screenContext: AureyScreenContext;
+};
 
 type AureyPresenceValue = {
   /**
@@ -22,6 +27,16 @@ type AureyPresenceValue = {
    */
   reserveBottom: number;
   setReserveBottom: (value: number) => void;
+  /**
+   * Aurey's half sheet, shared by every door into it (the bubble on pushed
+   * pages, the orb next to the tab bar), so there is exactly one sheet.
+   * `sheetRequest` keeps its last value after closing: the sheet still needs
+   * its origin while it animates away.
+   */
+  sheetOpen: boolean;
+  sheetRequest: AureySheetRequest;
+  openSheet: (request: AureySheetRequest) => void;
+  closeSheet: () => void;
 };
 
 const AureyPresenceContext = createContext<AureyPresenceValue | null>(null);
@@ -37,10 +52,31 @@ export function AureyPresenceProvider({ children }: { children: ReactNode }) {
   const scrollY = useSharedValue(0);
   const [busy, setBusy] = useState(false);
   const [reserveBottom, setReserveBottom] = useState(0);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetRequest, setSheetRequest] = useState<AureySheetRequest>({
+    origin: { x: 0, y: 0, size: 0 },
+    screenContext: { screen: 'home' },
+  });
+
+  const openSheet = useCallback((request: AureySheetRequest) => {
+    setSheetRequest(request);
+    setSheetOpen(true);
+  }, []);
+  const closeSheet = useCallback(() => setSheetOpen(false), []);
 
   const value = useMemo<AureyPresenceValue>(
-    () => ({ scrollY, busy, setBusy, reserveBottom, setReserveBottom }),
-    [scrollY, busy, reserveBottom],
+    () => ({
+      scrollY,
+      busy,
+      setBusy,
+      reserveBottom,
+      setReserveBottom,
+      sheetOpen,
+      sheetRequest,
+      openSheet,
+      closeSheet,
+    }),
+    [scrollY, busy, reserveBottom, sheetOpen, sheetRequest, openSheet, closeSheet],
   );
 
   return <AureyPresenceContext.Provider value={value}>{children}</AureyPresenceContext.Provider>;
@@ -56,7 +92,7 @@ export function useAureyPresence(): AureyPresenceValue | null {
  * nothing. Screens that don't use it are simply screens where the bubble
  * never hides.
  */
-export function useAureyScrollReporter() {
+export function useAureyScrollReporter(extra?: SharedValue<number>) {
   const presence = useAureyPresence();
   // Hooks stay unconditional: the fallback is only used when the provider
   // isn't mounted (never in the app, but keeps this safe to call anywhere).
@@ -65,5 +101,6 @@ export function useAureyScrollReporter() {
 
   return useAnimatedScrollHandler((event) => {
     target.value = event.contentOffset.y;
+    if (extra) extra.value = event.contentOffset.y;
   });
 }

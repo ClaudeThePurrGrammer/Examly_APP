@@ -93,3 +93,19 @@ test('production without UPSTASH_* fails closed with reason unavailable', () => 
   const unavailable = { allowed: false, reason: 'unavailable', retryAfterSeconds: 60 };
   assert.deepEqual(JSON.parse(line.slice('RESULT'.length)), [unavailable, unavailable]);
 });
+
+test('production with the Marketplace names (KV_REST_API_*) counts as configured', () => {
+  const code = `
+    const rl = require('./lib/aurey/rate-limit');
+    console.log('DURABLE' + rl.usingDurableRateLimit);`;
+  const childEnv = {
+    ...env,
+    VERCEL_ENV: 'production',
+    KV_REST_API_URL: 'https://example.upstash.io',
+    KV_REST_API_TOKEN: 'token',
+  } as NodeJS.ProcessEnv;
+  delete childEnv.UPSTASH_REDIS_REST_URL;
+  delete childEnv.UPSTASH_REDIS_REST_TOKEN;
+  const out = execFileSync(process.execPath, ['--import', 'tsx', '-e', code], { env: childEnv, encoding: 'utf8' });
+  assert.match(out, /DURABLEtrue/);
+});

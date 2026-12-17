@@ -8,6 +8,8 @@ export type CardProps = SurfaceProps & {
   onPress?: () => void;
   /** Haptic fired on press. Only meaningful together with `onPress`; defaults to none, per docs/design-language.md §7. */
   haptic?: HapticEvent | 'none';
+  /** The v2 white card: hairline in both themes plus the soft `elevation.card` shadow. */
+  v2?: boolean;
 };
 
 /**
@@ -17,9 +19,19 @@ export type CardProps = SurfaceProps & {
  * (`elevation="sm"` instead of Surface's flat default) and the larger,
  * iOS-like corner radius reserved for cards (docs/design-language.md §2).
  */
-export function Card({ elevation = 'sm', onPress, haptic = 'none', style, ...rest }: CardProps) {
+export function Card({ elevation = 'sm', onPress, haptic = 'none', v2 = false, style, ...rest }: CardProps) {
   const theme = useTheme();
-  const cardStyle = [{ borderRadius: theme.radius.card }, style];
+  const cardStyle = [
+    { borderRadius: theme.radius.card },
+    v2 && {
+      borderWidth: theme.borderWidth.hairline,
+      borderColor: theme.colors.border,
+      boxShadow: theme.elevation.card,
+    },
+    style,
+  ];
+  // v2 cards carry their own shadow; the legacy one would stack on it.
+  if (v2) elevation = 'none';
 
   if (onPress) {
     return (

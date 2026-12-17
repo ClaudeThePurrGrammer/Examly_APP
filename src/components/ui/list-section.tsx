@@ -10,6 +10,14 @@ export type ListSectionProps = {
   title?: string;
   /** Muted note below the group, for context that doesn't belong in a row. */
   footer?: string;
+  /** Separator indent. Pass `LIST_ROW_LEADING_INSET_LG` when the rows use `tileSize="lg"`. */
+  leadingInset?: number;
+  /**
+   * The Impostazioni v2 group: 11/600 label tracked +0.08em, 12/17 footer, soft
+   * card shadow and separators inset 16 from both edges (not aligned under the
+   * title). Opt-in; the other callers keep the hairline card.
+   */
+  v2?: boolean;
   children: ReactNode;
 };
 
@@ -20,13 +28,33 @@ export type ListSectionProps = {
  * `ListRow`; destructive rows render without the indent, since they have no
  * icon column to align under.
  */
-export function ListSection({ title, footer, children }: ListSectionProps) {
+export function ListSection({
+  title,
+  footer,
+  leadingInset = LIST_ROW_LEADING_INSET,
+  v2 = false,
+  children,
+}: ListSectionProps) {
   const theme = useTheme();
   const rows = Children.toArray(children).filter(isValidElement);
 
   return (
     <View style={{ gap: theme.spacing.sm }}>
-      {title ? (
+      {title && v2 ? (
+        <Text
+          accessibilityRole="header"
+          style={{
+            // 11/600 +0.88: sectionLabel is medium and tracks 0.06em, the board's 0.08em.
+            ...theme.typeV2.sectionLabel,
+            fontFamily: theme.fontFamily.semibold,
+            letterSpacing: 0.88,
+            textTransform: 'uppercase',
+            color: theme.colors.textSubtle,
+            paddingLeft: 4,
+          }}>
+          {title}
+        </Text>
+      ) : title ? (
         <Text
           variant="body"
           tone="subtle"
@@ -43,13 +71,14 @@ export function ListSection({ title, footer, children }: ListSectionProps) {
           borderWidth: theme.borderWidth.hairline,
           borderColor: theme.colors.border,
           overflow: 'hidden',
+          ...(v2 ? { boxShadow: theme.elevation.card } : null),
         }}>
         {rows.map((row, index) => (
           <View key={index}>
             {index > 0 ? (
               <View
                 style={{
-                  marginLeft: LIST_ROW_LEADING_INSET,
+                  ...(v2 ? { marginHorizontal: 16 } : { marginLeft: leadingInset }),
                   height: theme.borderWidth.hairline,
                   backgroundColor: theme.colors.separator,
                 }}
@@ -60,7 +89,18 @@ export function ListSection({ title, footer, children }: ListSectionProps) {
         ))}
       </View>
 
-      {footer ? (
+      {footer && v2 ? (
+        <Text
+          style={{
+            fontFamily: theme.fontFamily.regular,
+            fontSize: 12,
+            lineHeight: 17,
+            color: theme.colors.textSubtle,
+            paddingHorizontal: 4,
+          }}>
+          {footer}
+        </Text>
+      ) : footer ? (
         <Text variant="caption" tone="subtle">
           {footer}
         </Text>

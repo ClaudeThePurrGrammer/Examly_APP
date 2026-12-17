@@ -1,23 +1,25 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 
-import { FormSheetScaffold } from '@/components/layout/form-sheet-scaffold';
 import { LoadingState } from '@/components/ui/loading-state';
-import { DeadlineForm, type DeadlineFormHandle } from '@/features/calendar/deadline-form';
-import { LessonForm, type LessonFormHandle } from '@/features/calendar/lesson-form';
-import { TaskForm, type TaskFormHandle } from '@/features/calendar/task-form';
+import { ADD } from '@/constants/copy';
+import { AddSheet } from '@/features/add/add-sheet';
+import { CalendarEventSheet } from '@/features/calendar/calendar-event-sheet';
+import {
+  emptyDraft,
+  toDeadlineInput,
+  toLessonInput,
+  toTaskInput,
+  type EventDraft,
+  type EventKind,
+} from '@/features/calendar/event-draft';
 import { getLessons, updateLesson } from '@/services/lessons.service';
 import { getCourses, getDeadlines, updateDeadline } from '@/services/semester.service';
 import { getTasks, updateTask } from '@/services/tasks.service';
-import type { Course, Deadline, Lesson, PersonalTask } from '@/types';
+import type { Course } from '@/types';
 
-type EditableKind = 'scadenza' | 'lezione' | 'task';
-
-const TITLES: Record<EditableKind, string> = {
-  scadenza: 'Modifica scadenza',
-  lezione: 'Modifica lezione',
-  task: 'Modifica promemoria',
-};
+type LoadState =
+  { status: 'loading' } | { status: 'missing' } | { status: 'ready'; draft: EventDraft; courses: Course[] };
 
 /**
  * Edits one calendar event by id — reached from the detail sheet's
@@ -26,34 +28,44 @@ const TITLES: Record<EditableKind, string> = {
  * loaded already.
  */
 export default function EditCalendarEventScreen() {
-  const { refId, kind } = useLocalSearchParams<{ refId: string; kind: EditableKind }>();
-
-  const [loading, setLoading] = useState(true);
-  const [courses, setCourses] = useState<Course[]>([]);
-  const [deadline, setDeadline] = useState<Deadline | null>(null);
-  const [lesson, setLesson] = useState<Lesson | null>(null);
-  const [task, setTask] = useState<PersonalTask | null>(null);
-
-  const deadlineRef = useRef<DeadlineFormHandle>(null);
-  const lessonRef = useRef<LessonFormHandle>(null);
-  const taskRef = useRef<TaskFormHandle>(null);
+  const { refId, kind } = useLocalSearchParams<{ refId: string; kind: EventKind }>();
+  const [state, setState] = useState<LoadState>({ status: 'loading' });
 
   const load = useCallback(async () => {
-    setLoading(true);
-    const courseList = await getCourses();
-    setCourses(courseList);
+    const courses = await getCourses();
+    let draft: EventDraft | null = null;
 
     if (kind === 'scadenza') {
-      const deadlines = await getDeadlines();
-      setDeadline(deadlines.find((item) => item.id === refId) ?? null);
+      const item = (await getDeadlines()).find((deadline) => deadline.id === refId);
+      if (item)
+        draft = {
+          ...emptyDraft('scadenza', null),
+          title: item.title,
+          date: item.date,
+          courseId: item.courseId ?? null,
+        };
     } else if (kind === 'lezione') {
-      const lessons = await getLessons();
-      setLesson(lessons.find((item) => item.id === refId) ?? null);
+      const item = (await getLessons()).find((lesson) => lesson.id === refId);
+      if (item) {
+        draft = {
+          ...emptyDraft('lezione', item.courseId),
+          weekday: item.weekday,
+          start: item.startTime,
+          end: item.endTime,
+          room: item.location ?? '',
+        };
+      }
     } else if (kind === 'task') {
-      const tasks = await getTasks();
-      setTask(tasks.find((item) => item.id === refId) ?? null);
+      const item = (await getTasks()).find((task) => task.id === refId);
+      if (item) draft = { ...emptyDraft('task', null), title: item.title, date: item.date };
     }
-    setLoading(false);
+
+    // The draft is built once. A later reload (the screen regaining focus) only
+    // refreshes the courses, so edits not yet saved are never overwritten.
+    setState((previous) => {
+      if (previous.status === 'ready') return { ...previous, courses };
+      return draft ? { status: 'ready', draft, courses } : { status: 'missing' };
+    });
   }, [refId, kind]);
 
   useFocusEffect(
@@ -62,52 +74,44 @@ export default function EditCalendarEventScreen() {
     }, [load]),
   );
 
-  const submit = () => {
-    if (kind === 'scadenza') deadlineRef.current?.submit();
-    else if (kind === 'lezione') lessonRef.current?.submit();
-    else taskRef.current?.submit();
-  };
+  const cancel = () => router.back();
+
+  if (state.status === 'loading') {
+    return (
+      <AddSheet eyebrow={ADD.edit.eyebrow} title={ADD.edit.loadingTitle} compactTitle onCancel={cancel}>
+        <LoadingState label={ADD.edit.loading} fill={false} />
+      </AddSheet>
+    );
+  }
+
+  if (state.status === 'missing') {
+    return (
+      <AddSheet
+        eyebrow={ADD.edit.eyebrow}
+        title={ADD.edit.notFound.title}
+        compactTitle
+        intro={ADD.edit.notFound.description}
+        onCancel={cancel}
+        footer={{ label: ADD.edit.notFound.cta, active: true, onPress: cancel }}>
+        {null}
+      </AddSheet>
+    );
+  }
 
   return (
-    <FormSheetScaffold title={TITLES[kind] ?? 'Modifica'} onCancel={() => router.back()} onSave={submit}>
-      {loading ? (
-        <LoadingState label="Carico…" fill={false} />
-      ) : kind === 'scadenza' && deadline ? (
-        <DeadlineForm
-          ref={deadlineRef}
-          courses={courses}
-          initial={{ title: deadline.title, date: deadline.date, courseId: deadline.courseId }}
-          onSubmit={async (input) => {
-            await updateDeadline(refId, input);
-            router.back();
-          }}
-        />
-      ) : kind === 'lezione' && lesson ? (
-        <LessonForm
-          ref={lessonRef}
-          courses={courses}
-          initial={{
-            courseId: lesson.courseId,
-            weekday: lesson.weekday,
-            startTime: lesson.startTime,
-            endTime: lesson.endTime,
-            location: lesson.location,
-          }}
-          onSubmit={async (input) => {
-            await updateLesson(refId, input);
-            router.back();
-          }}
-        />
-      ) : kind === 'task' && task ? (
-        <TaskForm
-          ref={taskRef}
-          initial={{ title: task.title, date: task.date }}
-          onSubmit={async (input) => {
-            await updateTask(refId, input);
-            router.back();
-          }}
-        />
-      ) : null}
-    </FormSheetScaffold>
+    <CalendarEventSheet
+      // One sheet per event: its draft lives in the sheet and survives reloads.
+      key={`${kind}-${refId}`}
+      mode="edit"
+      courses={state.courses}
+      initial={state.draft}
+      onCancel={cancel}
+      onClose={cancel}
+      onSave={async (draft) => {
+        if (draft.kind === 'scadenza') await updateDeadline(refId, toDeadlineInput(draft));
+        else if (draft.kind === 'lezione') await updateLesson(refId, toLessonInput(draft));
+        else await updateTask(refId, toTaskInput(draft));
+      }}
+    />
   );
 }

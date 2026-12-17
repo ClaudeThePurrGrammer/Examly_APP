@@ -3,7 +3,9 @@ import { fetch as expoFetch } from 'expo/fetch';
 
 import { streamAureyMockReply } from '@/features/aurey/aurey-mock';
 import type { AureyActionArgs, AureyContext, AureySuggestedRoute } from '@/features/aurey/aurey.types';
+import { MATERIALS_CONSENT_MESSAGE, hasMaterialsConsent } from '@/features/openrouter/ai-consent';
 import { AI_CACHE_TTL, getCachedAIResult, setCachedAIResult } from '@/services/ai-cache.service';
+import { AiAuthError, fetchWithAuth } from '@/services/ai-auth';
 import { getAIBackendBaseUrl } from '@/services/ai-config';
 import type {
   AIService,
@@ -25,6 +27,8 @@ import {
 } from '@/services/deterministic-plan';
 import { getInstallId } from '@/services/install-id';
 import { LocalAIService } from '@/services/local-ai.service';
+import { checkServicePlan, toServiceCandidates } from '@/services/service-plan';
+import { MIN_TASK_MINUTES } from '@/services/study-plan.service';
 import { sortByPriority } from '@/services/topics.service';
 import type { Topic } from '@/types';
 import { daysUntil, fromISODate, toISODate } from '@/utils/date';
@@ -35,17 +39,17 @@ import { streamText } from '@/utils/text-stream';
  * the AI provider. No provider API key ever touches this file, or any
  * other file under `src/` — the backend is the only thing that holds it.
  *
- * Cost control is structural, not an afterthought: `generateStudyPlan`
- * still decides *which* topics and *how many minutes* with the same local,
- * deterministic math `LocalAIService` uses (see `deterministic-plan.ts`) —
- * the network call only asks the model to write the prose around an
- * already-made decision. Only genuinely language-shaped tasks (chat,
- * writing quiz questions, reading pasted material) go to the model in
- * full, and plans/quizzes/material analyses are cached on-device so asking
- * twice for the same thing doesn't cost twice.
+ * `generateStudyPlan` uses the «AI di servizio» first (decided 26/11/2026):
+ * the model chooses *which* topics and *how many minutes* through
+ * /api/ai/plan-build, and `checkServicePlan` holds it to the app's rules
+ * (known topics, 10-minute minimum, at most four activities, never over
+ * budget). When that fails, the plan falls back to the local deterministic
+ * math (`deterministic-plan.ts`) with AI-written prose, and then to fully
+ * local prose. Plans, quizzes and material analyses are cached on-device so
+ * asking twice for the same thing doesn't cost the student twice.
  */
 
-// Newer Gemini models reason before answering: a chat reply can take well
+// Reasoning models think before answering: a chat reply can take well
 // over 15s, so the client waits long enough not to abort a good answer.
 const REQUEST_TIMEOUT_MS = 45_000;
 
@@ -72,9 +76,7 @@ function stableHash(value: string): string {
 async function postJSON<T>(path: string, body: unknown, externalSignal?: AbortSignal): Promise<T> {
   const base = getAIBackendBaseUrl();
   if (!base) {
-    throw new Error(
-      'Backend AI non configurato: imposta expo.extra.aiApiBaseUrl (vedi server/README.md).',
-    );
+    throw new Error('Backend AI non configurato: imposta expo.extra.aiApiBaseUrl (vedi server/README.md).');
   }
 
   const controller = new AbortController();
@@ -83,12 +85,14 @@ async function postJSON<T>(path: string, body: unknown, externalSignal?: AbortSi
   externalSignal?.addEventListener('abort', onExternalAbort);
 
   try {
-    const response = await fetch(`${base}${path}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-      signal: controller.signal,
-    });
+    const response = await fetchWithAuth((auth) =>
+      fetch(`${base}${path}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...auth },
+        body: JSON.stringify(body),
+        signal: controller.signal,
+      }),
+    );
 
     if (!response.ok) {
       const detail = await response.text().catch(() => '');
@@ -129,6 +133,11 @@ export class RemoteAIService implements AIService {
     if (!core.focusExam) {
       return localFallback.generateStudyPlan(context);
     }
+
+    // «AI di servizio»: the model chooses topics and minutes, the code checks them. Any failure
+    // (no key, quota, a plan that breaks a rule) falls through to the deterministic plan below.
+    const servicePlan = await this.buildServicePlan(context, core.focusExam, core.availableMinutes, nextId);
+    if (servicePlan) return servicePlan;
 
     // `context.today` belongs in the key: the prose the model writes cites
     // how many days are left, so a plan generated in the evening must not be
@@ -171,7 +180,8 @@ export class RemoteAIService implements AIService {
 
       const suggestion: StudyPlanSuggestion = {
         id: nextId('piano'),
-        reply: text.reply || buildLocalReply(core.availableMinutes, core.coveredAllRemaining, core.totalMinutes),
+        reply:
+          text.reply || buildLocalReply(core.availableMinutes, core.coveredAllRemaining, core.totalMinutes),
         tasks,
         totalMinutes: core.totalMinutes,
         // The request line is appended whoever wrote the rest: it states
@@ -201,6 +211,80 @@ export class RemoteAIService implements AIService {
     }
   }
 
+  /**
+   * Asks POST /api/ai/plan-build for today's plan and keeps it only if it passes
+   * `checkServicePlan`. Returns null whenever the deterministic plan should be used instead.
+   */
+  private async buildServicePlan(
+    context: StudyPlanContext,
+    focusExam: NonNullable<ReturnType<typeof buildDeterministicPlan>['focusExam']>,
+    availableMinutes: number,
+    nextId: (prefix: string) => string,
+  ): Promise<StudyPlanSuggestion | null> {
+    if (availableMinutes < MIN_TASK_MINUTES) return null;
+
+    // Same eligible topics as the deterministic plan: the exam's, minus what the student excluded
+    // (all of them again if the exclusions would leave nothing).
+    const excluded = new Set(context.request?.excludedTopicIds ?? []);
+    const examTopics = context.topics.filter((topic) => topic.examId === focusExam.id);
+    const eligible = examTopics.filter((topic) => !excluded.has(topic.id));
+    const topics = eligible.length > 0 ? eligible : examTopics;
+    if (topics.length === 0) return null;
+
+    const skipped = new Set(
+      context.sessions.filter((session) => session.status === 'skipped').map((session) => session.topicId),
+    );
+    const candidates = toServiceCandidates(topics, skipped);
+    const requestNotes = context.request?.understood ?? [];
+    const cacheKey = `plan-ai:${context.today}:${focusExam.id}:${availableMinutes}:${stableHash(
+      JSON.stringify([candidates, requestNotes]),
+    )}`;
+    const cached = await getCachedAIResult<StudyPlanSuggestion>(cacheKey);
+    if (cached) return cached;
+
+    let plan;
+    try {
+      const raw = await postJSON<unknown>('/api/ai/plan-build', {
+        examName: focusExam.name,
+        daysLeft: daysUntil(focusExam.date, fromISODate(context.today) ?? new Date()),
+        availableMinutes,
+        requestNotes,
+        topics: candidates,
+      });
+      plan = checkServicePlan(raw, candidates, availableMinutes);
+    } catch {
+      return null;
+    }
+    if (!plan) return null;
+
+    const byId = new Map(topics.map((topic) => [topic.id, topic]));
+    const tasks: SuggestedTask[] = plan.tasks.map((task, index) => {
+      const topic = byId.get(task.topicId)!;
+      return {
+        id: nextId('task'),
+        topicId: topic.id,
+        examId: focusExam.id,
+        title: localTaskTitle(index, topic.title),
+        durationMinutes: task.minutes,
+        rationale: task.rationale || `Argomento di ${focusExam.name} da consolidare.`,
+      };
+    });
+    const totalMinutes = tasks.reduce((sum, task) => sum + task.durationMinutes, 0);
+    const coveredAll = topics
+      .filter((topic) => topic.mastery < 4)
+      .every((topic) => plan.tasks.some((t) => t.topicId === topic.id));
+
+    const suggestion: StudyPlanSuggestion = {
+      id: nextId('piano'),
+      reply: plan.reply || buildLocalReply(availableMinutes, coveredAll, totalMinutes),
+      tasks,
+      totalMinutes,
+      consideredFactors: [...plan.consideredFactors, ...describeRequest(context.request ?? null)],
+    };
+    await setCachedAIResult(cacheKey, suggestion, AI_CACHE_TTL.plan);
+    return suggestion;
+  }
+
   async chat(messages: ChatMessage[], context?: Partial<StudyPlanContext>): Promise<ChatMessage> {
     return postJSON<ChatMessage>('/api/ai/chat', {
       messages,
@@ -228,10 +312,6 @@ export class RemoteAIService implements AIService {
       context: context ?? null,
       mode: 'study' as const,
       installId,
-      // No subscription system exists in the app yet — this is where a
-      // real Pro flag will plug in once one does (server/README.md notes
-      // this flag isn't trusted server-side until then either way).
-      plan: 'free' as const,
     };
 
     let receivedAnyToken = false;
@@ -245,6 +325,8 @@ export class RemoteAIService implements AIService {
     } catch (error) {
       // A cancellation should never "fall back" into a second request.
       if (signal?.aborted) throw error;
+      // 401/429 would repeat identically (and burn another request of the quota).
+      if (error instanceof AiAuthError) throw error;
       // Streaming had already started delivering real content — don't
       // discard it and start over, that would duplicate what's on screen.
       if (receivedAnyToken) throw error;
@@ -292,13 +374,23 @@ export class RemoteAIService implements AIService {
     // Hashing the whole text, not its length plus first 120 characters:
     // a correction in the middle of a chapter left both of those unchanged
     // and served the analysis of the previous version.
-    const cacheKey = `material:${material.text.length}:${stableHash(material.text)}`;
+    // `v2`: entries cached before hold the server's 0–4 difficulty and must
+    // not be read as 1–5.
+    const cacheKey = `material-v2:${material.text.length}:${stableHash(material.text)}`;
     const cached = await getCachedAIResult<MaterialAnalysis>(cacheKey);
     if (cached) return cached;
+    if (!(await hasMaterialsConsent())) throw new AiAuthError(MATERIALS_CONSENT_MESSAGE);
 
-    const result = await postJSON<MaterialAnalysis>('/api/ai/analyze-material', {
-      text: material.text,
-    });
+    const raw = await postJSON<
+      Omit<MaterialAnalysis, 'estimatedDifficulty'> & { estimatedDifficulty: number }
+    >('/api/ai/analyze-material', { text: material.text });
+    // The server keeps answering 0–4 so builds already installed keep
+    // working; the app and the database speak 1–5.
+    const result: MaterialAnalysis = {
+      ...raw,
+      estimatedDifficulty: (Math.min(4, Math.max(0, Math.round(raw.estimatedDifficulty) || 0)) +
+        1) as MaterialAnalysis['estimatedDifficulty'],
+    };
 
     await setCachedAIResult(cacheKey, result, AI_CACHE_TTL.material);
     return result;
@@ -348,7 +440,6 @@ type AureyChatRequestBody = {
   context: AureyContext | null;
   mode: 'study' | 'app';
   installId: string;
-  plan: 'free' | 'pro';
 };
 
 type AureySSEFrame =
@@ -403,7 +494,8 @@ async function readAureySSEStream(
       } else if ('route' in frame) {
         suggestedRoute = frame.route;
       } else if ('error' in frame) {
-        throw new Error(frame.error);
+        // The backend's own Italian message, chosen for the student (server/lib/ai-guard.ts).
+        throw new AiAuthError(frame.error);
       } else if ('done' in frame) {
         return { content: assembled, action, suggestedRoute };
       }
@@ -419,12 +511,15 @@ async function streamAureyChat(
   onToken: (token: string) => void,
   signal?: AbortSignal,
 ): Promise<AureyChatReply> {
-  const response = await expoFetch(`${base}/api/aurey/chat`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-    signal,
-  });
+  const response = (await fetchWithAuth(
+    (auth) =>
+      expoFetch(`${base}/api/aurey/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...auth },
+        body: JSON.stringify(body),
+        signal,
+      }) as unknown as Promise<Response>,
+  )) as unknown as Awaited<ReturnType<typeof expoFetch>>;
 
   if (!response.ok || !response.body) {
     throw new Error(`Aurey backend (${response.status}): ${response.statusText}`);
@@ -434,7 +529,12 @@ async function streamAureyChat(
   try {
     const result = await readAureySSEStream(reader, onToken, signal);
     if (!result.content && !result.action) throw new Error('Aurey: streaming terminato senza contenuto.');
-    return { role: 'assistant', content: result.content, action: result.action, suggestedRoute: result.suggestedRoute };
+    return {
+      role: 'assistant',
+      content: result.content,
+      action: result.action,
+      suggestedRoute: result.suggestedRoute,
+    };
   } finally {
     reader.releaseLock();
   }
@@ -445,12 +545,14 @@ async function nonStreamAureyChat(
   body: AureyChatRequestBody,
   signal?: AbortSignal,
 ): Promise<AureyChatReply> {
-  const response = await fetch(`${base}/api/aurey/chat`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ...body, stream: false }),
-    signal,
-  });
+  const response = await fetchWithAuth((auth) =>
+    fetch(`${base}/api/aurey/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...auth },
+      body: JSON.stringify({ ...body, stream: false }),
+      signal,
+    }),
+  );
 
   if (!response.ok) {
     const detail = await response.text().catch(() => '');

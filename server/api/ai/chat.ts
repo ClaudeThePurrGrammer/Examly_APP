@@ -1,9 +1,9 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 
-import { AI_GENERIC_ERROR, allowAIRequest, boundedText } from '../../lib/ai-guard';
+import { allowAIRequest, boundedText, requireOpenRouterKey, sendAIError } from '../../lib/ai-guard';
 import { filterChatMessages } from '../../lib/validation';
 import { withCORS } from '../../lib/cors';
-import { GeminiOverloadedError, generateWithGemini } from '../../lib/gemini';
+import { generateText } from '../../lib/openrouter';
 
 /**
  * POST /api/ai/chat
@@ -47,6 +47,8 @@ async function handler(req: VercelRequest, res: VercelResponse) {
     return;
   }
 
+  const apiKey = requireOpenRouterKey(req, res); // 401 already sent when null
+  if (!apiKey) return;
   // Nessuna chiamata al modello prima di aver superato il limite.
   if (!(await allowAIRequest(req, res))) return; // 401/429 already sent
 
@@ -68,23 +70,19 @@ async function handler(req: VercelRequest, res: VercelResponse) {
   const prompt = `${contextBlock}\n\nConversazione finora:\n${conversation}\n\nRispondi come Aurey al messaggio più recente dello studente.`;
 
   try {
-    const reply = await generateWithGemini({
+    const reply = await generateText({
+      apiKey,
       systemInstruction: SYSTEM_INSTRUCTION,
       prompt,
       maxOutputTokens: 2048,
       temperature: 0.7,
-      signal: AbortSignal.timeout(30_000),
+      signal: AbortSignal.timeout(45_000),
     });
 
     res.status(200).json({ role: 'assistant', content: reply.trim() });
   } catch (error) {
-    if (error instanceof GeminiOverloadedError) {
-      res.status(503).json({ error: 'overloaded' });
-      return;
-    }
     // L'errore grezzo del provider resta nei log del server, non nella risposta.
-    console.error('[ai] errore', error);
-    res.status(502).json({ error: AI_GENERIC_ERROR });
+    sendAIError(res, error, 'chat');
   }
 }
 

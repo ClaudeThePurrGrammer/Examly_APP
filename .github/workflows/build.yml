@@ -1,0 +1,105 @@
+# Builds Examly for iPhone on a GitHub macOS runner and publishes an UNSIGNED .ipa as an artifact.
+# Install it with Sideloadly, which signs it with your Apple ID on your PC (a free Apple ID works:
+# the app then lasts 7 days and has to be re-installed).
+#
+# Before the first run, add two repository secrets (Settings → Secrets and variables → Actions):
+#   EXPO_PUBLIC_SUPABASE_URL       same value as in your local .env
+#   EXPO_PUBLIC_SUPABASE_ANON_KEY  same value as in your local .env (the public "anon" key, never the
+#                                  service role key)
+# The AI server address comes from app.json (extra.aiApiBaseUrl), so it needs no secret.
+
+name: iOS build (IPA for Sideloadly)
+
+on:
+  # Start it by hand on any branch: Actions → "iOS build (IPA for Sideloadly)" → Run workflow.
+  workflow_dispatch:
+  # And on every push to main.
+  push:
+    branches: [main]
+
+# A new push cancels the build still running for the same branch.
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    # macOS 26 with Xcode 26.x: Expo SDK 58 needs Xcode 26.4 or later.
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+      # Skips the Expo CLI prompts; nothing here is interactive.
+      CI: 'true'
+      EXPO_NO_TELEMETRY: '1'
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Check the secrets are set
+        run: |
+          if [ -z "$EXPO_PUBLIC_SUPABASE_URL" ] || [ -z "$EXPO_PUBLIC_SUPABASE_ANON_KEY" ]; then
+            echo "::error::Add the EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY repository secrets first."
+            exit 1
+          fi
+
+      - name: Show the Xcode version
+        run: xcodebuild -version
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          # Expo SDK 58 needs Node 22.13 or later.
+          node-version: 22
+          cache: npm
+
+      - name: Install the app's packages
+        run: npm ci
+
+      - name: Generate the native iOS project
+        # Creates ios/ from app.json (it is not in the repository) and installs the CocoaPods.
+        run: npx expo prebuild --platform ios --clean
+
+      - name: Build the app (Release, unsigned)
+        run: |
+          WORKSPACE=$(ls -d ios/*.xcworkspace | head -n 1)
+          SCHEME=$(basename "$WORKSPACE" .xcworkspace)
+          echo "Workspace: $WORKSPACE, scheme: $SCHEME"
+          xcodebuild \
+            -workspace "$WORKSPACE" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build > xcodebuild.log 2>&1 || { grep -E "error:" xcodebuild.log | head -40; tail -40 xcodebuild.log; exit 1; }
+          tail -3 xcodebuild.log
+
+      - name: Package the .ipa
+        run: |
+          APP=$(ls -d build/Build/Products/Release-iphoneos/*.app | head -n 1)
+          echo "App: $APP"
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry Examly-unsigned.ipa Payload
+          ls -lh Examly-unsigned.ipa
+
+      - name: Upload the .ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: Examly-unsigned-ipa
+          path: Examly-unsigned.ipa
+          retention-days: 14
+
+      - name: Upload the build log if it failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcodebuild-log
+          path: xcodebuild.log
+          if-no-files-found: ignore

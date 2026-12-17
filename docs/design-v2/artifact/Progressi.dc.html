@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Examly Progressi</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body { margin: 0; }
+button { font-family: inherit; }
+a { text-decoration: none; }
+.noscroll { scrollbar-width: none; -ms-overflow-style: none; }
+.noscroll::-webkit-scrollbar { display: none; }
+.rise { animation: rise 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.pill { animation: pill 300ms cubic-bezier(0.23, 1, 0.32, 1) backwards; will-change: transform; }
+@keyframes pill { from { transform: translateX(var(--from, 0px)); opacity: var(--fo, 0); } }
+.ico-on { animation: icoOn 260ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes icoOn { from { color: #626f69; } }
+@keyframes pillfade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.ring { stroke-dasharray: 204.2; animation: ring 800ms cubic-bezier(0.22, 1, 0.36, 1) 260ms backwards; }
+@keyframes ring { from { stroke-dashoffset: 204.2; } }
+.fill { transform-origin: left center; animation: fill 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes fill { from { transform: scaleX(0); } }
+.seg { transform-origin: left center; animation: seg 360ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes seg { from { opacity: 0; transform: scaleX(0.4); } }
+.press { cursor: pointer; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.press:active { transform: scale(0.97); transition-duration: 100ms; }
+.press:focus-visible { outline: 2px solid #1e6f4c; outline-offset: 2px; }
+.dot { animation: dot 2400ms ease-in-out infinite; }
+@keyframes dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: fade 150ms linear backwards; }
+  .ring, .fill, .seg, .dot { animation: none; }
+  .press, .press:active { transition: none; transform: none; }
+  .sheet, .scrim { transition: none !important; }
+}
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .pill { animation: pillfade 150ms linear backwards; }
+  .ico-on { animation: none; }
+}
+.rise2 { animation: rise 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.sk { animation: skp 1400ms ease-in-out infinite; }
+@keyframes skp { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+.cell { transition: background-color 180ms cubic-bezier(0.23, 1, 0.32, 1), color 180ms cubic-bezier(0.23, 1, 0.32, 1), border-color 180ms cubic-bezier(0.23, 1, 0.32, 1); }
+.fA { animation: fa 240ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+.fB { animation: fb 240ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes fa { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes fb { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.gin { animation: gin 260ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes gin { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.tr { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } .gin, .fA, .fB { animation: fade 150ms linear backwards; } .cell { transition: none !important; } .rise2 { animation: fade 150ms linear backwards; } .shx { transition: none !important; } }
+.aur-hold { stroke-dasharray: 211; animation: aurhold 450ms linear forwards; }
+@keyframes aurhold { from { stroke-dashoffset: 211; } to { stroke-dashoffset: 0; } }
+.aur-menu { transform-origin: 100% 100%; animation: aurmenu 240ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes aurmenu { from { opacity: 0; transform: scale(0.92) translateY(6px); } to { opacity: 1; transform: none; } }
+.aur-dot { animation: aurdot 2400ms ease-in-out infinite; }
+@keyframes aurdot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.aur-orb { transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+@media (prefers-reduced-motion: reduce) { .aur-hold { animation: none; stroke-dashoffset: 0; } .aur-menu { animation: fade 150ms linear backwards; } .aur-dot { animation: none; } .aur-orb { transition: none; } }
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; background: #fbfcfa; color: #10201a; font-family: Inter, system-ui, sans-serif; padding: 56px 0 0; display: flex; flex-direction: column">
+
+  <div class="rise" style="padding: 0 24px 14px; display: flex; flex-direction: column; gap: 2px">
+    <span style="font-size: 13px; font-weight: 500; color: #4e6159">{{ subtitle }}</span>
+    <h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -0.025em">Progressi</h1>
+  </div>
+
+  <div class="noscroll" style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 24px 112px; display: flex; flex-direction: column; gap: 18px" aria-busy="{{ busy }}">
+
+    <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}">
+      <div class="sk" style="display: flex; flex-direction: column; gap: 22px; flex: none">
+        <div style="height: 132px; border-radius: 20px; background: #e3e9e5"></div>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <span style="width: 70px; height: 10px; border-radius: 5px; background: #e3e9e5"></span>
+          <div style="border: 1px solid #e3e9e5; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 18px; background: #ffffff">
+            <sc-for list="{{ skel1 }}" as="k" hint-placeholder-count="3"><div style="display: flex; flex-direction: column; gap: 8px"><span style="width: {{ k.w }}; height: 12px; border-radius: 6px; background: #e3e9e5"></span><span style="height: 5px; border-radius: 3px; background: #eef2ef"></span></div></sc-for>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <span style="width: 100px; height: 10px; border-radius: 5px; background: #e3e9e5"></span>
+          <div style="border: 1px solid #e3e9e5; border-radius: 20px; background: #ffffff">
+            <sc-for list="{{ skel2 }}" as="k" hint-placeholder-count="4"><div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-top: {{ k.border }}"><span style="flex: 1; display: flex; flex-direction: column; gap: 8px"><span style="width: {{ k.w }}; height: 12px; border-radius: 6px; background: #e3e9e5"></span><span style="width: 90px; height: 16px; border-radius: 8px; background: #eef2ef"></span></span><span style="width: 30px; height: 12px; border-radius: 6px; background: #e3e9e5"></span></div></sc-for>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ ready }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 18px; flex: none">
+
+        <div class="rise2" style="background: linear-gradient(145deg, #1e6f4c, #14513a); border-radius: 20px; box-shadow: 0 14px 30px -12px rgba(20,81,58,0.55); padding: 18px; display: flex; flex-direction: column; gap: 18px; color: #ffffff">
+          <div style="display: flex; align-items: center; gap: 18px">
+            <div style="position: relative; width: 96px; height: 96px; flex: none">
+              <svg width="96" height="96" viewBox="0 0 72 72" fill="none" style="transform: rotate(-90deg)">
+                <circle cx="36" cy="36" r="32.5" stroke="rgba(255,255,255,0.2)" stroke-width="7"></circle>
+                <circle class="ring" cx="36" cy="36" r="32.5" stroke="#ffffff" stroke-width="7" stroke-linecap="round" style="stroke-dashoffset: {{ heroOff }}"></circle>
+              </svg>
+              <span style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums" data-count="{{ heroNum }}">{{ heroPct }}</span>
+            </div>
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <span style="font-size: 20px; line-height: 25px; font-weight: 600; letter-spacing: -0.02em">Preparazione media</span>
+              <span style="font-size: 13px; line-height: 18px; color: rgba(255,255,255,0.8)">Sugli argomenti dei 3 esami ancora da sostenere.</span>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px" role="img" aria-label="{{ distAria }}">
+            <div style="display: flex; gap: 3px; height: 8px">
+              <sc-for list="{{ dist }}" as="d" hint-placeholder-count="3"><span class="seg" style="flex: {{ d.n }}; border-radius: 4px; background: {{ d.bg }}; animation-delay: {{ d.delay }}ms; opacity: {{ d.op }}; transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1)"></span></sc-for>
+            </div>
+            <div style="display: flex; gap: 14px; font-size: 12px; color: rgba(255,255,255,0.88)">
+              <sc-for list="{{ dist }}" as="d" hint-placeholder-count="3"><button class="press" type="button" onClick="{{ d.pick }}" aria-pressed="{{ d.on }}" style="border: 0; background: transparent; padding: 6px 0; margin: -6px 0; display: flex; align-items: center; gap: 6px; white-space: nowrap; font-family: inherit; font-size: 12px; color: #ffffff; opacity: {{ d.op }}; transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1); font-weight: {{ d.fw }}"><span style="width: 8px; height: 8px; border-radius: 999px; background: {{ d.bg }}"></span>{{ d.label }}</button></sc-for>
+            </div>
+          </div>
+        </div>
+
+        <div class="rise2" style="display: flex; flex-direction: column; gap: 8px; animation-delay: 60ms">
+          <span style="font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: #626f69">Esami</span>
+          <div style="background: #ffffff; border: 1px solid #e3e9e5; border-radius: 20px; box-shadow: 0 4px 14px rgba(16,32,26,0.06); padding: 4px 16px">
+            <sc-for list="{{ exams }}" as="x" hint-placeholder-count="3">
+              <div class="press" role="button" tabindex="0" aria-label="{{ x.aria }}" style="display: flex; flex-direction: column; gap: 8px; padding: 14px 0; border-top: {{ x.border }}">
+                <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+                  <span style="font-size: 15px; font-weight: 600; letter-spacing: -0.01em">{{ x.name }}</span>
+                  <span style="display: flex; align-items: center; gap: 8px"><span style="font-size: 15px; font-weight: 500; color: #4e6159; font-variant-numeric: tabular-nums">{{ x.percent }}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#626f69" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><polyline points="9 5 16 12 9 19"></polyline></svg></span>
+                </div>
+                <span style="display: block; height: 6px; border-radius: 3px; background: #e3e9e5; overflow: hidden"><span class="fill" style="display: block; width: {{ x.w }}; height: 6px; border-radius: 3px; background: {{ x.color }}; animation-delay: {{ x.delay }}ms"></span></span>
+                <span style="font-size: 12px; color: {{ x.whenColor }}; font-weight: {{ x.whenWeight }}">{{ x.when }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <div class="rise2" style="display: flex; flex-direction: column; gap: 8px; animation-delay: 120ms">
+          <span style="font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: #626f69">Da riprendere</span>
+          <div class="noscroll" style="margin: 0 -24px; padding: 2px 24px 4px; display: flex; gap: 8px; overflow-x: auto">
+            <sc-for list="{{ chips }}" as="c" hint-placeholder-count="4"><button class="press cell" type="button" onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="flex: none; height: 36px; padding: 0 14px; border-radius: 999px; font-family: inherit; font-size: 14px; font-weight: 500; background: {{ c.bg }}; color: {{ c.fg }}; border: 1px solid {{ c.bd }}">{{ c.label }}</button></sc-for>
+          </div>
+          <div style="background: #ffffff; border: 1px solid #e3e9e5; border-radius: 20px; box-shadow: 0 4px 14px rgba(16,32,26,0.06); overflow: hidden">
+            <sc-for list="{{ topics }}" as="t" hint-placeholder-count="8">
+              <div class="{{ t.outer }}" style="animation-delay: {{ t.delay }}ms">
+                <div class="press tr" role="button" tabindex="0" aria-label="{{ t.aria }}" onPointerDown="{{ t.down }}" onPointerUp="{{ t.up }}" onPointerLeave="{{ t.up }}" onPointerCancel="{{ t.up }}" onClick="{{ t.tap }}" style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-top: {{ t.border }}">
+                  <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+                    <span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; font-weight: 600; letter-spacing: -0.01em">{{ t.title }}</span><span style="font-size: 12px; color: #626f69">{{ t.course }}</span></span>
+                    <span style="display: flex; gap: 3px" aria-hidden="true">
+                      <sc-for list="{{ t.ticks }}" as="k" hint-placeholder-count="4"><span style="width: 18px; height: 5px; border-radius: 3px; background: {{ k.bg }}"></span></sc-for>
+                    </span>
+                  </span>
+                  <button class="press" type="button" aria-label="Altre azioni" onPointerDown="{{ t.stop }}" onPointerUp="{{ t.stop }}" onClick="{{ t.more }}" style="flex: none; width: 36px; height: 36px; margin-right: -8px; border: 0; border-radius: 999px; background: transparent; color: #626f69; padding: 0; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18.5" cy="12" r="1.6"></circle></svg></button>
+                </div>
+              </div>
+            </sc-for>
+            <button class="press" type="button" onClick="{{ toggleAll }}" aria-expanded="{{ allOpen }}" style="display: {{ allDisplay }}; width: 100%; border: 0; border-top: 1px solid #e3e9e5; background: transparent; padding: 14px 16px; align-items: center; justify-content: center; gap: 6px; font-family: inherit; font-size: 15px; font-weight: 600; color: #1e6f4c">
+              <span>{{ allLabel }}</span>
+              <span style="display: flex; transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1); transform: {{ allRot }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 96px; background: #fbfcfa"></div>
+  <nav aria-label="Navigazione principale" style="position: absolute; left: 24px; bottom: 22px; width: 266px; height: 62px; box-sizing: border-box; border-radius: 999px; background: rgba(255,255,255,0.88); border: 1px solid #e3e9e5; box-shadow: 0 10px 28px -4px rgba(16,32,26,0.12); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); display: grid; grid-template-columns: repeat(4, 1fr); align-items: center">
+    <span class="pill" style="--from: {{ pillFrom }}; --fo: {{ pillFo }}; position: absolute; left: 205.5px; top: 6px; width: 54.5px; height: 48px; border-radius: 999px; background: rgba(30,111,76,0.1)"></span>
+    <a href="Home2.dc.html#f=3" aria-label="Home" onClick="{{ go0 }}" style="position: relative; height: 62px; color: {{ tc0 }}; transition: color 260ms cubic-bezier(0.23, 1, 0.32, 1); display: flex; align-items: center; justify-content: center; cursor: pointer">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13.5V3.5H20V13.5" stroke-linejoin="miter" stroke-linecap="square"></path><path d="M12 3.5V18.5"></path><path d="M4 13.5A8 10 0 0 1 12 3.5"></path><path d="M12 9.5H20"></path><path d="M4 13.5C7.5 14.2 10.6 15.8 12 18.5C13.4 15.8 16.5 14.2 20 13.5"></path><path d="M3.5 17.2C7 17.8 10.4 19 12 21C13.6 19 17 17.8 20.5 17.2"></path></svg>
+    </a>
+    <a href="Calendario.dc.html#f=3" aria-label="Calendario" onClick="{{ go1 }}" style="position: relative; height: 62px; color: {{ tc1 }}; transition: color 260ms cubic-bezier(0.23, 1, 0.32, 1); display: flex; align-items: center; justify-content: center; cursor: pointer">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="1.2"></rect><path d="M3.5 9.5H20.5"></path><path d="M8 3V6.5M16 3V6.5"></path><path d="M12 9.5V20.5"></path><path d="M12 15H20.5"></path><path d="M12 20.5A5 5.5 0 0 1 16.7 15"></path></svg>
+    </a>
+    <a href="Esami2.dc.html#f=3" aria-label="Esami" onClick="{{ go2 }}" style="position: relative; height: 62px; color: {{ tc2 }}; transition: color 260ms cubic-bezier(0.23, 1, 0.32, 1); display: flex; align-items: center; justify-content: center; cursor: pointer">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3H14.5L18.5 7V21H6Z"></path><path d="M14.5 3V7H18.5"></path><path d="M9 10.5H15.5M9 13.5H13"></path><path d="M9 17.2L10.9 18.8L14.8 15.4"></path></svg>
+    </a>
+    <a href="Progressi.dc.html#f=3" aria-label="Progressi" aria-current="page" class="ico-on" onClick="{{ go3 }}" style="position: relative; height: 62px; color: {{ tc3 }}; transition: color 260ms cubic-bezier(0.23, 1, 0.32, 1); display: flex; align-items: center; justify-content: center; cursor: pointer">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5H20.5"></path><path d="M6.5 20.5V15.5M12 20.5V11.5M17.5 20.5V7"></path><path d="M4 12.5A13 9.5 0 0 1 16.5 3.5"></path><circle cx="19.2" cy="3.6" r="1.1" fill="currentColor" stroke="none"></circle></svg>
+    </a>
+  </nav>
+  <button class="aur-orb" type="button" aria-label="Aurey. Tieni premuto per le opzioni" onPointerDown="{{ aDown }}" onPointerUp="{{ aUp }}" onPointerLeave="{{ aCancel }}" onPointerCancel="{{ aCancel }}" style="position:absolute;right:24px;bottom:22px;z-index:10;width:62px;height:62px;border:0;padding:0;border-radius:999px;background:linear-gradient(150deg,#34a577 0%,#1e6f4c 55%,#14513a 100%);color:#ffffff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:inset 0 1.5px 0 rgba(255,255,255,0.35), 0 12px 26px -8px rgba(20,81,58,0.6);transform:scale({{ aSc }})">
+    <svg width="34" height="34" viewBox="0 0 100 100" fill="none" class="" aria-hidden="true"><g transform="translate(50 50) scale(1.5) translate(-50 -51.5)"><path d="M50,50 A3,3 0 0 1 56,50 A6,6 0 0 1 44,50 A9,9 0 0 1 62,50 A12,12 0 0 1 38,50 A15,15 0 0 1 68,50 A18,18 0 0 1 32,50" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none"></path><path d="M27.6,50 a4.4,4.4 0 1 0 8.8,0 a4.4,4.4 0 1 0 -8.8,0" fill="currentColor"></path></g></svg>
+    <span class="aur-dot" style="position:absolute;top:3px;right:3px;width:12px;height:12px;border-radius:999px;background:#9c4a24;border:2px solid #fbfcfa;box-sizing:border-box"></span>
+    <sc-if value="{{ aHold }}" hint-placeholder-val="{{ false }}"><svg width="72" height="72" viewBox="0 0 72 72" fill="none" style="position:absolute;top:-5px;left:-5px;pointer-events:none;transform:rotate(-90deg)"><circle class="aur-hold" cx="36" cy="36" r="33.5" stroke="#1e6f4c" stroke-width="3" stroke-linecap="round"></circle></svg></sc-if>
+  </button>
+
+  <sc-if value="{{ aMenu }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ aClose }}" style="position:absolute;top:0;left:0;right:0;bottom:0;z-index:44;background:rgba(7,30,21,0.18)"></div>
+    <div class="aur-menu" role="menu" aria-label="Opzioni di Aurey" style="position:absolute;right:24px;bottom:96px;z-index:45;width:236px;box-sizing:border-box;padding:6px;border-radius:22px;background:rgba(255,255,255,0.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid #e3e9e5;box-shadow:0 18px 40px -12px rgba(16,32,26,0.35);display:flex;flex-direction:column">
+      <a class="press" role="menuitem" href="Aurey.dc.html" style="min-height:52px;box-sizing:border-box;padding:0 12px;border-radius:16px;display:flex;align-items:center;gap:12px;color:#10201a;font-size:15px;font-weight:500"><span style="width:32px;height:32px;border-radius:999px;background:rgba(30,111,76,0.1);color:#1e6f4c;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"></path></svg></span>Apri a schermo intero</a>
+      <div style="height:1px;background:#e3e9e5;margin:2px 12px"></div>
+      <a class="press" role="menuitem" href="AureyPersonalizza.dc.html" style="min-height:52px;box-sizing:border-box;padding:0 12px;border-radius:16px;display:flex;align-items:center;gap:12px;color:#10201a;font-size:15px;font-weight:500"><span style="width:32px;height:32px;border-radius:999px;background:rgba(30,111,76,0.1);color:#1e6f4c;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"></path><circle cx="15" cy="7" r="2"></circle><circle cx="9" cy="17" r="2"></circle></svg></span>Personalizza Aurey</a>
+    </div>
+  </sc-if>
+
+  <div onClick="{{ aClose }}" style="position:absolute;top:0;left:0;right:0;bottom:0;z-index:40;background:rgba(7,30,21,0.4);opacity:{{ aScrimOp }};pointer-events:{{ aPe }};transition:opacity 320ms cubic-bezier(0.23,1,0.32,1)"></div>
+  <div role="dialog" aria-label="Aurey" style="position:absolute;left:0;right:0;bottom:0;z-index:50;height:520px;box-sizing:border-box;background:#fbfcfa;border-radius:28px 28px 0 0;box-shadow:0 -16px 44px rgba(7,30,21,0.3);padding:10px 20px 34px;display:flex;flex-direction:column;gap:14px;transform:translateY({{ aShY }});transition:transform 420ms cubic-bezier(0.32,0.72,0,1)">
+    <div style="align-self:center;width:36px;height:4px;border-radius:2px;background:#e3e9e5;margin-bottom:4px"></div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <span style="width:36px;height:36px;border-radius:12px;background:linear-gradient(150deg,#34a577 0%,#1e6f4c 55%,#14513a 100%);color:#ffffff;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 100 100" fill="none" class="" aria-hidden="true"><g transform="translate(50 50) scale(1.5) translate(-50 -51.5)"><path d="M50,50 A3,3 0 0 1 56,50 A6,6 0 0 1 44,50 A9,9 0 0 1 62,50 A12,12 0 0 1 38,50 A15,15 0 0 1 68,50 A18,18 0 0 1 32,50" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none"></path><path d="M27.6,50 a4.4,4.4 0 1 0 8.8,0 a4.4,4.4 0 1 0 -8.8,0" fill="currentColor"></path></g></svg></span>
+      <span style="flex:1;font-size:18px;font-weight:600;letter-spacing:-0.015em">Aurey</span>
+      <a class="press" href="Aurey.dc.html" aria-label="Apri a schermo intero" style="width:40px;height:40px;border-radius:999px;background:#f1f5f2;color:#4e6159;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"></path></svg></a>
+    </div>
+    <div style="align-self:flex-start;display:flex;align-items:center;gap:8px;height:32px;padding:0 14px;border-radius:999px;background:rgba(30,111,76,0.1);color:#1e6f4c;font-size:13px;font-weight:500"><span style="width:7px;height:7px;border-radius:999px;background:#1e6f4c"></span>Sta guardando Statistica · 12 giorni</div>
+    <span style="font-size:22px;line-height:28px;font-weight:600;letter-spacing:-0.02em">Cosa ti serve adesso?</span>
+    <a class="press" href="Aurey.dc.html" style="display:flex;align-items:center;gap:14px;background:#ffffff;border:1px solid #e3e9e5;border-radius:20px;box-shadow:0 4px 14px rgba(16,32,26,0.06);padding:12px 16px;color:#10201a"><span style="width:40px;height:40px;flex:none;border-radius:999px;background:rgba(30,111,76,0.1);color:#1e6f4c;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6.5h11M9 12h11M9 17.5h11"></path><path d="M3.8 6.6l1.1 1.1 2-2.2M3.8 12.1l1.1 1.1 2-2.2M3.8 17.6l1.1 1.1 2-2.2"></path></svg></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:600;letter-spacing:-0.01em">Cosa studio adesso?</span><span style="font-size:13px;color:#626f69">2 attività nel piano di oggi</span></span></a>
+    <a class="press" href="Aurey.dc.html" style="display:flex;align-items:center;gap:14px;background:#ffffff;border:1px solid #e3e9e5;border-radius:20px;box-shadow:0 4px 14px rgba(16,32,26,0.06);padding:12px 16px;color:#10201a"><span style="width:40px;height:40px;flex:none;border-radius:999px;background:rgba(30,111,76,0.1);color:#1e6f4c;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h10.5A3.5 3.5 0 0 1 19 8v11.5H8.5A3.5 3.5 0 0 1 5 16V4.5Z"></path><path d="M5 16a3.5 3.5 0 0 1 3.5-3.5H19"></path></svg></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:600;letter-spacing:-0.01em">Spiegami Test d’ipotesi</span><span style="font-size:13px;color:#626f69">Sei al 41% — fra i più indietro</span></span></a>
+    <span style="flex:1"></span>
+    <a class="press" href="Aurey.dc.html" style="display:flex;align-items:center;gap:8px;box-sizing:border-box;min-height:54px;padding:6px 6px 6px 18px;border-radius:999px;background:#f1f5f2;color:#626f69;font-size:16px"><span style="flex:1">Scrivi ad Aurey…</span><span style="width:42px;height:42px;border-radius:999px;background:rgba(30,111,76,0.12);color:#1e6f4c;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"></path></svg></span></a>
+  </div>
+
+
+
+  <div class="shx" onClick="{{ closeSheet }}" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 20; background: rgba(16,32,26,0.32); opacity: {{ scrimOp }}; pointer-events: {{ anyPE }}; transition: opacity 260ms ease"></div>
+
+  <div class="shx" role="dialog" aria-label="Anteprima argomento" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 30; box-sizing: border-box; background: #ffffff; border-radius: 24px 24px 0 0; box-shadow: 0 -12px 40px rgba(16,32,26,0.16); padding: 10px 24px 30px; transform: {{ prT }}; transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1); pointer-events: {{ prPE }}; display: flex; flex-direction: column; gap: 6px">
+    <div style="align-self: center; width: 36px; height: 4px; border-radius: 2px; background: #e3e9e5; margin-bottom: 10px"></div>
+    <span style="font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.02em; text-align: center">{{ sel.title }}</span>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px 0 18px">
+      <div style="position: relative; width: 104px; height: 104px">
+        <svg width="104" height="104" viewBox="0 0 72 72" fill="none" style="transform: rotate(-90deg)">
+          <circle cx="36" cy="36" r="32.5" stroke="#e3e9e5" stroke-width="7"></circle>
+          <circle cx="36" cy="36" r="32.5" stroke="#1e6f4c" stroke-width="7" stroke-linecap="round" style="stroke-dasharray: 204.2; stroke-dashoffset: {{ prOff }}; transition: stroke-dashoffset 600ms cubic-bezier(0.22, 1, 0.36, 1) 120ms"></circle>
+        </svg>
+        <span style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums">{{ sel.percent }}</span>
+      </div>
+      <span style="padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: {{ sel.bBg }}; color: {{ sel.bFg }}">{{ sel.status }}</span>
+      <span style="font-size: 13px; color: #626f69">{{ sel.course }}</span>
+      <span style="font-size: 13px; line-height: 18px; color: #4e6159; text-align: center; max-width: 280px">{{ sel.summary }}</span>
+    </div>
+    <button class="press" type="button" onClick="{{ closeSheet }}" style="border: 0; min-height: 52px; border-radius: 999px; background: #1e6f4c; color: #ffffff; font-family: inherit; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5 18.5 12 8 18.5V5.5Z"></path></svg>Studia ora</button>
+    <button class="press" type="button" onClick="{{ closeSheet }}" style="margin-top: 4px; min-height: 52px; border-radius: 999px; border: 1px solid #e3e9e5; background: #ffffff; color: #10201a; font-family: inherit; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1e6f4c" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6"></polyline></svg>Fai il quiz</button>
+    <button class="press" type="button" onClick="{{ closeSheet }}" style="margin-top: 4px; min-height: 52px; border-radius: 999px; border: 1px solid #e3e9e5; background: #ffffff; color: #10201a; font-family: inherit; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1e6f4c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z"></path><line x1="8" y1="8" x2="15" y2="8"></line></svg>Apri scheda argomento</button>
+  </div>
+
+  <div class="shx" role="dialog" aria-label="Azioni argomento" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 30; box-sizing: border-box; background: #ffffff; border-radius: 24px 24px 0 0; box-shadow: 0 -12px 40px rgba(16,32,26,0.16); padding: 10px 24px 32px; transform: {{ mnT }}; transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1); pointer-events: {{ mnPE }}; display: flex; flex-direction: column; gap: 6px">
+    <div style="align-self: center; width: 36px; height: 4px; border-radius: 2px; background: #e3e9e5; margin-bottom: 10px"></div>
+    <span style="font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.02em; padding-bottom: 8px">{{ sel.title }}</span>
+    <button class="press" type="button" onClick="{{ closeSheet }}" style="border: 0; background: transparent; padding: 12px 0; display: flex; align-items: center; gap: 14px; text-align: left; color: #10201a; font-family: inherit">
+      <span style="width: 36px; height: 36px; flex: none; border-radius: 999px; background: rgba(30,111,76,0.1); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1e6f4c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5 18.5 12 8 18.5V5.5Z"></path></svg></span>
+      <span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; font-weight: 500">Studia</span></span>
+    </button>
+    <div style="height: 1px; background: #e3e9e5; margin-left: 50px"></div>
+    <button class="press" type="button" onClick="{{ closeSheet }}" style="border: 0; background: transparent; padding: 12px 0; display: flex; align-items: center; gap: 14px; text-align: left; color: #10201a; font-family: inherit">
+      <span style="width: 36px; height: 36px; flex: none; border-radius: 999px; background: rgba(30,111,76,0.1); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1e6f4c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6"></polyline></svg></span>
+      <span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; font-weight: 500">Quiz</span><span style="font-size: 13px; line-height: 18px; color: #626f69">L'unica cosa che muove la padronanza</span></span>
+    </button>
+    <div style="height: 1px; background: #e3e9e5; margin-left: 50px"></div>
+    <button class="press" type="button" onClick="{{ closeSheet }}" style="border: 0; background: transparent; padding: 12px 0; display: flex; align-items: center; gap: 14px; text-align: left; color: #10201a; font-family: inherit">
+      <span style="width: 36px; height: 36px; flex: none; border-radius: 999px; background: rgba(30,111,76,0.1); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1e6f4c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg></span>
+      <span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; font-weight: 500">Segna come ripassato</span><span style="font-size: 13px; line-height: 18px; color: #626f69">Registra un ripasso di oggi, senza toccare la padronanza</span></span>
+    </button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { loading: true, sheet: null, sel: 0, all: false, course: 'all', level: 'all', fc: 0 };
+
+  componentWillUnmount() {
+    if (this.timer) clearTimeout(this.timer);
+    if (this.tl) clearTimeout(this.tl);
+  }
+
+  // The big number counts up once, written straight to the node (no setState per frame).
+  countUp() {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const el = document.querySelector('[data-count]');
+      if (!el) return;
+      const target = parseInt(el.getAttribute('data-count'), 10);
+      const t0 = performance.now();
+      const step = (now) => {
+        const k = Math.min((now - t0) / 800, 1);
+        const e = 1 - Math.pow(1 - k, 3);
+        el.textContent = Math.round(target * e) + '%';
+        if (k < 1) requestAnimationFrame(step);
+      };
+      el.textContent = '0%';
+      requestAnimationFrame(step);
+    } catch (e) {}
+  }
+
+  renderVals() { return Object.assign(this.renderVals0(), this.aureyVals()); }
+
+  // Aurey: tap opens the half sheet, a 450 ms hold (the ring fills) opens the options menu.
+  aureyVals() {
+    const self = this;
+    const s = this.state;
+    const clear = function () { if (self.aT) { clearTimeout(self.aT); self.aT = null; } };
+    return {
+      aHold: !!s.aHold, aMenu: !!s.aMenu,
+      aSc: s.aHold ? '0.92' : '1',
+      aScrimOp: s.aOpen ? '1' : '0', aPe: s.aOpen ? 'auto' : 'none', aShY: s.aOpen ? '0px' : '110%',
+      aDown: function () {
+        clear(); self.aFired = false; self.setState({ aHold: true });
+        self.aT = setTimeout(function () { self.aT = null; self.aFired = true; self.setState({ aHold: false, aMenu: true }); }, 450);
+      },
+      aUp: function () {
+        const fired = self.aFired; const pending = !!self.aT; clear(); self.aFired = false;
+        if (!fired && pending) self.setState({ aHold: false, aOpen: true });
+      },
+      aCancel: function () { clear(); self.aFired = false; if (self.state.aHold) self.setState({ aHold: false }); },
+      aClose: function () { self.setState({ aOpen: false, aMenu: false }); },
+    };
+  }
+
+  renderVals0() {
+    const self = this;
+    const ACCENT = '#1e6f4c';
+    const WARM = '#9c4a24';
+    // Sample data. Mastery is 0-4, as in the app; percent = mastery / 4.
+    const TOPICS = [
+      { title: 'Termodinamica', course: 'Fisica Applicata', m: 0 },
+      { title: 'Dinamica rotazionale', course: 'Fisica Applicata', m: 0 },
+      { title: 'Fattorizzazione LU', course: 'Calcolo Numerico', m: 1 },
+      { title: 'Errori e condizionamento', course: 'Calcolo Numerico', m: 1 },
+      { title: "Test d'ipotesi", course: 'Statistica', m: 1 },
+      { title: 'Quadratura numerica', course: 'Calcolo Numerico', m: 2 },
+      { title: 'Regressione lineare', course: 'Statistica', m: 2 },
+      { title: 'Quantità di moto', course: 'Fisica Applicata', m: 2 },
+      { title: 'Variabili casuali', course: 'Statistica', m: 3 },
+      { title: 'Probabilità condizionata', course: 'Statistica', m: 3 },
+      { title: 'Leggi di Newton', course: 'Fisica Applicata', m: 3 },
+      { title: 'Sistemi lineari', course: 'Calcolo Numerico', m: 3 },
+      { title: 'Cinematica', course: 'Fisica Applicata', m: 4 },
+    ];
+    const lvlOf = (m) => (m <= 1 ? 'att' : m === 2 ? 'cor' : 'con');
+    const EXAMS = [
+      { name: 'Fisica Applicata', completion: 0.12, behind: false, when: '12 novembre · tra 40 giorni' },
+      { name: 'Calcolo Numerico', completion: 0.31, behind: true, when: '29 ottobre · tra 26 giorni · in ritardo' },
+      { name: 'Statistica', completion: 0.64, behind: false, when: '15 ottobre · tra 12 giorni' },
+    ];
+    const overall = (0.12 + 0.31 + 0.64) / 3;
+    const pct = (c) => Math.round(c * 100) + '%';
+    const statusOf = (m) => (m <= 1 ? { s: 'Necessita attenzione', bg: 'rgba(156,74,36,0.12)', fg: WARM } : m === 2 ? { s: 'In corso', bg: '#f1f5f2', fg: '#4e6159' } : { s: 'Consolidato', bg: 'rgba(30,111,76,0.12)', fg: ACCENT });
+    const summary = (p) => (p >= 75 ? 'Consolidato: un ripasso ogni tanto e resta lì.' : p >= 50 ? 'In corso: un altro quiz e lo porti a consolidato.' : p >= 25 ? 'Iniziato. Il prossimo quiz dirà quanto è entrato davvero.' : 'Non ancora verificato. Un quiz è il modo più veloce per saperlo.');
+
+    if (!this.booted) {
+      this.booted = true;
+      this.tl = setTimeout(() => {
+        self.setState({ loading: false });
+        setTimeout(() => self.countUp(), 60);
+      }, 850);
+    }
+
+    // Tap opens the preview, 350 ms press opens the menu (as in the app); the
+    // click that follows a long press is swallowed.
+    const showAll = this.state.all;
+    const st0 = this.state;
+    const tickOn = (m) => (m <= 1 ? WARM : m === 2 ? 'rgba(30,111,76,0.55)' : ACCENT);
+    const shortOf = { 'Statistica': 'Statistica', 'Calcolo Numerico': 'Calcolo', 'Fisica Applicata': 'Fisica' };
+    const bump = () => self.setState({ fc: self.state.fc + 1, all: false });
+    const rows = TOPICS.map((t, idx) => ({ t: t, idx: idx })).filter((r) => (st0.course === 'all' || r.t.course === st0.course) && (st0.level === 'all' || lvlOf(r.t.m) === st0.level));
+    const topics = rows.map((r, i) => {
+      const t = r.t;
+      const st = statusOf(t.m);
+      const p = Math.round((t.m / 4) * 100);
+      const extra = i >= 5;
+      return {
+        title: t.title,
+        course: t.course,
+        outer: st0.fc > 0 ? (st0.fc % 2 ? 'fA' : 'fB') : extra ? 'gin' : '',
+        delay: st0.fc > 0 ? Math.min(i, 8) * 30 : extra ? (i - 5) * 40 : 0,
+        ticks: [0, 1, 2, 3].map((k) => ({ bg: k < t.m ? tickOn(t.m) : '#e3e9e5' })),
+        border: i === 0 ? '0 solid transparent' : '1px solid #e3e9e5',
+        aria: t.title + ', ' + t.course + ', ' + st.s + ', ' + p + '%',
+        down: () => {
+          self.lp = false;
+          if (self.timer) clearTimeout(self.timer);
+          self.timer = setTimeout(() => { self.lp = true; self.setState({ sheet: 'menu', sel: r.idx }); }, 350);
+        },
+        up: () => { if (self.timer) clearTimeout(self.timer); self.timer = null; },
+        tap: () => { if (self.lp) { self.lp = false; return; } self.setState({ sheet: 'preview', sel: r.idx }); },
+        stop: (e) => { try { e.stopPropagation(); } catch (err) {} },
+        more: (e) => { try { e.stopPropagation(); } catch (err) {} self.setState({ sheet: 'menu', sel: r.idx }); },
+      };
+    });
+    const shown = showAll ? topics : topics.slice(0, 5);
+    const counts = { att: 0, cor: 0, con: 0 };
+    TOPICS.forEach((t) => { counts[lvlOf(t.m)] += 1; });
+    const LV = [
+      { k: 'att', label: counts.att + ' da attenzione', bg: 'rgba(255,255,255,0.3)', delay: 300 },
+      { k: 'cor', label: counts.cor + ' in corso', bg: 'rgba(255,255,255,0.62)', delay: 360 },
+      { k: 'con', label: counts.con + ' consolidati', bg: '#ffffff', delay: 420 },
+    ];
+    const dist = LV.map((d) => {
+      const on = st0.level === d.k;
+      const dim = st0.level !== 'all' && !on;
+      return { n: counts[d.k], label: d.label, bg: d.bg, delay: d.delay, on: on, op: dim ? 0.38 : 1, fw: on ? 700 : 500, pick: () => self.setState({ level: on ? 'all' : d.k, fc: self.state.fc + 1, all: false }) };
+    });
+    const chips = [{ k: 'all', label: 'Tutti' }].concat(['Statistica', 'Calcolo Numerico', 'Fisica Applicata'].map((c) => ({ k: c, label: shortOf[c] }))).map((c) => {
+      const on = st0.course === c.k;
+      return { label: c.label, on: on, bg: on ? ACCENT : '#ffffff', fg: on ? '#ffffff' : '#10201a', bd: on ? ACCENT : '#e3e9e5', pick: () => self.setState({ course: c.k, fc: self.state.fc + 1, all: false }) };
+    });
+    const sT = TOPICS[this.state.sel];
+    const sSt = statusOf(sT.m);
+    const sP = Math.round((sT.m / 4) * 100);
+    const open = this.state.sheet;
+    const sel = { title: sT.title, course: sT.course, status: sSt.s, bBg: sSt.bg, bFg: sSt.fg, percent: sP + '%', summary: summary(sP) };
+
+    const exams = EXAMS.map((x, i) => ({
+      name: x.name,
+      percent: pct(x.completion),
+      w: Math.round(x.completion * 100) + '%',
+      when: x.when,
+      delay: 260 + i * 70,
+      border: i === 0 ? '0 solid transparent' : '1px solid #e3e9e5',
+      color: x.behind ? WARM : ACCENT,
+      whenColor: x.behind ? WARM : '#626f69',
+      whenWeight: x.behind ? 500 : 400,
+      aria: x.name + ', ' + pct(x.completion) + ' preparato, ' + x.when,
+    }));
+    const skel1 = [{ w: '46%' }, { w: '58%' }, { w: '40%' }];
+    const skel2 = [{ w: '60%', border: '0 solid transparent' }, { w: '48%', border: '1px solid #e3e9e5' }, { w: '66%', border: '1px solid #e3e9e5' }, { w: '52%', border: '1px solid #e3e9e5' }];
+
+    var CUR = 3;
+    var STORE = 'examly-tab-from';
+    if (this.fromIdx === undefined) {
+      this.fromIdx = -1;
+      var now = Date.now();
+      try {
+        var raw = window.sessionStorage.getItem(STORE) || window.localStorage.getItem(STORE);
+        if (raw) { var o = JSON.parse(raw); if (o && now - o.t < 4000) this.fromIdx = o.from; }
+      } catch (e) {}
+      if (this.fromIdx < 0) { try { var h = /f=(\d)/.exec(window.location.hash || ''); if (h) this.fromIdx = +h[1]; } catch (e) {} }
+      if (this.fromIdx < 0) { try { var w = /^examly-tab:(\d):(\d+)$/.exec(window.name || ''); if (w && now - +w[2] < 4000) this.fromIdx = +w[1]; } catch (e) {} }
+      try { window.sessionStorage.removeItem(STORE); } catch (e) {}
+      try { window.localStorage.removeItem(STORE); } catch (e) {}
+    }
+    var slide = this.fromIdx >= 0 && this.fromIdx !== CUR;
+    var pillFrom = slide ? ((this.fromIdx - CUR) * 66.5) + 'px' : '0px';
+    var pillFo = slide ? '1' : '0';
+    var remember = function (i) {
+      return function () {
+        if (i === CUR) return;
+        var o = JSON.stringify({ from: CUR, t: Date.now() });
+        try { window.sessionStorage.setItem(STORE, o); } catch (e) {}
+        try { window.localStorage.setItem(STORE, o); } catch (e) {}
+        try { window.name = 'examly-tab:' + CUR + ':' + Date.now(); } catch (e) {}
+      };
+    };
+    var tc = function (i) { return CUR === i ? '#1e6f4c' : '#626f69'; };
+    return {
+      pillFrom: pillFrom, pillFo: pillFo,
+      tc0: tc(0), tc1: tc(1), tc2: tc(2), tc3: tc(3),
+      go0: remember(0), go1: remember(1), go2: remember(2), go3: remember(3),
+      loading: this.state.loading,
+      ready: !this.state.loading,
+      busy: this.state.loading ? 'true' : 'false',
+      skel1: skel1,
+      skel2: skel2,
+      heroPct: pct(overall),
+      heroOff: (204.2 * (1 - overall)).toFixed(2),
+      exams: exams,
+      topics: shown,
+      dist: dist,
+      chips: chips,
+      subtitle: '3 esami · ' + TOPICS.length + ' argomenti',
+      heroNum: String(Math.round(overall * 100)),
+      distAria: 'Argomenti: ' + counts.att + ' da attenzione, ' + counts.cor + ' in corso, ' + counts.con + ' consolidati',
+      toggleAll: () => self.setState({ all: !self.state.all }),
+      allOpen: showAll,
+      allLabel: showAll ? 'Mostra meno' : 'Mostra tutti (' + topics.length + ')',
+      allDisplay: topics.length > 5 ? 'flex' : 'none',
+      allRot: showAll ? 'rotate(180deg)' : 'rotate(0deg)',
+      sel: sel,
+      prOff: open === 'preview' ? (204.2 * (1 - sP / 100)).toFixed(2) : '204.2',
+      prT: open === 'preview' ? 'translateY(0)' : 'translateY(105%)',
+      prPE: open === 'preview' ? 'auto' : 'none',
+      mnT: open === 'menu' ? 'translateY(0)' : 'translateY(105%)',
+      mnPE: open === 'menu' ? 'auto' : 'none',
+      scrimOp: open ? 1 : 0,
+      anyPE: open ? 'auto' : 'none',
+      closeSheet: () => self.setState({ sheet: null }),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -60,7 +60,12 @@ function parseBlocks(markdown: string): Block[] {
     }
 
     const paragraphLines: string[] = [];
-    while (index < lines.length && lines[index].trim() !== '' && !isListLine(lines[index]) && !lines[index].trim().startsWith('```')) {
+    while (
+      index < lines.length &&
+      lines[index].trim() !== '' &&
+      !isListLine(lines[index]) &&
+      !lines[index].trim().startsWith('```')
+    ) {
       paragraphLines.push(lines[index]);
       index++;
     }
@@ -153,13 +158,24 @@ export function AureyMarkdown({ content }: AureyMarkdownProps) {
 
         if (block.type === 'list') {
           return (
-            <View key={index} style={{ gap: theme.spacing.xs }}>
+            <View key={index} style={{ gap: theme.spacing.sm }}>
               {block.items.map((item, itemIndex) => (
-                <View key={itemIndex} style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
-                  <Text variant="body">{block.ordered ? `${itemIndex + 1}.` : '•'}</Text>
-                  <Text variant="body" style={{ flex: 1 }}>
-                    {renderInline(item, theme)}
-                  </Text>
+                <View key={itemIndex} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
+                  {block.ordered ? (
+                    <Text style={theme.typeV2.body}>{`${itemIndex + 1}.`}</Text>
+                  ) : (
+                    // The board's bullet: a 6 pt accent dot dropped to the first line's x-height.
+                    <View
+                      style={{
+                        width: 6,
+                        height: 6,
+                        marginTop: 8,
+                        borderRadius: theme.radius.pill,
+                        backgroundColor: theme.colors.accent,
+                      }}
+                    />
+                  )}
+                  <Text style={{ ...theme.typeV2.body, flex: 1 }}>{renderInline(item, theme)}</Text>
                 </View>
               ))}
             </View>
@@ -167,7 +183,7 @@ export function AureyMarkdown({ content }: AureyMarkdownProps) {
         }
 
         return (
-          <Text key={index} variant="body">
+          <Text key={index} style={theme.typeV2.body}>
             {renderInline(block.text, theme)}
           </Text>
         );

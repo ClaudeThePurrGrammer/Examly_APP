@@ -9,11 +9,28 @@ import type { AureyContext, AureyScreenContext, AureyThreadScope } from '@/featu
  * screen without importing anything screen-specific.
  */
 
-// Home shows Aurey in its own shortcut row, so the floating launcher there
-// was a second door to the same room, parked over the plan. Calendario and
-// its Agenda hide it too: both are read bottom-to-top and end in a list, and
-// the bubble parks itself exactly over the last rows of it.
-const HIDDEN_EXACT = new Set(['/assistant', '/', '/calendario', '/agenda']);
+// The four tab roots have Aurey's orb beside the tab bar (v2), so the
+// floating bubble there would be a second door to the same room, parked over
+// the last rows of each list. Agenda hides it for the same reason.
+const HIDDEN_EXACT = new Set([
+  '/assistant',
+  '/assistant-style',
+  '/',
+  '/calendario',
+  '/agenda',
+  '/esami',
+  '/progressi',
+  // Profile: the white bubble over the hero card adds nothing there.
+  '/profile',
+  // The paywall is a decision screen: Aurey's bubble would only pull the eye away.
+  '/paywall',
+  // The free timer has Aurey's own button beside its controls: the bubble would be a second door.
+  '/timer',
+  // Programma and Materiale are step-by-step flows with their button pinned at the bottom, right where
+  // the bubble sits: it would cover the one thing to press.
+  '/program',
+  '/materials',
+]);
 const HIDDEN_PREFIXES = ['/onboarding', '/add/', '/calendar-event/', '/session/', '/quiz/'];
 
 /**
@@ -21,9 +38,9 @@ const HIDDEN_PREFIXES = ['/onboarding', '/add/', '/calendar-event/', '/session/'
  * quiz — asking Aurey for an answer mid-quiz would undercut the same
  * academic-honesty rule her own persona follows) hide the launcher. The
  * fullscreen `/assistant` view hides it too — you're already inside Aurey —
- * and so does Home, which names Aurey in its shortcut row, along with
- * Calendario and Agenda, where it sat on top of the day's last events.
- * Esami and Progressi keep the launcher: there it's the only way in.
+ * and so do the tab roots, where the orb next to the tab bar replaces it. Pushed
+ * pages (an exam, a topic) keep the launcher; the two step flows (Programma,
+ * Materiale) hide it, as their pinned button would sit under it.
  */
 export function isAureyHidden(pathname: string): boolean {
   if (HIDDEN_EXACT.has(pathname)) return true;
@@ -74,10 +91,39 @@ export function parseAureyScreenContext(pathname: string): AureyScreenContext {
   return { screen: 'altro' };
 }
 
-/** Which thread a message sent from this screen belongs to — an exam/session gets its own focused thread, everything else shares the global one. */
+/** Which thread a message sent from this screen belongs to — an exam/topic/session gets its own focused thread, everything else shares the global one. */
 export function scopeForScreen(screen: AureyScreenContext): AureyThreadScope {
   if (screen.examId) return { examId: screen.examId };
   if (screen.sessionId) return { sessionId: screen.sessionId };
+  if (screen.topicId) return { topicId: screen.topicId };
+  return 'global';
+}
+
+/**
+ * The storage key of a scope's thread. Lives here (pure, no storage import) so
+ * the key format — which is persisted — can be pinned by a test. The three
+ * pre-existing prefixes must never change, or saved threads would be orphaned.
+ */
+export function scopeKey(scope: AureyThreadScope): string {
+  if (scope === 'global') return 'global';
+  if ('examId' in scope) return `exam:${scope.examId}`;
+  if ('topicId' in scope) return `topic:${scope.topicId}`;
+  return `session:${scope.sessionId}`;
+}
+
+/** The `/assistant` route params that reopen the same thread (inverse of `scopeFromParams`). */
+export function scopeToParams(scope: AureyThreadScope): Record<string, string> {
+  if (scope === 'global') return {};
+  if ('examId' in scope) return { scopeType: 'exam', scopeId: scope.examId };
+  if ('topicId' in scope) return { scopeType: 'topic', scopeId: scope.topicId };
+  return { scopeType: 'session', scopeId: scope.sessionId };
+}
+
+export function scopeFromParams(scopeType?: string, scopeId?: string): AureyThreadScope {
+  if (!scopeId) return 'global';
+  if (scopeType === 'exam') return { examId: scopeId };
+  if (scopeType === 'topic') return { topicId: scopeId };
+  if (scopeType === 'session') return { sessionId: scopeId };
   return 'global';
 }
 
@@ -109,6 +155,15 @@ export function buildContextualChips(context: AureyContext | null): string[] {
 
   if (screen === 'calendario') {
     chips.push('Ho saltato una sessione, cosa faccio?');
+  }
+
+  // Fullscreen Aurey (global scope): the board offers exactly these two, each
+  // only when the data behind it exists.
+  if (screen === 'assistente') {
+    const exam = context?.viewedExam ?? context?.focusExam;
+    if (exam) chips.push(`Da dove inizio con ${exam.name}?`);
+    if ((context?.skippedSessionsCount ?? 0) > 0) chips.push('Ho saltato una sessione, cosa faccio?');
+    if (chips.length > 0) return chips.slice(0, MAX_CHIPS);
   }
 
   if (screen === 'planner') {
@@ -146,6 +201,10 @@ export type AureyOpeningPrompt = {
 export function buildOpeningPrompts(context: AureyContext | null): AureyOpeningPrompt[] {
   const prompts: AureyOpeningPrompt[] = [];
   if (!context) return prompts;
+
+  // Screen-specific rows go first, then the generic ones fill what is left.
+  const specific = buildScreenPrompts(context);
+  if (specific.length >= 2) return specific.slice(0, 3);
 
   const exam = context.viewedExam ?? context.focusExam;
 
@@ -193,7 +252,83 @@ export function buildOpeningPrompts(context: AureyContext | null): AureyOpeningP
     });
   }
 
-  return prompts.slice(0, 3);
+  const seen = new Set(specific.map((prompt) => prompt.title));
+  return [...specific, ...prompts.filter((prompt) => !seen.has(prompt.title))].slice(0, 3);
+}
+
+/**
+ * Rows that only make sense on one tab (docs/revamp/AUREY-QUICK.md §2.4). Each
+ * hint comes from a field `AureyContext` really has: where the context has no
+ * weekly or streak data the row is simply not offered, not guessed.
+ */
+function buildScreenPrompts(context: AureyContext): AureyOpeningPrompt[] {
+  const prompts: AureyOpeningPrompt[] = [];
+  const screen = context.screen.screen;
+
+  if (screen === 'calendario') {
+    if (context.dailyMinutesBudget) {
+      prompts.push({
+        title: 'Come organizzo la settimana?',
+        hint: `Il tuo ritmo è ${context.dailyMinutesBudget} min al giorno`,
+        icon: 'calendar',
+        message: 'Come organizzo la settimana?',
+      });
+    }
+    if (context.skippedSessionsCount > 0) {
+      prompts.push({
+        title: 'Ho saltato delle sessioni',
+        hint: `${context.skippedSessionsCount} da recuperare`,
+        icon: 'plan',
+        message: 'Ho saltato delle sessioni, puoi rimettere a posto il piano?',
+      });
+    }
+  }
+
+  if (screen === 'esami') {
+    const exam = context.focusExam;
+    if (exam && exam.daysLeft >= 0) {
+      prompts.push({
+        title: `Da dove inizio con ${exam.name}?`,
+        hint:
+          exam.daysLeft === 0
+            ? 'È oggi'
+            : `${exam.daysLeft} ${exam.daysLeft === 1 ? 'giorno' : 'giorni'} all'esame`,
+        icon: 'exam',
+        message: `Da dove inizio con ${exam.name}?`,
+      });
+    }
+    const weakest = context.weakestTopics[0];
+    if (weakest) {
+      prompts.push({
+        title: 'Quale argomento è più indietro?',
+        hint: `${weakest.title} è al ${weakest.masteryPercent}%`,
+        icon: 'topic',
+        message: 'Quale argomento è più indietro e come lo recupero?',
+      });
+    }
+  }
+
+  if (screen === 'progressi') {
+    const weakest = context.weakestTopics[0];
+    if (weakest) {
+      prompts.push({
+        title: 'Cosa miglioro questa settimana?',
+        hint: `${weakest.title} è al ${weakest.masteryPercent}%`,
+        icon: 'topic',
+        message: 'Cosa posso migliorare questa settimana?',
+      });
+    }
+    if (context.skippedSessionsCount > 0) {
+      prompts.push({
+        title: 'Come recupero il ritmo?',
+        hint: `${context.skippedSessionsCount} sessioni da recuperare`,
+        icon: 'plan',
+        message: 'Come recupero il ritmo dopo le sessioni saltate?',
+      });
+    }
+  }
+
+  return prompts;
 }
 
 /**

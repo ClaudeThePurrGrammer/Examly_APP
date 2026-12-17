@@ -1,15 +1,18 @@
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ScreenScaffold } from '@/components/layout/screen-scaffold';
-import { ErrorState } from '@/components/ui/error-state';
+import { SceneState } from '@/components/ui/scene-state';
 import { Icon } from '@/components/ui/icon';
+import { PressableScale } from '@/components/ui/pressable-scale';
 import { Text } from '@/components/ui/text';
 import { FadeIn } from '@/components/ui/fade-in';
+import { AgendaSkeleton } from '@/features/agenda/agenda-skeleton';
+import { UndoToast } from '@/features/agenda/undo-toast';
 import type { AgendaDay } from '@/features/calendar/agenda-section';
 import { AgendaTimeline } from '@/features/calendar/agenda-timeline';
-import { CalendarSkeleton } from '@/features/calendar/calendar-skeleton';
 import { DayStrip, type DayStripEntry } from '@/features/calendar/day-strip';
 import { StartDateSheet } from '@/features/calendar/start-date-sheet';
 import { useCalendarData } from '@/features/calendar/use-calendar-data';
@@ -18,7 +21,7 @@ import { buildEventsForRange, type CalendarEvent } from '@/services/calendar.ser
 import { rescheduleSession } from '@/services/sessions.service';
 import { setTaskDone, updateTask } from '@/services/tasks.service';
 import type { ISODate } from '@/types';
-import { addDays, formatDayMonthYear, formatFullDate, fromISODate, toISODate } from '@/utils/date';
+import { addDays, formatExamDate, formatFullDate, fromISODate, toISODate } from '@/utils/date';
 
 /** How far ahead the agenda runs. Beyond six weeks a plan is a guess, not a schedule. */
 const HORIZON_DAYS = 42;
@@ -35,8 +38,39 @@ const STRIP_DAYS = 14;
  */
 export default function AgendaScreen() {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const data = useCalendarData();
   const [refreshing, setRefreshing] = useState(false);
+  const [undoAction, setUndoAction] = useState<{ label: string; run: () => Promise<void> } | null>(null);
+  // Separate from the action so the toast keeps its words while it slides away.
+  const [undoOpen, setUndoOpen] = useState(false);
+  // One shared timer: a second action must replace the first banner's countdown, not race it,
+  // and leaving the screen must not leave a timer behind.
+  const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clearUndoTimer = () => {
+    if (undoTimer.current) clearTimeout(undoTimer.current);
+    undoTimer.current = null;
+  };
+  const showUndo = (label: string, revert: () => Promise<void>) => {
+    clearUndoTimer();
+    undoTimer.current = setTimeout(() => setUndoOpen(false), 4000);
+    setUndoOpen(true);
+    setUndoAction({
+      label,
+      run: async () => {
+        clearUndoTimer();
+        setUndoOpen(false);
+        await revert();
+        await data.reload();
+      },
+    });
+  };
+  useEffect(
+    () => () => {
+      if (undoTimer.current) clearTimeout(undoTimer.current);
+    },
+    [],
+  );
 
   const today = toISODate(new Date());
   /** Where the list starts — moved by the strip or by the date sheet. */
@@ -169,82 +203,104 @@ export default function AgendaScreen() {
   const tomorrowOf = (date: ISODate): ISODate => toISODate(addDays(fromISODate(date) ?? new Date(), 1));
 
   /** "Da oggi" while you are standing on today; the date itself once you aren't. */
-  const startLabel =
-    startDate === today ? 'Da oggi' : `Dal ${formatDayMonthYear(fromISODate(startDate) ?? new Date())}`;
+  const startLabel = startDate === today ? 'Da oggi' : `Dal ${formatExamDate(startDate)}`;
+
+  // The failure takes the whole screen (green scene, title kept), so it is
+  // returned here and never rendered inside the scaffold's scroll, where its
+  // flex:1 had no height to fill.
+  if (data.error && !data.loading) {
+    return <SceneState kind="error" onRetry={data.reload} title="Agenda" />;
+  }
+
+  const rowText = { ...theme.typeV2.bodyCompact, color: theme.colors.text } as const;
 
   return (
-    <ScreenScaffold title="Agenda" showsBackButton onRefresh={onRefresh} refreshing={refreshing}>
-      {data.loading ? (
-        <CalendarSkeleton />
-      ) : data.error ? (
-        <ErrorState onRetry={data.reload} />
-      ) : (
-        <>
-          {/* The date control, pulled up under the title: it replaces the
-              subtitle rather than sitting a section below it, because what it
-              says — from when the list runs — is exactly what a subtitle
-              would have said. It stays outside the title block, which fades
-              on scroll: a half-transparent button that still answers a tap is
-              worse than one that has plainly gone. */}
-          <View
+    <View style={{ flex: 1 }}>
+      <ScreenScaffold
+        title="Agenda"
+        titleStyle={theme.typeV2.pageTitle}
+        showsBackButton
+        onRefresh={onRefresh}
+        refreshing={refreshing}
+        // The board spaces its own blocks (12 under the title, 14 around the
+        // strip), so the scaffold's 24 pt gap is turned off.
+        contentContainerStyle={{ gap: 0 }}>
+        {/* The date control, on the line under the title; it replaces a
+            subtitle. It stays outside the title block, which fades on
+            scroll: a half-transparent button that still answers a tap is
+            worse than one that has plainly gone. */}
+        <FadeIn
+          delay={40}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 10,
+            marginTop: theme.spacing.md,
+            marginBottom: theme.spacing.md,
+          }}>
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel={`L'agenda parte dal ${formatFullDate(fromISODate(startDate) ?? new Date())}. Scegli un'altra data`}
+            onPress={() => setPickerOpen(true)}
             style={{
               flexDirection: 'row',
               alignItems: 'center',
               gap: theme.spacing.sm,
-              marginTop: -theme.spacing.md,
+              height: 38,
+              paddingHorizontal: theme.spacing.md,
+              borderRadius: theme.radius.pill,
+              backgroundColor: startDate === today ? theme.colors.card : theme.colors.accentMuted,
+              borderWidth: theme.borderWidth.hairline,
+              borderColor: startDate === today ? theme.colors.border : theme.colors.accent,
             }}>
+            <Icon name="calendar" size={16} color={theme.colors.accent} />
+            <Text style={{ ...rowText, fontFamily: theme.fontFamily.medium }}>{startLabel}</Text>
+            {/* No chevron-down glyph: the right one, turned a quarter. */}
+            <View style={{ transform: [{ rotate: '90deg' }] }}>
+              <Icon name="chevron-right" size={14} color={theme.colors.textMuted} />
+            </View>
+          </PressableScale>
+
+          {startDate === today ? (
+            <Text style={{ ...theme.typeV2.meta, color: theme.colors.textSubtle }}>6 settimane</Text>
+          ) : (
+            // From March there is no stepping back to today one arrow at a
+            // time, so the way back is a button.
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`L'agenda parte dal ${formatFullDate(fromISODate(startDate) ?? new Date())}. Scegli un'altra data`}
-              onPress={() => setPickerOpen(true)}
+              accessibilityLabel="Torna a oggi"
+              onPress={() => jumpTo(today)}
+              hitSlop={8}
               style={({ pressed }) => ({
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: theme.spacing.sm,
-                height: 38,
-                paddingHorizontal: theme.spacing.md,
-                borderRadius: theme.radius.pill,
-                backgroundColor: startDate === today ? theme.colors.card : theme.colors.accentMuted,
-                borderWidth: theme.borderWidth.hairline,
-                borderColor: startDate === today ? theme.colors.border : theme.colors.accent,
-                opacity: pressed ? 0.7 : 1,
+                paddingVertical: theme.spacing.sm,
+                paddingHorizontal: theme.spacing.xs,
+                opacity: pressed ? 0.5 : 1,
               })}>
-              <Icon name="calendar" size={16} color={theme.colors.accent} />
-              <Text variant="bodyMedium">{startLabel}</Text>
-              <View style={{ transform: [{ rotate: '90deg' }] }}>
-                <Icon name="chevron-right" size={14} color={theme.colors.textMuted} />
-              </View>
-            </Pressable>
-
-            {startDate === today ? (
-              <Text variant="caption" tone="subtle">
-                · 6 settimane
+              <Text style={{ ...rowText, fontFamily: theme.fontFamily.semibold, color: theme.colors.accent }}>
+                Oggi
               </Text>
-            ) : (
-              // From March there is no stepping back to today one arrow at a
-              // time, so the way back is a button.
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Torna a oggi"
-                onPress={() => jumpTo(today)}
-                hitSlop={8}
-                style={({ pressed }) => ({ opacity: pressed ? 0.5 : 1 })}>
-                <Text variant="bodyMedium" tone="accent">
-                  Oggi
-                </Text>
-              </Pressable>
-            )}
-          </View>
+            </Pressable>
+          )}
+        </FadeIn>
 
-          <View style={{ marginHorizontal: -theme.spacing.xl }}>
-            <DayStrip days={stripDays} today={today} selectedDate={startDate} onSelectDate={setStartDate} />
-          </View>
+        {/* Beside the control, not inside it: entrances never nest (board: 80 ms). */}
+        <FadeIn delay={80} style={{ marginHorizontal: -theme.spacing.xl, paddingTop: 2 }}>
+          <DayStrip days={stripDays} today={today} selectedDate={startDate} onSelectDate={setStartDate} />
+        </FadeIn>
 
-          {/* Keyed on the day the list starts from: picking another day in the
-              strip replays the entrance, so the new run of days arrives
-              instead of simply being there. */}
-          <FadeIn key={startDate}>
+        {data.loading ? (
+          <View style={{ marginTop: 20 }}>
+            <AgendaSkeleton />
+          </View>
+        ) : (
+          // Keyed on the day the list starts from: picking another day in the
+          // strip remounts it and replays the staggered entrance. It is not
+          // wrapped in a FadeIn: every head and row rises on its own.
+          <View style={{ marginTop: 20 }}>
             <AgendaTimeline
+              key={startDate}
+              staggered
+              groupSessions
               days={days}
               today={today}
               tomorrow={tomorrowOf(today)}
@@ -264,34 +320,47 @@ export default function AgendaScreen() {
               onCompleteTask={async (event) => {
                 await setTaskDone(event.refId, true);
                 await data.reload();
+                showUndo('Promemoria completato', () => setTaskDone(event.refId, false));
               }}
               onPostponeTask={async (event) => {
-                await updateTask(event.refId, {
-                  title: event.title,
-                  date: tomorrowOf(event.date),
-                });
+                const originalDate = event.date;
+                await updateTask(event.refId, { title: event.title, date: tomorrowOf(event.date) });
                 await data.reload();
+                showUndo('Rimandato a domani', () =>
+                  updateTask(event.refId, { title: event.title, date: originalDate }),
+                );
               }}
               onMoveSession={async (event) => {
+                const originalDate = event.date;
                 await rescheduleSession(event.refId, tomorrowOf(event.date));
                 await data.reload();
+                showUndo('Sessione spostata a domani', () => rescheduleSession(event.refId, originalDate));
               }}
             />
-          </FadeIn>
+          </View>
+        )}
 
-          <StartDateSheet
-            visible={pickerOpen}
-            onClose={() => setPickerOpen(false)}
-            value={startDate}
-            onSelect={jumpTo}
-            today={today}
-            eventsByDate={eventsByDate}
-            studyMinutesByDate={studyMinutesByDate}
-            dailyMinutes={data.preferences.dailyMinutes}
-            examDates={examDates}
-          />
-        </>
-      )}
-    </ScreenScaffold>
+        <StartDateSheet
+          visible={pickerOpen}
+          onClose={() => setPickerOpen(false)}
+          value={startDate}
+          onSelect={jumpTo}
+          today={today}
+          eventsByDate={eventsByDate}
+          studyMinutesByDate={studyMinutesByDate}
+          dailyMinutes={data.preferences.dailyMinutes}
+          examDates={examDates}
+        />
+      </ScreenScaffold>
+
+      {/* At screen level, not inside the scroll: absolute there it would sit at
+          the bottom of the content and scroll away with it. */}
+      <UndoToast
+        label={undoAction?.label ?? ''}
+        visible={undoOpen}
+        onUndo={() => void undoAction?.run()}
+        bottom={Math.max(28, insets.bottom)}
+      />
+    </View>
   );
 }

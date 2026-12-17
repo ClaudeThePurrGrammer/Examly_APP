@@ -1,8 +1,8 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 
-import { AI_GENERIC_ERROR, allowAIRequest, boundedText } from '../../lib/ai-guard';
+import { allowAIRequest, boundedText, requireOpenRouterKey, sendAIError } from '../../lib/ai-guard';
 import { withCORS } from '../../lib/cors';
-import { generateWithGemini, parseJSONResponse } from '../../lib/gemini';
+import { generateText, parseJSONResponse } from '../../lib/openrouter';
 import { clampNum } from '../../lib/validation';
 
 /**
@@ -70,6 +70,8 @@ async function handler(req: VercelRequest, res: VercelResponse) {
     return;
   }
 
+  const apiKey = requireOpenRouterKey(req, res); // 401 already sent when null
+  if (!apiKey) return;
   // Nessuna chiamata al modello prima di aver superato il limite.
   if (!(await allowAIRequest(req, res))) return; // 401/429 already sent
 
@@ -89,13 +91,15 @@ Scrivi, in italiano:
 Non inventare esami, argomenti o numeri diversi da quelli forniti.`;
 
   try {
-    const text = await generateWithGemini({
+    const text = await generateText({
+      apiKey,
+      purpose: 'service',
       systemInstruction:
         'Sei la voce di Examly, un\'app di produttività universitaria italiana. Scrivi sempre in italiano, breve, concreto, mai come un chatbot generico.',
       prompt,
       responseSchema: RESPONSE_SCHEMA,
       maxOutputTokens: 2048,
-      signal: AbortSignal.timeout(30_000),
+      signal: AbortSignal.timeout(50_000),
     });
 
     const parsed = parseJSONResponse<{
@@ -111,8 +115,7 @@ Non inventare esami, argomenti o numeri diversi da quelli forniti.`;
     });
   } catch (error) {
     // L'errore grezzo del provider resta nei log del server, non nella risposta.
-    console.error('[ai] errore', error);
-    res.status(502).json({ error: AI_GENERIC_ERROR });
+    sendAIError(res, error, 'plan');
   }
 }
 

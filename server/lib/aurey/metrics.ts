@@ -9,8 +9,8 @@
 export type AureyMetricEvent =
   | 'request_received'
   | 'rate_limited'
-  | 'gemini_success'
-  | 'gemini_error'
+  | 'ai_success'
+  | 'ai_error'
   | 'stream_completed'
   | 'tool_call_invalid';
 

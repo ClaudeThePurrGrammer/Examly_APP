@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Examly Materiali</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body { margin: 0; }
+button { font-family: inherit; }
+a { text-decoration: none; }
+.noscroll { scrollbar-width: none; -ms-overflow-style: none; }
+.noscroll::-webkit-scrollbar { display: none; }
+.rise { animation: rise 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.pill { animation: pill 300ms cubic-bezier(0.23, 1, 0.32, 1) backwards; will-change: transform; }
+@keyframes pill { from { transform: translateX(var(--from, 0px)); opacity: var(--fo, 0); } }
+.ico-on { animation: icoOn 260ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes icoOn { from { color: #626f69; } }
+@keyframes pillfade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.ring { stroke-dasharray: 204.2; animation: ring 800ms cubic-bezier(0.22, 1, 0.36, 1) 260ms backwards; }
+@keyframes ring { from { stroke-dashoffset: 204.2; } }
+.fill { transform-origin: left center; animation: fill 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes fill { from { transform: scaleX(0); } }
+.seg { transform-origin: left center; animation: seg 360ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes seg { from { opacity: 0; transform: scaleX(0.4); } }
+.press { cursor: pointer; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.press:active { transform: scale(0.97); transition-duration: 100ms; }
+.press:focus-visible { outline: 2px solid #1e6f4c; outline-offset: 2px; }
+.dot { animation: dot 2400ms ease-in-out infinite; }
+@keyframes dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: fade 150ms linear backwards; }
+  .ring, .fill, .seg, .dot { animation: none; }
+  .press, .press:active { transition: none; transform: none; }
+  .sheet, .scrim { transition: none !important; }
+}
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .pill { animation: pillfade 150ms linear backwards; }
+  .ico-on { animation: none; }
+}
+.rise2 { animation: rise 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.sk { animation: skp 1400ms ease-in-out infinite; }
+@keyframes skp { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+.cell { transition: background-color 180ms cubic-bezier(0.23, 1, 0.32, 1), color 180ms cubic-bezier(0.23, 1, 0.32, 1), border-color 180ms cubic-bezier(0.23, 1, 0.32, 1); }
+.fA { animation: fa 240ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+.fB { animation: fb 240ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes fa { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes fb { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.gin { animation: gin 260ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes gin { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.tr { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } .gin, .fA, .fB { animation: fade 150ms linear backwards; } .cell { transition: none !important; } .rise2 { animation: fade 150ms linear backwards; } .shx { transition: none !important; } }
+
+.rate { transition: background-color 160ms cubic-bezier(0.23, 1, 0.32, 1), color 160ms cubic-bezier(0.23, 1, 0.32, 1), border-color 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+.up { animation: up 460ms cubic-bezier(0.32, 0.72, 0, 1) backwards; }
+@keyframes up { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { .rate { transition: none; } .up { animation: fade 150ms linear backwards; } }
+.st1 { animation-delay: 140ms; } .st2 { animation-delay: 200ms; } .st3 { animation-delay: 260ms; }
+.slide { transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1); }
+@media (prefers-reduced-motion: reduce) { .slide { transition: none; } }
+</style>
+* { -webkit-tap-highlight-color: transparent; }
+button, a { touch-action: manipulation; }
+.sheet2 { animation: up 460ms cubic-bezier(0.32, 0.72, 0, 1) backwards; }
+.fld { transition: border-color 160ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+.fld:focus { border-color: #1e6f4c !important; box-shadow: 0 0 0 3px rgba(30,111,76,0.14); }
+.fld::placeholder { color: #626f69; opacity: 1; }
+.noscroll > *, .rise { flex-shrink: 0; }
+.fbox:focus-within { border-color: #1e6f4c !important; box-shadow: 0 0 0 3px rgba(30,111,76,0.14); }
+.chip { transition: background-color 160ms cubic-bezier(0.23, 1, 0.32, 1), color 160ms cubic-bezier(0.23, 1, 0.32, 1), border-color 160ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+.ringp { transition: stroke-dashoffset 520ms cubic-bezier(0.22, 1, 0.36, 1); }
+.okp { transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1), transform 260ms cubic-bezier(0.23, 1, 0.32, 1); }
+.cta { transition: background-color 200ms cubic-bezier(0.23, 1, 0.32, 1), color 200ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 240ms cubic-bezier(0.23, 1, 0.32, 1), transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+.shA { animation: shk 340ms cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+.shB { animation: shk2 340ms cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+@keyframes shk { 10%, 90% { transform: translateX(-1px); } 20%, 80% { transform: translateX(2px); } 30%, 50%, 70% { transform: translateX(-4px); } 40%, 60% { transform: translateX(4px); } }
+@keyframes shk2 { 10%, 90% { transform: translateX(-1px); } 20%, 80% { transform: translateX(2px); } 30%, 50%, 70% { transform: translateX(-4px); } 40%, 60% { transform: translateX(4px); } }
+.pop { animation: popin 360ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes popin { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
+.draw { stroke-dasharray: 30; animation: draw 420ms cubic-bezier(0.22, 1, 0.36, 1) 160ms backwards; }
+@keyframes draw { from { stroke-dashoffset: 30; } }
+.halo { animation: halo 900ms cubic-bezier(0.23, 1, 0.32, 1) 120ms backwards; }
+@keyframes halo { from { opacity: 0.5; transform: scale(0.8); } to { opacity: 0; transform: scale(1.7); } }
+.sfade { animation: sf 280ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes sf { from { opacity: 0; } }
+.nodedot { animation: dot 2000ms ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .shA, .shB, .pop, .halo, .nodedot { animation: none; } .draw { animation: none; } .sheet2 { animation: fade 150ms linear backwards; } .ringp, .okp, .cta, .chip, .fld { transition: none; } .sfade { animation: none; } }
+.spn { animation: spn 900ms linear infinite; transform-origin: 50% 50%; }
+@keyframes spn { to { transform: rotate(360deg); } }
+.beam { animation: beam 1500ms cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
+@keyframes beam { from { transform: translateY(0); } to { transform: translateY(var(--h, 170px)); } }
+.sk { background: linear-gradient(90deg,#f1f5f2 0%,#e3e9e5 50%,#f1f5f2 100%); background-size: 200% 100%; animation: skm 1400ms linear infinite; }
+@keyframes skm { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes pls { from { opacity: 0.45; } to { opacity: 1; } }
+.hr { animation: hr 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes hr { from { opacity: 0; transform: translateY(14px); } }
+.seg { transform-origin: 0 50%; animation: segi 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes segi { from { transform: scaleX(0); } }
+.tf { transition: width 260ms cubic-bezier(0.23, 1, 0.32, 1), background-color 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+@media (prefers-reduced-motion: reduce) { .spn, .beam, .sk { animation: none; } .hr, .seg { animation: none; } .tf { transition: none; } }
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; background: #fbfcfa; color: #10201a; font-family: Inter, system-ui, sans-serif">
+  <a class="press" href="EsameDettaglio.dc.html" aria-label="Indietro" style="position:absolute;top:56px;left:20px;z-index:10;width:44px;height:44px;border-radius:999px;background:rgba(255,255,255,0.16);color:#ffffff;border:1px solid rgba(255,255,255,0.28);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg></a>
+  <div class="noscroll" style="position:absolute;inset:0;overflow-y:auto;padding-bottom:140px;display:flex;flex-direction:column;gap:22px;box-sizing:border-box">
+    <div class="hr" style="flex:none;background:linear-gradient(150deg,#23805a,#1e6f4c 45%,#14513a);border-radius:0 0 32px 32px;box-shadow:0 14px 30px -12px rgba(20,81,58,0.55);padding:116px 24px 26px;color:#ffffff;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden">
+      <div style="position:absolute;top:-90px;right:-90px;width:260px;height:260px;border-radius:999px;background:radial-gradient(circle,rgba(255,255,255,0.16),rgba(255,255,255,0) 68%)"></div>
+      <span style="position:relative;font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.78)">Analisi con Aurey</span>
+      <h1 style="position:relative;margin:0;font-size:28px;line-height:34px;font-weight:600;letter-spacing:-0.025em">Materiale di studio</h1>
+      <span style="position:relative;font-size:15px;line-height:22px;color:rgba(255,255,255,0.86)">Incolla appunti, uno stralcio di slide o di un capitolo: Examly ne estrae un riassunto, gli argomenti chiave e una stima della difficoltà.</span>
+    </div>
+
+    <sc-if value="{{ showInput }}" hint-placeholder-val="{{ true }}">
+    <div class="hr" style="flex:none;padding:0 20px;display:flex;flex-direction:column;gap:12px;animation-delay:80ms">
+      <div style="position:relative;flex:none;overflow:hidden;box-sizing:border-box;border-radius:20px;border:1px solid {{ boxBd }};background:#ffffff;box-shadow:{{ boxSh }};transition:border-color 160ms cubic-bezier(0.23,1,0.32,1), box-shadow 160ms cubic-bezier(0.23,1,0.32,1)" class="fbox">
+        <span style="position:absolute;left:16px;top:12px;font-size:12px;font-weight:600;color:#4e6159;pointer-events:none">Materiale</span>
+        <textarea value="{{ text }}" onInput="{{ onType }}" placeholder="Incolla qui il testo da analizzare…" aria-label="Materiale" disabled="{{ loading }}" style="display:block;width:100%;box-sizing:border-box;height:150px;border:0;background:transparent;resize:none;padding:34px 16px 44px;font-family:inherit;font-size:16px;line-height:23px;color:#10201a;outline:none;opacity:{{ taOp }}"></textarea>
+        <div style="position:absolute;left:0;right:0;bottom:0;height:40px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;justify-content:space-between;background:#ffffff;border-top:1px solid rgba(98,111,105,0.14)">
+          <span style="font-size:13px;font-weight:500;color:{{ cntFg }};display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums">{{ cntTxt }}</span>
+          <span style="width:64px;height:4px;border-radius:2px;background:#e3e9e5;overflow:hidden"><span class="tf" style="display:block;height:100%;width:{{ cntPct }};border-radius:2px;background:{{ cntBar }}"></span></span>
+        </div>
+        <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}"><span class="beam" style="--h:110px;position:absolute;left:0;right:0;top:0;height:40px;background:linear-gradient(to bottom,rgba(30,111,76,0),rgba(30,111,76,0.22));border-bottom:2px solid rgba(30,111,76,0.7)"></span></sc-if>
+      </div>
+      <sc-if value="{{ canSample }}" hint-placeholder-val="{{ true }}">
+      <button class="press chip" type="button" onClick="{{ sample }}" style="align-self:flex-start;height:40px;padding:0 16px 0 12px;border-radius:999px;border:1px solid #e3e9e5;background:#ffffff;color:#1e6f4c;font-family:inherit;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;box-shadow:0 2px 8px rgba(16,32,26,0.04)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9Z"></path><path d="M18.5 16.5v4M16.5 18.5h4"></path></svg>Prova con un esempio</button>
+      </sc-if>
+      <sc-if value="{{ notError }}" hint-placeholder-val="{{ true }}"><span style="font-size:13px;line-height:19px;color:#626f69">Per ora funziona su testo incollato — il caricamento di PDF e immagini è previsto per una fase successiva.</span></sc-if>
+    </div></sc-if>
+
+    <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}">
+    <div class="hr" style="flex:none;padding:0 20px;display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;align-items:center;gap:12px;color:#4e6159;font-size:15px;font-weight:500"><svg class="spn" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9" stroke="#e3e9e5"></circle><path d="M12 3a9 9 0 0 1 9 9" stroke="#1e6f4c"></path></svg>Leggo il materiale…</div>
+      <div style="display:flex;flex-direction:column;gap:10px"><span style="display:block;background:rgba(98,111,105,0.2);animation:pls 1200ms ease-in-out infinite alternate;height:12px;border-radius:6px;width:92%"></span><span style="display:block;background:rgba(98,111,105,0.2);animation:pls 1200ms ease-in-out infinite alternate;height:12px;border-radius:6px;width:100%"></span><span style="display:block;background:rgba(98,111,105,0.2);animation:pls 1200ms ease-in-out infinite alternate;height:12px;border-radius:6px;width:68%"></span></div>
+    </div></sc-if>
+
+    <sc-if value="{{ error }}" hint-placeholder-val="{{ false }}">
+    <div class="hr" style="flex:none;padding:0 20px">
+      <div style="box-sizing:border-box;border-radius:20px;border:1px solid #e3e9e5;background:#ffffff;box-shadow:0 4px 14px rgba(16,32,26,0.06);padding:20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px">
+        <span style="width:48px;height:48px;border-radius:999px;background:rgba(156,74,36,0.1);color:#9c4a24;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5M12 16.5v.1"></path></svg></span>
+        <span style="font-size:17px;font-weight:600;letter-spacing:-0.01em">Analisi non disponibile</span>
+        <span style="font-size:15px;line-height:22px;color:#4e6159">{{ errMsg }}</span>
+        <button class="press" type="button" onClick="{{ analyze }}" style="margin-top:8px;min-height:48px;padding:0 28px;border-radius:999px;border:1px solid #e3e9e5;background:#f1f5f2;color:#10201a;font-family:inherit;font-size:16px;font-weight:600">Riprova</button>
+      </div>
+    </div></sc-if>
+
+    <sc-if value="{{ result }}" hint-placeholder-val="{{ false }}">
+    <div style="flex:none;padding:0 20px;display:flex;flex-direction:column;gap:22px">
+      <div class="hr" style="display:flex;align-items:center;gap:12px;box-sizing:border-box;border-radius:20px;border:1px solid #e3e9e5;background:#ffffff;padding:12px 12px 12px 14px;box-shadow:0 2px 8px rgba(16,32,26,0.04)">
+        <span style="width:40px;height:40px;flex:none;border-radius:12px;background:#f1f5f2;color:#626f69;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="3"></rect><path d="M9 8.5h6M9 12.5h6M9 16.5h3"></path></svg></span>
+        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#626f69;white-space:nowrap">Materiale analizzato</span><span style="font-size:15px;color:#10201a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ textLine }}</span></span>
+        <button class="press" type="button" onClick="{{ edit }}" style="flex:none;height:36px;padding:0 14px;border-radius:999px;border:0;background:rgba(30,111,76,0.1);color:#1e6f4c;font-family:inherit;font-size:14px;font-weight:600">Modifica</button>
+      </div>
+      <div class="hr" style="display:flex;flex-direction:column;gap:12px;animation-delay:80ms"><div style="display:flex;align-items:center;gap:10px"><span style="width:32px;height:32px;border-radius:10px;background:rgba(30,111,76,0.1);color:#1e6f4c;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"></rect><path d="M15.5 8.5V6.5A2.5 2.5 0 0 0 13 4H6.5A2.5 2.5 0 0 0 4 6.5V13a2.5 2.5 0 0 0 2.5 2.5h2"></path></svg></span><span style="font-size:17px;font-weight:600;letter-spacing:-0.01em">Riassunto</span></div>
+        <div style="box-sizing:border-box;border-radius:20px;border:1px solid #e3e9e5;background:#ffffff;box-shadow:0 4px 14px rgba(16,32,26,0.06);padding:16px 18px;font-size:16px;line-height:24px;color:#10201a">{{ summary }}</div>
+      </div>
+      <div class="hr" style="display:flex;flex-direction:column;gap:12px;animation-delay:160ms"><div style="display:flex;align-items:center;gap:10px"><span style="width:32px;height:32px;border-radius:10px;background:rgba(30,111,76,0.1);color:#1e6f4c;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9Z"></path></svg></span><span style="font-size:17px;font-weight:600;letter-spacing:-0.01em">Argomenti chiave</span></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <sc-for list="{{ topics }}" as="t" hint-placeholder-count="4"><span class="pop" style="animation-delay:{{ t.delay }};height:34px;padding:0 14px;border-radius:999px;background:rgba(30,111,76,0.1);color:#1e6f4c;font-size:14px;font-weight:600;display:flex;align-items:center">{{ t.t }}</span></sc-for>
+        </div>
+      </div>
+      <div class="hr" style="display:flex;flex-direction:column;gap:12px;animation-delay:240ms">
+        <div style="display:flex;align-items:center;gap:12px"><span style="color:#626f69;display:flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16"></path><path d="M8 15l3.5-4 3 2.5L19 7.5"></path></svg></span><span style="flex:1;font-size:15px;color:#4e6159">Difficoltà stimata</span><span style="font-size:16px;font-weight:600">{{ diffLabel }}</span></div>
+        <div style="display:flex;gap:6px"><sc-for list="{{ segs }}" as="g" hint-placeholder-count="5"><span class="seg" style="animation-delay:{{ g.delay }};flex:1;height:8px;border-radius:4px;background:{{ g.bg }}"></span></sc-for></div>
+      </div>
+    </div></sc-if>
+  </div>
+
+  <div style="position:absolute;left:0;right:0;bottom:0;z-index:5;padding:34px 20px calc(20px + env(safe-area-inset-bottom, 0px));background:linear-gradient(to top,#fbfcfa 68%,rgba(251,252,250,0))">
+    <button class="press cta" type="button" onClick="{{ ctaGo }}" disabled="{{ loading }}" style="min-height:56px;width:100%;box-sizing:border-box;border:0;border-radius:999px;background:{{ ctaBg }};color:{{ ctaFg }};font-family:inherit;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:{{ ctaSh }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9Z"></path><path d="M18.5 16.5v4M16.5 18.5h4"></path></svg>{{ ctaLabel }}</button>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+
+const CFG = {"phase": "result", "text": "La distribuzione normale è simmetrica rispetto alla media μ; la deviazione standard σ ne regola l’ampiezza. Circa il 68% dei valori cade entro una deviazione standard dalla media e il 95% entro due. Standardizzando una variabile X con Z = (X − μ)/σ si ottiene la normale standard, che si legge sulle tabelle.", "errMsg": ""};
+const SAMPLE = 'La distribuzione normale è simmetrica rispetto alla media μ; la deviazione standard σ ne regola l’ampiezza. Circa il 68% dei valori cade entro una deviazione standard dalla media e il 95% entro due. Standardizzando una variabile X con Z = (X − μ)/σ si ottiene la normale standard, che si legge sulle tabelle.';
+const RES = { summary: 'La distribuzione normale è simmetrica attorno alla media e la sua ampiezza dipende dalla deviazione standard. Standardizzando una variabile si può leggere la probabilità sulle tabelle della normale standard.', topics: ['Distribuzione normale', 'Deviazione standard', 'Standardizzazione', 'Regola 68–95'], diff: 2 };
+const DL = ['Introduttivo', 'Facile', 'Intermedio', 'Avanzato', 'Molto avanzato'];
+class Component extends DCLogic {
+  state = { phase: CFG.phase, text: CFG.text, errMsg: CFG.errMsg, focus: false };
+  renderVals() {
+    const self = this, s = this.state, n = s.text.trim().length;
+    const loading = s.phase === 'loading';
+    const analyze = () => {
+      if (s.phase === 'loading') return;
+      if (s.text.trim().length < 20) { self.setState({ phase: 'error', errMsg: 'Incolla almeno qualche riga di testo da analizzare.' }); return; }
+      self.setState({ phase: 'loading' });
+      if (CFG.hold) return;
+      setTimeout(() => { if (self.state.phase === 'loading') self.setState({ phase: 'result' }); }, 2600);
+    };
+    const first = s.text.trim().replace(/\s+/g, ' ');
+    return {
+      notError: s.phase !== 'error', idle: s.phase === 'idle', canSample: s.phase === 'idle' || s.phase === 'error', loading: loading, error: s.phase === 'error', result: s.phase === 'result',
+      showInput: s.phase !== 'result',
+      text: s.text, onType: (e) => self.setState({ text: e.target.value, phase: s.phase === 'error' ? 'idle' : s.phase }),
+      sample: () => self.setState({ text: SAMPLE }),
+      taOp: loading ? 0.6 : 1,
+      boxBd: '#e3e9e5', boxSh: '0 4px 14px rgba(16,32,26,0.06)',
+      cntTxt: n === 0 ? 'Nessun testo' : (n >= 20 ? n + ' caratteri · pronto' : n + ' caratteri · ne servono almeno 20'),
+      cntFg: n >= 20 ? '#1e6f4c' : '#626f69', cntPct: Math.min(100, Math.round(n / 20 * 100)) + '%', cntBar: n >= 20 ? '#1e6f4c' : '#9aa7a0',
+      errMsg: s.errMsg, analyze: analyze,
+      textLine: first, edit: () => self.setState({ phase: 'idle' }),
+      summary: RES.summary, topics: RES.topics.map((t, i) => ({ t: t, delay: (260 + i * 70) + 'ms' })),
+      diffLabel: DL[RES.diff], segs: [0, 1, 2, 3, 4].map(i => ({ bg: i <= RES.diff ? '#1e6f4c' : '#e3e9e5', delay: (320 + i * 60) + 'ms' })),
+      ctaGo: s.phase === 'result' ? () => self.setState({ phase: 'idle', text: '' }) : analyze,
+      ctaLabel: loading ? 'Analizzo…' : (s.phase === 'result' ? 'Analizza un altro testo' : 'Analizza'),
+      ctaBg: loading ? '#e3e9e5' : '#1e6f4c', ctaFg: loading ? '#626f69' : '#ffffff', ctaSh: loading ? 'none' : '0 10px 24px -10px rgba(20,81,58,0.6)',
+    };
+  }
+}
+
+</script>
+</body>
+</html>

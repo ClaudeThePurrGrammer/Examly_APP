@@ -88,7 +88,9 @@ export function sortByPriority(topics: Topic[]): Topic[] {
 
 export async function updateTopicNotes(topicId: string, notes: string): Promise<void> {
   await updateJSON<Topic[]>(StorageKeys.topics, [], (topics) =>
-    topics.map((topic) => (topic.id === topicId ? { ...topic, notes } : topic)),
+    topics.map((topic) =>
+      topic.id === topicId ? { ...topic, notes, notesUpdatedAt: new Date().toISOString() } : topic,
+    ),
   );
 }
 

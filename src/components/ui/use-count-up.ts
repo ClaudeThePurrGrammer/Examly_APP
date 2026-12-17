@@ -13,7 +13,7 @@ import { useReducedMotion } from '@/components/ui/use-reduced-motion';
  * otherwise-static screen isn't worth that trade. Under reduced motion it
  * doesn't animate at all — the final value is simply there.
  */
-export function useCountUp(from: number, to: number, durationMs = 700): number {
+export function useCountUp(from: number, to: number, durationMs = 700, delayMs = 0): number {
   const reducedMotion = useReducedMotion();
   const [value, setValue] = useState(reducedMotion ? to : from);
   const frame = useRef<number | null>(null);
@@ -29,10 +29,10 @@ export function useCountUp(from: number, to: number, durationMs = 700): number {
       };
     }
 
-    const started = Date.now();
+    const started = Date.now() + delayMs;
     const step = () => {
       const elapsed = Date.now() - started;
-      const progress = Math.min(1, elapsed / durationMs);
+      const progress = Math.min(1, Math.max(0, elapsed / durationMs));
       // Ease out: most of the distance early, settling into the final value.
       const eased = 1 - Math.pow(1 - progress, 3);
       setValue(Math.round(from + (to - from) * eased));
@@ -43,7 +43,7 @@ export function useCountUp(from: number, to: number, durationMs = 700): number {
     return () => {
       if (frame.current !== null) cancelAnimationFrame(frame.current);
     };
-  }, [from, to, durationMs, reducedMotion]);
+  }, [from, to, durationMs, delayMs, reducedMotion]);
 
   return value;
 }

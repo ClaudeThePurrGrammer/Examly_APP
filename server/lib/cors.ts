@@ -12,8 +12,9 @@ export function withCORS(
   return async (req: VercelRequest, res: VercelResponse) => {
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-    // Authorization carries the Supabase token; without it a browser (web build) fails the preflight.
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    // Authorization carries the Supabase token and X-OpenRouter-Key the student's own OpenRouter key;
+    // without them a browser (web build) fails the preflight.
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-OpenRouter-Key');
 
     if (req.method === 'OPTIONS') {
       res.status(204).end();

@@ -22,9 +22,13 @@ import {
   type AureyAttention,
 } from '@/features/aurey/aurey-attention';
 import { useAureyPresence } from '@/features/aurey/aurey-presence';
-import { isAureyHidden, parseAureyScreenContext, scopeForScreen } from '@/features/aurey/aurey-routing';
+import {
+  isAureyHidden,
+  parseAureyScreenContext,
+  scopeForScreen,
+  scopeToParams,
+} from '@/features/aurey/aurey-routing';
 import { AureySheet } from '@/features/aurey/aurey-sheet';
-import type { AureyScreenContext, AureyThreadScope } from '@/features/aurey/aurey.types';
 import { useTheme } from '@/hooks/use-theme';
 import { StorageKeys, readJSON, writeJSON } from '@/services/storage';
 
@@ -63,11 +67,13 @@ export function AureyBubble() {
   const reducedMotion = useReducedMotion();
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
 
-  const [open, setOpen] = useState(false);
-  const [origin, setOrigin] = useState({ x: 0, y: 0 });
   const [attention, setAttention] = useState<AureyAttention>({ active: false, reason: '' });
-  const [activeScreenContext, setActiveScreenContext] = useState<AureyScreenContext>({ screen: 'home' });
-  const [activeScope, setActiveScope] = useState<AureyThreadScope>('global');
+  // The sheet's state lives in the provider: the orb beside the tab bar
+  // opens this same sheet, and the bubble is the one place that renders it.
+  const sheetOpen = presence?.sheetOpen ?? false;
+  const activeScreenContext = presence?.sheetRequest.screenContext ?? { screen: 'home' };
+  const activeScope = scopeForScreen(activeScreenContext);
+  const origin = presence?.sheetRequest.origin ?? { x: 0, y: 0, size: SIZE };
 
   const hidden = isAureyHidden(pathname);
   const onTabRoute = TAB_ROUTES.has(pathname);
@@ -183,15 +189,14 @@ export function AureyBubble() {
   const openPanel = () => {
     void hapticFor('menuOpened');
     // Read the live position here, on the JS thread, rather than during
-    // render: this is the point the panel has to grow out of.
-    setOrigin({ x: x.value + SIZE / 2, y: y.value + SIZE / 2 });
-    // Snapshotted at open time, not tracked live — if a reply inside the
-    // panel ever navigates the app underneath it, the open conversation
-    // shouldn't silently jump to a different thread mid-read.
-    const screenContext = parseAureyScreenContext(pathname);
-    setActiveScreenContext(screenContext);
-    setActiveScope(scopeForScreen(screenContext));
-    setOpen(true);
+    // render: this is the point the panel has to grow out of. The screen
+    // context is snapshotted at open time, not tracked live — if a reply
+    // inside the panel ever navigates the app underneath it, the open
+    // conversation shouldn't silently jump to a different thread mid-read.
+    presence?.openSheet({
+      origin: { x: x.value + SIZE / 2, y: y.value + SIZE / 2, size: SIZE },
+      screenContext: parseAureyScreenContext(pathname),
+    });
 
     if (attention.active) {
       setAttention({ active: false, reason: '' });
@@ -232,11 +237,7 @@ export function AureyBubble() {
     const slide = reducedMotion ? 0 : tucked.value * towardsEdge * (SIZE * 0.7);
     const shrink = reducedMotion ? 1 : 1 - tucked.value * 0.15;
     return {
-      transform: [
-        { translateX: x.value + slide },
-        { translateY: y.value },
-        { scale: shrink },
-      ],
+      transform: [{ translateX: x.value + slide }, { translateY: y.value }, { scale: shrink }],
       opacity: 1 - tucked.value * 0.85,
     };
   });
@@ -247,9 +248,7 @@ export function AureyBubble() {
         <GestureDetector gesture={gesture}>
           <Animated.View
             accessibilityRole="button"
-            accessibilityLabel={
-              attention.active ? `Apri Aurey — c'è ${attention.reason}` : 'Apri Aurey'
-            }
+            accessibilityLabel={attention.active ? `Apri Aurey — c'è ${attention.reason}` : 'Apri Aurey'}
             accessibilityHint="Trascinalo per spostarlo su un lato dello schermo"
             // The drag has a tappable equivalent: a screen reader can't
             // throw the bubble across the screen, so parking it is offered
@@ -311,20 +310,15 @@ export function AureyBubble() {
       ) : null}
 
       <AureySheet
-        visible={open}
-        onClose={() => setOpen(false)}
+        visible={sheetOpen}
+        onClose={() => presence?.closeSheet()}
         onExpand={() => {
-          setOpen(false);
-          const params: Record<string, string> =
-            activeScope === 'global'
-              ? {}
-              : 'examId' in activeScope
-                ? { scopeType: 'exam', scopeId: activeScope.examId }
-                : { scopeType: 'session', scopeId: activeScope.sessionId };
-          router.push({ pathname: '/assistant', params });
+          presence?.closeSheet();
+          router.push({ pathname: '/assistant', params: scopeToParams(activeScope) });
         }}
         originX={origin.x}
         originY={origin.y}
+        originSize={origin.size}
         scope={activeScope}
         screenContext={activeScreenContext}
       />

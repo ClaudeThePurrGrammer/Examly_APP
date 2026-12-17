@@ -61,9 +61,7 @@ export function openingLine(daysLeft: number | null, date = new Date()): string 
   if (daysLeft <= 3) return 'Pochi giorni: meglio poche cose, fatte bene.';
   if (daysLeft <= 7) return `Una settimana scarsa all'esame. C'è tempo per arrivarci con calma.`;
 
-  return hour < 13
-    ? 'C’è tempo: comincia da una cosa sola.'
-    : 'C’è tempo. Anche mezz’ora oggi conta.';
+  return hour < 13 ? 'C’è tempo: comincia da una cosa sola.' : 'C’è tempo. Anche mezz’ora oggi conta.';
 }
 
 // --- Preparazione ----------------------------------------------------------
@@ -118,7 +116,7 @@ export function planSummary(totalMinutes: number, taskCount: number): string {
   if (taskCount === 0) return 'Niente di urgente da recuperare adesso.';
   // Says how many there are and nothing about "filling" the time: the plan
   // never spends more than the time chosen, and often spends less.
-  const attivita = taskCount === 1 ? "1 attività" : `${taskCount} attività`;
+  const attivita = taskCount === 1 ? '1 attività' : `${taskCount} attività`;
   return `${attivita}, dagli argomenti più indietro in giù.`;
 }
 
@@ -196,8 +194,7 @@ export const EMPTY = {
   },
   courses: {
     title: 'Si parte da un corso',
-    description:
-      'Aggiungi un corso e potrai collegarci gli esami, con date e argomenti da seguire.',
+    description: 'Aggiungi un corso e potrai collegarci gli esami, con date e argomenti da seguire.',
     action: 'Aggiungi corso',
   },
   progress: {
@@ -213,7 +210,7 @@ export const EMPTY = {
   },
   day: {
     title: 'Giornata libera',
-    description: 'Nessun evento in programma per questo giorno. Puoi aggiungerne uno quando vuoi.',
+    description: 'Una pausa vera: niente in programma. Se ti serve, aggiungi un evento.',
     action: 'Aggiungi evento',
   },
   topicSessions: {
@@ -259,4 +256,190 @@ export const STAT_LABEL = {
   mastery: 'padronanza',
   /** The average across every exam — Progressi's hero number and Profilo's stat. */
   averagePreparation: 'preparazione media',
+} as const;
+
+// --- Dettaglio esame e argomento (v2) ----------------------------------------
+
+/**
+ * "12 argomenti da consolidare entro il 29 ottobre": the v2 hero names the
+ * exam date instead of `exam-pace.ts`'s "in 4 settimane", since the date is
+ * already the big number's caption.
+ */
+export function paceLineByDate(toConsolidate: number, topicCount: number, examDateLabel: string): string {
+  if (topicCount === 0) return 'Nessun argomento ancora';
+  if (toConsolidate === 0) return 'Tutti gli argomenti consolidati';
+  const argomenti = toConsolidate === 1 ? 'argomento' : 'argomenti';
+  return `${toConsolidate} ${argomenti} da consolidare entro il ${examDateLabel}`;
+}
+
+/** "Da riprendere" only while something is still below consolidated. */
+export function examTopicsSectionTitle(toConsolidate: number): string {
+  return toConsolidate > 0 ? 'Da riprendere' : 'Argomenti';
+}
+
+/** The fold under the first rows of a long topic list. */
+export function showAllTopicsLabel(total: number, expanded: boolean): string {
+  return expanded ? 'Mostra meno' : `Mostra tutti (${total})`;
+}
+
+/** "Oggi", "Domani", "12 giorni", and for an exam already behind us, "Passato". */
+export function examCountdown(daysLeft: number): string {
+  if (daysLeft < 0) return 'Passato';
+  if (daysLeft === 0) return 'Oggi';
+  if (daysLeft === 1) return 'Domani';
+  return `${daysLeft} giorni`;
+}
+
+/** Label of an Aurey conversation held during a session: "Sessione del 1 ottobre". */
+export function sessionConversationLabel(dateLabel: string): string {
+  return `Sessione del ${dateLabel}`;
+}
+
+// --- Aggiungi / Modifica ----------------------------------------------------
+
+/**
+ * Copy of the "Aggiungi …" and "Modifica evento" sheets, verbatim from the
+ * boards (AggiungiEsame, AggiungiCorso, AggiungiArgomento, AggiungiPromemoria,
+ * CalendarioEvento, CalendarioModifica*). Validation messages and helper-line
+ * fragments live next to the rules that use them (`add-logic.ts`,
+ * `event-draft.ts`) so each message stays beside the check that raises it.
+ */
+export const ADD = {
+  cancel: 'Annulla',
+  done: 'Fatto',
+  saveError: 'Non siamo riusciti a salvare. Riprova.',
+  exam: {
+    eyebrow: 'Nuovo esame',
+    title: 'Aggiungi esame',
+    intro: 'Nome, data e corso. Subito dopo carichi il programma: da lì nascono gli argomenti e il percorso.',
+    nameLabel: 'Nome dell’esame',
+    namePlaceholder: 'Es. Programmazione II',
+    courseLabel: 'Corso',
+    cta: 'Salva esame',
+    doneTitle: 'Esame aggiunto',
+    doneSub:
+      'Ultimo passo: carica il programma del corso, o i tuoi appunti. Aurey ne ricava argomenti, ordine e ore.',
+    upload: 'Carica il programma',
+  },
+  course: {
+    eyebrow: 'Nuovo corso',
+    title: 'Aggiungi corso',
+    intro: 'Il contenitore di esami e materiale. Puoi aggiungere orario e docente più avanti.',
+    nameLabel: 'Nome del corso',
+    namePlaceholder: 'Es. Programmazione II',
+    cta: 'Salva corso',
+    doneTitle: 'Corso aggiunto',
+    doneSub: 'Ora puoi collegarci i tuoi esami.',
+    next: 'Aggiungi un esame',
+  },
+  topic: {
+    eyebrow: 'Nuovo argomento',
+    title: 'Aggiungi argomento',
+    intro: 'Un argomento in più da tracciare separatamente dentro un esame già esistente.',
+    nameLabel: 'Nome dell’argomento',
+    namePlaceholder: 'Es. Ereditarietà',
+    examLabel: 'Esame',
+    cta: 'Salva argomento',
+    doneTitle: 'Argomento aggiunto',
+    doneSub: 'Lo trovi nell’esame, ancora da verificare.',
+    again: 'Aggiungine un altro',
+  },
+  task: {
+    eyebrow: 'Nuovo promemoria',
+    title: 'Aggiungi promemoria',
+    intro: 'Un impegno singolo con scadenza: consegna, laboratorio, ripasso fuori piano.',
+    nameLabel: 'Cosa devi fare',
+    namePlaceholder: 'Es. Ritirare i libri in biblioteca',
+    cta: 'Salva promemoria',
+    doneTitle: 'Promemoria aggiunto',
+    doneSub: 'Lo trovi nell’agenda, alla sua scadenza.',
+    next: 'Vedi in agenda',
+  },
+  event: {
+    eyebrow: 'Nuovo evento',
+    title: 'Aggiungi evento',
+    cta: 'Salva evento',
+    doneTitle: 'Evento aggiunto',
+    doneSub: 'Lo trovi nel calendario, al suo giorno.',
+    again: 'Aggiungine un altro',
+    kinds: { scadenza: 'Scadenza', lezione: 'Lezione', task: 'Promemoria' },
+    tabsLabel: 'Tipo di evento',
+    titleLabel: 'Titolo',
+    titlePlaceholder: 'Es. Consegna progetto di Reti',
+    courseOptional: 'Corso (facoltativo)',
+    course: 'Corso',
+    weekday: 'Giorno',
+    time: 'Orario',
+    start: 'Inizio',
+    end: 'Fine',
+    roomLabel: 'Aula (facoltativo)',
+    roomPlaceholder: 'Es. Aula A1',
+  },
+  edit: {
+    eyebrow: 'Modifica evento',
+    titles: { scadenza: 'Modifica scadenza', lezione: 'Modifica lezione', task: 'Modifica promemoria' },
+    loadingTitle: 'Modifica evento',
+    loading: 'Carico…',
+    cta: 'Salva modifiche',
+    doneTitle: 'Modifiche salvate',
+    doneSub: 'L’evento è aggiornato nel calendario.',
+    back: 'Torna al calendario',
+    // Not on the boards: the event was deleted between the tap and the load.
+    notFound: {
+      title: 'Evento non trovato',
+      description: 'Potrebbe essere stato rimosso.',
+      cta: 'Torna indietro',
+    },
+  },
+  /** The two "you can't start here yet" scenes (AggiungiEsameNoCorsi, AggiungiArgomentoVuoto). */
+  chain: {
+    course: { title: 'Corso', sub: 'Il contenitore di esami e materiale' },
+    exam: { title: 'Esami', sub: 'Con data e corso collegato' },
+    topic: { title: 'Argomenti', sub: 'Da seguire dentro ogni esame' },
+    here: 'Da qui',
+  },
+  noCourses: {
+    title: 'Si parte da un corso',
+    description: 'Aggiungi un corso e potrai collegarci gli esami, con date e argomenti da seguire.',
+    cta: 'Aggiungi corso',
+  },
+  noExams: {
+    title: 'Prima serve un esame',
+    description: 'Aggiungi prima un esame per poter registrare un argomento.',
+    cta: 'Aggiungi esame',
+  },
+} as const;
+
+// --- Elimina account (Impostazioni) -------------------------------------------
+
+export const DELETE_ACCOUNT = {
+  step1: {
+    title: 'Eliminare l’account?',
+    body: 'Spariranno profilo, corsi, esami, argomenti, sessioni di studio, quiz, materiali e conversazioni con Aurey. Sia dall’account sia da questo telefono.',
+    confirm: 'Continua',
+    cancel: 'Annulla',
+  },
+  step2: {
+    title: 'Questa azione non si può annullare',
+    body: 'Non potremo recuperare nulla. Se in futuro crei un nuovo account, ripartirai da zero.',
+    confirm: 'Elimina definitivamente',
+    confirming: 'Eliminazione in corso…',
+    back: 'Indietro',
+  },
+  error:
+    'Non sono riuscito a eliminare l’account. Controlla la connessione e riprova. Non è stato cancellato nulla.',
+} as const;
+
+// --- Promemoria (Impostazioni) ------------------------------------------------
+
+export const REMINDERS = {
+  footer:
+    'Un promemoria alle 9:00 nei giorni con sessioni di studio, prima degli esami e delle scadenze. Quando lo attivi, il telefono chiede il permesso.',
+  blocked: {
+    title: 'Le notifiche sono spente nel telefono',
+    description:
+      'Per ricevere i promemoria, consenti le notifiche di Examly dalle impostazioni del telefono.',
+    confirm: 'Apri Impostazioni',
+    cancel: 'Non ora',
+  },
 } as const;

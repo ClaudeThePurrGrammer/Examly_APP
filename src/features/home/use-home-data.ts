@@ -1,16 +1,13 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
-import { getPreferences } from '@/services/preferences.service';
-import { computeExamProgress, computeOverallCompletion } from '@/services/progress.service';
-import { getCourses, getDeadlines, getExams, getProfile, isSemesterEmpty } from '@/services/semester.service';
+import { loadHomeSummary } from '@/features/home/load-home-summary';
+import type { HomeSummary } from '@/features/home/home-summary';
+import { getExams, getProfile, isSemesterEmpty } from '@/services/semester.service';
 import { autoRescheduleOverdueSessions } from '@/services/sessions.service';
-import { selectFocusExam, selectUpcoming, type UpcomingItem } from '@/services/study-plan.service';
 import { ensureTopicsForExams } from '@/services/topics.service';
-import type { Exam, ExamProgress, StudentProfile, Topic } from '@/types';
+import type { StudentProfile } from '@/types';
 import { toISODate } from '@/utils/date';
-
-export type ExamProgressRow = { exam: Exam; progress: ExamProgress };
 
 export type HomeData = {
   loading: boolean;
@@ -18,79 +15,49 @@ export type HomeData = {
   error: boolean;
   reload: () => Promise<void>;
   profile: StudentProfile;
-  focusExam: Exam | null;
-  focusProgress: ExamProgress | null;
-  /** All topics on record — the "Cosa devo fare?" card filters to the focus exam itself. */
-  topics: Topic[];
-  /** The student's usual daily budget, used as the card's starting selection. */
-  defaultMinutes: number;
-  upcoming: UpcomingItem[];
-  overallCompletion: number;
-  examProgressList: ExamProgressRow[];
+  summary: HomeSummary | null;
 };
 
-const INITIAL: Omit<HomeData, 'loading' | 'empty' | 'error' | 'reload'> = {
-  profile: { name: '', university: '', degree: '' },
-  focusExam: null,
-  focusProgress: null,
-  topics: [],
-  defaultMinutes: 60,
-  upcoming: [],
-  overallCompletion: 0,
-  examProgressList: [],
-};
+const EMPTY_PROFILE: StudentProfile = { name: '', university: '', degree: '' };
 
 /**
- * Loads and derives everything the Home screen shows, straight from the
- * Fase 1 services — nothing here is hardcoded in the component. Reloads
- * whenever Home regains focus, so returning from onboarding, an "Aggiungi…"
- * flow, or Impostazioni always reflects the latest saved data.
+ * Loads everything Home v2 shows. The numbers come from `loadHomeSummary`
+ * (pure logic in `home-summary.ts`); this hook only runs the two writes that
+ * have to happen first — the overdue-session sweep and the topic backfill —
+ * and reloads whenever Home regains focus, so returning from any "Aggiungi…"
+ * flow shows the latest data.
  */
 export function useHomeData(): HomeData {
   const [loading, setLoading] = useState(true);
   const [empty, setEmpty] = useState(false);
   const [error, setError] = useState(false);
-  const [data, setData] = useState(INITIAL);
+  const [profile, setProfile] = useState(EMPTY_PROFILE);
+  const [summary, setSummary] = useState<HomeSummary | null>(null);
 
   const load = useCallback(async () => {
     try {
+      const today = toISODate(new Date());
       // Quietly resolves any session whose day has already passed — the
       // plan never goes stale just because the app wasn't opened that day.
-      await autoRescheduleOverdueSessions(toISODate(new Date()));
+      await autoRescheduleOverdueSessions(today);
 
-      const [profile, courses, exams, deadlines, preferences, semesterEmpty] = await Promise.all([
+      const [nextProfile, exams, semesterEmpty] = await Promise.all([
         getProfile(),
-        getCourses(),
         getExams(),
-        getDeadlines(),
-        getPreferences(),
         isSemesterEmpty(),
       ]);
+      setProfile(nextProfile);
 
       if (semesterEmpty) {
-        setData(INITIAL);
+        setSummary(null);
         setEmpty(true);
         setError(false);
         return;
       }
 
-      const topics = await ensureTopicsForExams(exams);
-      const focusExam = selectFocusExam(exams);
-      const focusProgress = focusExam ? computeExamProgress(focusExam, topics) : null;
-
-      setData({
-        profile,
-        focusExam,
-        focusProgress,
-        topics,
-        defaultMinutes: preferences.dailyMinutes,
-        upcoming: selectUpcoming(exams, deadlines, courses, focusExam?.id ?? null),
-        overallCompletion: computeOverallCompletion(exams, topics),
-        examProgressList: exams
-          .map((exam) => ({ exam, progress: computeExamProgress(exam, topics) }))
-          .sort((a, b) => a.progress.daysLeft - b.progress.daysLeft)
-          .slice(0, 3),
-      });
+      // Must run before the summary: it reads topics straight from storage.
+      await ensureTopicsForExams(exams);
+      setSummary(await loadHomeSummary(today));
       setEmpty(false);
       setError(false);
     } catch {
@@ -106,5 +73,5 @@ export function useHomeData(): HomeData {
     }, [load]),
   );
 
-  return { loading, empty, error, reload: load, ...data };
+  return { loading, empty, error, reload: load, profile, summary };
 }

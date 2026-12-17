@@ -1,21 +1,18 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
-import { buildEventsForRange } from '@/services/calendar.service';
-import { getLessons } from '@/services/lessons.service';
-import { getPreferences } from '@/services/preferences.service';
+import { computeExamPace, type ExamPace } from '@/features/exams/exam-pace';
 import { computeExamProgress, computeOverallCompletion } from '@/services/progress.service';
-import { getCourses, getDeadlines, getExams } from '@/services/semester.service';
-import { getSessions } from '@/services/sessions.service';
-import { getTasks } from '@/services/tasks.service';
+import { getCourses, getExams } from '@/services/semester.service';
 import { ensureTopicsForExams, sortByPriority } from '@/services/topics.service';
 import type { Exam, ExamProgress, Topic } from '@/types';
-import { addDays, toISODate } from '@/utils/date';
 
 export type ExamProgressEntry = {
   exam: Exam;
   courseName: string;
   progress: ExamProgress;
+  /** Same rule as the Esami list (`exam-pace.ts`): `behind` turns the row warm. */
+  pace: ExamPace;
 };
 
 export type TopicProgressEntry = {
@@ -31,33 +28,27 @@ export type ProgressData = {
   reload: () => Promise<void>;
   overallCompletion: number;
   examCount: number;
+  /** Exams not yet taken: the ones the "Preparazione media" average is computed on. */
+  upcomingExamCount: number;
   topicCount: number;
-  /** Sorted weakest preparation first — the same ordering the whole app uses. */
+  /** Upcoming exams first, weakest preparation first; exams already taken follow. */
   examEntries: ExamProgressEntry[];
   /** Sorted weakest mastery first, across every course. */
   topicEntries: TopicProgressEntry[];
-  /** Real numbers from the stored plan/preferences — never fabricated "hours studied". */
-  weeklyPlannedMinutes: number;
-  weeklyPlannedDays: number;
-  dailyMinutesBudget: number;
 };
 
 const INITIAL: Omit<ProgressData, 'loading' | 'empty' | 'error' | 'reload'> = {
   overallCompletion: 0,
   examCount: 0,
+  upcomingExamCount: 0,
   topicCount: 0,
   examEntries: [],
   topicEntries: [],
-  weeklyPlannedMinutes: 0,
-  weeklyPlannedDays: 0,
-  dailyMinutesBudget: 0,
 };
 
 /**
- * Loads and derives everything the Progressi dashboard shows. "Tempo di
- * studio" reuses the same deterministic session heuristic the calendar and
- * Home already use — there is no session-tracking feature yet, so this
- * reports the *planned* pace from real stored data, never invented hours.
+ * Loads and derives everything the Progressi dashboard shows. Study-time
+ * figures are not computed here any more: Profilo derives its own.
  */
 export function useProgressData(): ProgressData {
   const [loading, setLoading] = useState(true);
@@ -77,15 +68,7 @@ export function useProgressData(): ProgressData {
   }, []);
 
   async function loadData() {
-    const [exams, courses, deadlines, lessons, tasks, sessions, preferences] = await Promise.all([
-      getExams(),
-      getCourses(),
-      getDeadlines(),
-      getLessons(),
-      getTasks(),
-      getSessions(),
-      getPreferences(),
-    ]);
+    const [exams, courses] = await Promise.all([getExams(), getCourses()]);
 
     if (exams.length === 0) {
       setData(INITIAL);
@@ -101,8 +84,14 @@ export function useProgressData(): ProgressData {
         exam,
         courseName: courseName(exam.courseId),
         progress: computeExamProgress(exam, topics),
+        pace: computeExamPace(exam, topics),
       }))
-      .sort((a, b) => a.progress.completion - b.progress.completion);
+      // Exams already taken sit at the end: their 0% would otherwise lead the list forever.
+      .sort(
+        (a, b) =>
+          Number(a.progress.daysLeft < 0) - Number(b.progress.daysLeft < 0) ||
+          a.progress.completion - b.progress.completion,
+      );
 
     const examName = (examId: string) => exams.find((e) => e.id === examId)?.name ?? '';
     const examCourseId = (examId: string) => exams.find((e) => e.id === examId)?.courseId ?? '';
@@ -113,25 +102,13 @@ export function useProgressData(): ProgressData {
       courseName: courseName(examCourseId(topic.examId)),
     }));
 
-    const today = new Date();
-    const todayISO = toISODate(today);
-    const weekEndISO = toISODate(addDays(today, 6));
-    const weekEvents = buildEventsForRange(
-      todayISO,
-      weekEndISO,
-      { exams, deadlines, lessons, tasks, courses, topics, sessions, preferences },
-      todayISO,
-    ).filter((event) => event.kind === 'sessione');
-
     setData({
       overallCompletion: computeOverallCompletion(exams, topics),
       examCount: exams.length,
+      upcomingExamCount: examEntries.filter((entry) => entry.progress.daysLeft >= 0).length,
       topicCount: topics.length,
       examEntries,
       topicEntries,
-      weeklyPlannedMinutes: weekEvents.reduce((sum, event) => sum + (event.durationMinutes ?? 0), 0),
-      weeklyPlannedDays: weekEvents.length,
-      dailyMinutesBudget: preferences.dailyMinutes,
     });
     setEmpty(false);
   }

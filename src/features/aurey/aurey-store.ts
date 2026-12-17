@@ -1,4 +1,5 @@
 import type { AureyMessage, AureyThread, AureyThreadScope } from '@/features/aurey/aurey.types';
+import { scopeKey } from '@/features/aurey/aurey-routing';
 import { StorageKeys, readJSON, writeJSON } from '@/services/storage';
 
 /** Keeps a thread's own storage small and each history sent to the model short. */
@@ -9,12 +10,6 @@ export function nextAureyId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${counter++}`;
 }
 
-function scopeKey(scope: AureyThreadScope): string {
-  if (scope === 'global') return 'global';
-  if ('examId' in scope) return `exam:${scope.examId}`;
-  return `session:${scope.sessionId}`;
-}
-
 type ThreadsByScope = Record<string, AureyThread>;
 
 async function readThreads(): Promise<ThreadsByScope> {
@@ -23,6 +18,11 @@ async function readThreads(): Promise<ThreadsByScope> {
 
 async function writeThreads(threads: ThreadsByScope): Promise<void> {
   await writeJSON(StorageKeys.aureyThreads, threads);
+}
+
+/** Every stored thread, in one read — the topic screen filters its sessions' ones. */
+export async function listThreads(): Promise<AureyThread[]> {
+  return Object.values(await readThreads());
 }
 
 /** The thread for a scope, or a fresh empty one — never `null`, so callers always have something to append to. */

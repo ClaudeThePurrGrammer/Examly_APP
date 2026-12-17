@@ -7,7 +7,7 @@ import type { Course, Deadline, Exam, SemesterSetup, StudyPreferences } from '@/
  * Draft state for the onboarding flow.
  *
  * Nothing is persisted until the last step: the student can go back and forth
- * between the four screens without leaving half a semester on disk.
+ * between the screens without leaving half a semester on disk.
  */
 
 type OnboardingValue = {
@@ -50,15 +50,18 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
         }),
 
       removeCourse: (id) =>
-        setSetup((current) => ({
-          ...current,
-          courses: current.courses.filter((course) => course.id !== id),
-          // An exam without its course would be unreachable, so it goes too.
-          exams: current.exams.filter((exam) => exam.courseId !== id),
-          deadlines: current.deadlines.map((deadline) =>
-            deadline.courseId === id ? { ...deadline, courseId: undefined } : deadline,
-          ),
-        })),
+        setSetup((current) => {
+          // Data integrity: a course that still has exams is never removed, and its exams are never
+          // deleted behind the student's back. The screen explains it; this is the safety net.
+          if (current.exams.some((exam) => exam.courseId === id)) return current;
+          return {
+            ...current,
+            courses: current.courses.filter((course) => course.id !== id),
+            deadlines: current.deadlines.map((deadline) =>
+              deadline.courseId === id ? { ...deadline, courseId: undefined } : deadline,
+            ),
+          };
+        }),
 
       addExam: (exam) =>
         setSetup((current) => ({
@@ -84,8 +87,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
           deadlines: current.deadlines.filter((deadline) => deadline.id !== id),
         })),
 
-      setPreferences: (update) =>
-        setPreferencesState((current) => ({ ...current, ...update })),
+      setPreferences: (update) => setPreferencesState((current) => ({ ...current, ...update })),
     }),
     [setup, preferences],
   );

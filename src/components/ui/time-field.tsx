@@ -19,6 +19,11 @@ export type TimeFieldProps = {
   accessibilityLabel?: string;
   /** Where the picker opens while the field is still empty — 9 for a morning start, 11 for its end. */
   fallbackHour?: number;
+  /**
+   * Warm border without a message: the owner prints the line itself, once, for
+   * a pair of tiles. Native only; the web fallback shows `error` as before.
+   */
+  hasError?: boolean;
 };
 
 /** `HH:MM` → a Date today at that time, for the picker's `value`. */
@@ -58,6 +63,7 @@ export function TimeField({
   hint,
   accessibilityLabel,
   fallbackHour = 9,
+  hasError = false,
 }: TimeFieldProps) {
   const theme = useTheme();
   const [open, setOpen] = useState(false);
@@ -83,7 +89,15 @@ export function TimeField({
     onChange(toTimeString(picked));
   };
 
-  const ringColor = error ? theme.colors.danger : open ? theme.colors.accent : null;
+  // Warm is the family of "you forgot something"; the danger red is for a
+  // rejected value, which the `error` text carries.
+  const ringColor = hasError
+    ? theme.colors.warm
+    : error
+      ? theme.colors.danger
+      : open
+        ? theme.colors.accent
+        : null;
 
   return (
     <View style={{ gap: theme.spacing.sm }}>
@@ -103,11 +117,14 @@ export function TimeField({
           alignItems: 'center',
           gap: theme.spacing.sm,
           backgroundColor: open ? theme.colors.card : theme.colors.muted,
-          borderWidth: theme.borderWidth.thick,
+          // A forgotten field is the boards' 1 pt warm edge with a soft warm halo (same as
+          // FloatingField), not the 2 pt ring of focus; the extra pt of padding keeps the box size.
+          borderWidth: hasError ? theme.borderWidth.hairline : theme.borderWidth.thick,
           borderColor: ringColor ?? 'transparent',
+          boxShadow: hasError ? `0 0 0 3px ${theme.colors.warmMuted}` : undefined,
           borderRadius: theme.radius.base,
-          paddingHorizontal: theme.spacing.lg,
-          paddingVertical: theme.spacing.md,
+          paddingHorizontal: theme.spacing.lg + (hasError ? 1 : 0),
+          paddingVertical: theme.spacing.md + (hasError ? 1 : 0),
         }}>
         <Text variant="body" tone={value ? 'default' : 'subtle'} style={{ flex: 1 }} numberOfLines={1}>
           {value || placeholder}
@@ -123,6 +140,9 @@ export function TimeField({
           is24Hour
           display={Platform.OS === 'ios' ? 'spinner' : 'default'}
           accentColor={theme.colors.accent}
+          // iOS draws the picker from the system appearance; the app theme can differ from it
+          // (light app on a dark phone gave white digits on a white sheet).
+          themeVariant={theme.isDark ? 'dark' : 'light'}
           onChange={onPick}
         />
       ) : null}

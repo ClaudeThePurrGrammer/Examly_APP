@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { RefreshControl, View, type StyleProp, type ViewStyle } from 'react-native';
+import { RefreshControl, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { usePathname } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
@@ -11,6 +11,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { BackButton } from '@/components/ui/back-button';
+import { FadeIn } from '@/components/ui/fade-in';
 import { Text } from '@/components/ui/text';
 import { useAureyPresence } from '@/features/aurey/aurey-presence';
 import { isAureyHidden } from '@/features/aurey/aurey-routing';
@@ -26,6 +27,10 @@ const AUREY_BUBBLE_CLEARANCE = 76;
 export type ScreenScaffoldProps = {
   title: string;
   subtitle?: string;
+  /** Small line *above* the title — Home v2's date ("Sabato 3 ottobre"). */
+  eyebrow?: string;
+  /** Overrides the large-title type, e.g. v2's 28/34 `pageTitle`. */
+  titleStyle?: StyleProp<TextStyle>;
   /**
    * Rendered at the right-hand end of the title's own row — the same height as
    * Home's "+", profile and settings buttons. It scrolls with the page but
@@ -78,6 +83,8 @@ export type ScreenScaffoldProps = {
 export function ScreenScaffold({
   title,
   subtitle,
+  eyebrow,
+  titleStyle,
   headerActions,
   onRefresh,
   refreshing = false,
@@ -160,13 +167,18 @@ export function ScreenScaffold({
             />
           ) : undefined
         }>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: theme.spacing.sm }}>
+        {/* Delay 0 beside the sections' 0/60/120: siblings, not nested, so the
+            board's `rise` of the title block does not add to theirs. */}
+        <FadeIn style={{ flexDirection: 'row', alignItems: 'flex-start', gap: theme.spacing.sm }}>
           {/* Only the words fade on scroll. The buttons stay solid and simply
               travel up with the page until the opaque bar covers them —
               a half-transparent button you can still press is worse than one
               that has plainly left. */}
-          <Animated.View style={[{ flex: 1, gap: theme.spacing.xs }, largeTitleStyle]}>
-            <Text variant="body" style={theme.typeScale.largeTitle}>
+          <Animated.View style={[{ flex: 1, gap: theme.spacing.xs }, eyebrow && { gap: 2 }, largeTitleStyle]}>
+            {eyebrow ? (
+              <Text style={{ ...theme.typeV2.eyebrow, color: theme.colors.textMuted }}>{eyebrow}</Text>
+            ) : null}
+            <Text variant="body" style={[theme.typeScale.largeTitle, titleStyle]}>
               {title}
             </Text>
             {subtitle ? (
@@ -177,12 +189,11 @@ export function ScreenScaffold({
           </Animated.View>
 
           {headerActions ? (
-            <View
-              style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
               {headerActions}
             </View>
           ) : null}
-        </View>
+        </FadeIn>
 
         {children}
       </Animated.ScrollView>
@@ -206,9 +217,7 @@ export function ScreenScaffold({
           />
         </Animated.View>
 
-        <View
-          pointerEvents="box-none"
-          style={{ flex: 1, paddingTop: insets.top, justifyContent: 'center' }}>
+        <View pointerEvents="box-none" style={{ flex: 1, paddingTop: insets.top, justifyContent: 'center' }}>
           {showsBackButton ? (
             <View
               pointerEvents="box-none"
@@ -216,7 +225,6 @@ export function ScreenScaffold({
               <BackButton />
             </View>
           ) : null}
-
         </View>
       </View>
     </View>

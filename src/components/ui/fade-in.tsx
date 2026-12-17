@@ -1,13 +1,7 @@
 import { useCallback } from 'react';
 import type { ViewProps } from 'react-native';
 import { useFocusEffect } from 'expo-router';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withDelay,
-  withSpring,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
 import { useReducedMotion } from '@/components/ui/use-reduced-motion';
 import { useTheme } from '@/hooks/use-theme';
@@ -15,13 +9,18 @@ import { useTheme } from '@/hooks/use-theme';
 export type FadeInProps = ViewProps & {
   /** Stagger delay in ms — small offsets make a list of sections feel considered. */
   delay?: number;
+  /** Entrance length; the detail headers use the boards' slower 640 ms `hrise`. */
+  duration?: number;
+  /** Upward travel in pt; the Aurey sheet's cascade uses a shorter 8. */
+  drift?: number;
   /** Optional layout transition (e.g. `LinearTransition.springify()...`) for a row that can reorder or be removed while mounted — see `WhatToStudyCard`. */
   layout?: React.ComponentProps<typeof Animated.View>['layout'];
 };
 
 /**
- * The app's one entrance animation: a spring settle with a small upward
- * drift. Used once so every screen's motion stays identical instead of
+ * The app's one entrance animation: the v2 `rise` — opacity and a 12 pt
+ * upward drift over 560 ms on the `out` curve (a timing, not a spring, so it
+ * matches the boards frame for frame). Used once so every screen's motion stays identical instead of
  * hand-tuned per place. Reduced motion drops the drift and keeps only a
  * quick opacity change (docs/design-language.md §6).
  *
@@ -51,7 +50,7 @@ export type FadeInProps = ViewProps & {
  * purpose: a prop would mean a second animation trigger to keep in step
  * with the first, and `key` is the mechanism React already has.
  */
-export function FadeIn({ delay = 0, style, layout, children, ...rest }: FadeInProps) {
+export function FadeIn({ delay = 0, duration, drift = 12, style, layout, children, ...rest }: FadeInProps) {
   const theme = useTheme();
   const reducedMotion = useReducedMotion();
   const progress = useSharedValue(0);
@@ -62,19 +61,18 @@ export function FadeIn({ delay = 0, style, layout, children, ...rest }: FadeInPr
       progress.value = withDelay(
         delay,
         reducedMotion
-          ? withTiming(1, { duration: theme.motion.duration.fast })
-          : withSpring(1, {
-              damping: theme.motion.spring.smooth.damping,
-              stiffness: theme.motion.spring.smooth.stiffness,
-              mass: theme.motion.spring.smooth.mass,
+          ? withTiming(1, { duration: theme.motion.duration.reduced })
+          : withTiming(1, {
+              duration: duration ?? theme.motion.duration.rise,
+              easing: theme.motion.easing.out,
             }),
       );
-    }, [delay, progress, reducedMotion, theme.motion]),
+    }, [delay, duration, progress, reducedMotion, theme.motion]),
   );
 
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: progress.value,
-    transform: [{ translateY: reducedMotion ? 0 : (1 - progress.value) * 10 }],
+    transform: [{ translateY: reducedMotion ? 0 : (1 - progress.value) * drift }],
   }));
 
   return (

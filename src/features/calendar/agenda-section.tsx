@@ -6,6 +6,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { hapticFor } from '@/components/ui/haptics';
 import { SwipeableRow } from '@/components/ui/swipeable-row';
 import { Text } from '@/components/ui/text';
+import { CoffeeBreakMark } from '@/features/calendar/coffee-break-mark';
 import { KIND_META } from '@/features/calendar/kind-meta';
 import { EMPTY } from '@/constants/copy';
 import { useTheme } from '@/hooks/use-theme';
@@ -87,6 +88,7 @@ export function AgendaSection({
             <Card>
               <EmptyState
                 compact
+                mark={<CoffeeBreakMark />}
                 title={EMPTY.day.title}
                 description={EMPTY.day.description}
                 actionLabel={EMPTY.day.action}

@@ -1,7 +1,15 @@
 import type { PlanRequest } from '@/services/plan-request';
 import type { AureyActionArgs, AureyContext, AureySuggestedRoute } from '@/features/aurey/aurey.types';
 import { RemoteAIService } from '@/services/remote-ai.service';
-import type { Deadline, Exam, ISODate, MasteryLevel, StudyPreferences, StudySession, Topic } from '@/types';
+import type {
+  Deadline,
+  Exam,
+  ISODate,
+  MaterialAnalysis,
+  StudyPreferences,
+  StudySession,
+  Topic,
+} from '@/types';
 
 /**
  * The single boundary between Examly and whatever actually generates study
@@ -85,11 +93,8 @@ export type QuizQuestion = {
   correctChoiceIndex: number;
 };
 
-export type MaterialAnalysis = {
-  summary: string;
-  suggestedTopics: string[];
-  estimatedDifficulty: MasteryLevel;
-};
+// Moved to `@/types`: a saved Material embeds it. Re-exported for existing imports.
+export type { MaterialAnalysis } from '@/types';
 
 export interface AIService {
   /** The only method the MVP implements — deterministic and local today. */

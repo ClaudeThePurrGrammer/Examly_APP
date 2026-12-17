@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Examly Argomento vuoto</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body { margin: 0; }
+button { font-family: inherit; }
+a { text-decoration: none; }
+.noscroll { scrollbar-width: none; -ms-overflow-style: none; }
+.noscroll::-webkit-scrollbar { display: none; }
+.rise { animation: rise 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.pill { animation: pill 300ms cubic-bezier(0.23, 1, 0.32, 1) backwards; will-change: transform; }
+@keyframes pill { from { transform: translateX(var(--from, 0px)); opacity: var(--fo, 0); } }
+.ico-on { animation: icoOn 260ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes icoOn { from { color: #626f69; } }
+@keyframes pillfade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.ring { stroke-dasharray: 204.2; animation: ring 800ms cubic-bezier(0.22, 1, 0.36, 1) 260ms backwards; }
+@keyframes ring { from { stroke-dashoffset: 204.2; } }
+.fill { transform-origin: left center; animation: fill 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes fill { from { transform: scaleX(0); } }
+.seg { transform-origin: left center; animation: seg 360ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes seg { from { opacity: 0; transform: scaleX(0.4); } }
+.press { cursor: pointer; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.press:active { transform: scale(0.97); transition-duration: 100ms; }
+.press:focus-visible { outline: 2px solid #1e6f4c; outline-offset: 2px; }
+.dot { animation: dot 2400ms ease-in-out infinite; }
+@keyframes dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: fade 150ms linear backwards; }
+  .ring, .fill, .seg, .dot { animation: none; }
+  .press, .press:active { transition: none; transform: none; }
+  .sheet, .scrim { transition: none !important; }
+}
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .pill { animation: pillfade 150ms linear backwards; }
+  .ico-on { animation: none; }
+}
+.rise2 { animation: rise 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.sk { animation: skp 1400ms ease-in-out infinite; }
+@keyframes skp { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+.cell { transition: background-color 180ms cubic-bezier(0.23, 1, 0.32, 1), color 180ms cubic-bezier(0.23, 1, 0.32, 1), border-color 180ms cubic-bezier(0.23, 1, 0.32, 1); }
+.fA { animation: fa 240ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+.fB { animation: fb 240ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes fa { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes fb { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.gin { animation: gin 260ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes gin { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.tr { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } .gin, .fA, .fB { animation: fade 150ms linear backwards; } .cell { transition: none !important; } .rise2 { animation: fade 150ms linear backwards; } .shx { transition: none !important; } }
+
+.hrise { animation: rise 640ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.sv { animation: sv 1800ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+.sv2 { animation: sv2 1800ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes sv2 { 0% { opacity: 0; transform: translateY(4px); } 12% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes sv { 0% { opacity: 0; transform: translateY(4px); } 12% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; } }
+textarea { font-family: inherit; }
+textarea:focus { outline: none; border-color: #1e6f4c !important; box-shadow: 0 0 0 3px rgba(30,111,76,0.14); }
+@media (prefers-reduced-motion: reduce) { .hrise { animation: fade 150ms linear backwards; } .sv { animation: fade 150ms linear backwards; } }
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; background: #fbfcfa; color: #10201a; font-family: Inter, system-ui, sans-serif">
+
+  <a class="press" href="EsameDettaglio.dc.html" aria-label="Indietro" style="position: absolute; top: 56px; left: 20px; z-index: 10; width: 44px; height: 44px; border-radius: 999px; background: {{ backBg }}; color: {{ backFg }}; border: {{ backBd }}; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; transition: background-color 260ms cubic-bezier(0.23, 1, 0.32, 1), color 260ms cubic-bezier(0.23, 1, 0.32, 1)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg>
+  </a>
+  <button class="press" type="button" aria-label="Altre azioni" onClick="{{ openMenu }}" style="position: absolute; top: 56px; right: 20px; z-index: 10; width: 44px; height: 44px; padding: 0; border-radius: 999px; background: {{ backBg }}; color: {{ backFg }}; border: {{ backBd }}; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: {{ kebabDisplay }}; align-items: center; justify-content: center; transition: background-color 260ms cubic-bezier(0.23, 1, 0.32, 1), color 260ms cubic-bezier(0.23, 1, 0.32, 1)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18.5" cy="12" r="1.6"></circle></svg>
+  </button>
+
+  <div class="noscroll" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; overflow-y: auto; padding-bottom: 40px" aria-busy="{{ busy }}">
+
+    <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}">
+      <div class="sk" style="display: flex; flex-direction: column; gap: 22px">
+        <div style="height: 428px; border-radius: 0 0 32px 32px; background: #e3e9e5"></div>
+        <div style="padding: 0 24px; display: flex; flex-direction: column; gap: 22px">
+          <sc-for list="{{ skel }}" as="k" hint-placeholder-count="2"><div style="display: flex; flex-direction: column; gap: 10px"><span style="width: {{ k.w }}; height: 10px; border-radius: 5px; background: #e3e9e5"></span><div style="height: {{ k.h }}; background: #ffffff; border: 1px solid #e3e9e5; border-radius: 20px; box-shadow: 0 4px 14px rgba(16,32,26,0.06)"></div></div></sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ ready }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 22px">
+
+        <div class="hrise" style="background: linear-gradient(150deg, #1e6f4c, #14513a); border-radius: 0 0 32px 32px; box-shadow: 0 14px 30px -12px rgba(20,81,58,0.55); padding: 116px 24px 24px; color: #ffffff; display: flex; flex-direction: column; align-items: center; text-align: center">
+          <span style="font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.8)">{{ examName }}</span>
+          <h1 style="margin: 2px 0 0; font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -0.025em">{{ title }}</h1>
+
+          <div style="position: relative; width: 132px; height: 132px; margin-top: 22px">
+            <svg width="132" height="132" viewBox="0 0 72 72" fill="none" style="transform: rotate(-90deg)">
+              <circle cx="36" cy="36" r="32.5" stroke="rgba(255,255,255,0.2)" stroke-width="6.5"></circle>
+              <circle class="ring" cx="36" cy="36" r="32.5" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" style="stroke-dashoffset: {{ ringOff }}"></circle>
+            </svg>
+            <span style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+              <span style="font-size: 34px; line-height: 36px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums" data-count="{{ pctNum }}">{{ pctText }}</span>
+              <span style="font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.72)">padronanza</span>
+            </span>
+          </div>
+
+          <span style="margin-top: 14px; display: flex; align-items: center; height: 26px; box-sizing: border-box; padding: 0 12px; border-radius: 999px; background: {{ pillBg }}; color: {{ pillFg }}; font-size: 12px; font-weight: 600">{{ status }}</span>
+          <span style="margin-top: 10px; max-width: 280px; font-size: 14px; line-height: 20px; color: rgba(255,255,255,0.86)">{{ summary }}</span>
+
+          <div style="margin-top: 20px; width: 100%; display: flex; gap: 10px">
+            <button class="press" type="button" style="flex: 1; min-height: 52px; box-sizing: border-box; border-radius: 999px; border: 0; background: #ffffff; color: #14513a; box-shadow: 0 10px 24px -10px rgba(0,0,0,0.35); font-family: inherit; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5 18.5 12 8 18.5V5.5Z"></path></svg>Studia</button>
+            <button class="press" type="button" style="flex: 1; min-height: 52px; box-sizing: border-box; border-radius: 999px; border: 0; background: rgba(255,255,255,0.14); color: #ffffff; border: 1px solid rgba(255,255,255,0.28); font-family: inherit; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6"></polyline></svg>Fai il quiz</button>
+          </div>
+        </div>
+
+        <div class="rise2" style="padding: 0 24px; display: flex; flex-direction: column; gap: 8px; animation-delay: 120ms">
+          <span style="font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: #626f69">Sessioni di studio collegate</span>
+
+          <sc-if value="{{ hasSessions }}" hint-placeholder-val="{{ true }}">
+            <div style="background: #ffffff; border: 1px solid #e3e9e5; border-radius: 20px; box-shadow: 0 4px 14px rgba(16,32,26,0.06); padding: 4px 16px">
+              <sc-for list="{{ sessions }}" as="s" hint-placeholder-count="2">
+                <div style="display: flex; align-items: center; gap: 12px; padding: 14px 0; border-top: {{ s.border }}">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#626f69" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><circle cx="12" cy="12" r="8.5"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
+                  <span style="flex: 1; font-size: 15px; font-weight: 500">{{ s.date }}</span>
+                  <span style="font-size: 13px; color: #626f69; font-variant-numeric: tabular-nums">{{ s.dur }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ noSessions }}" hint-placeholder-val="{{ false }}">
+            <div style="background: #ffffff; border: 1px solid #e3e9e5; border-radius: 20px; box-shadow: 0 4px 14px rgba(16,32,26,0.06); padding: 20px 20px 18px; display: flex; flex-direction: column; gap: 4px">
+              <span style="font-size: 15px; font-weight: 600; letter-spacing: -0.01em">Nessuna sessione in programma</span>
+              <span style="font-size: 13px; line-height: 18px; color: #4e6159">Puoi iniziare a studiare questo argomento adesso: il piano si aggiorna da solo.</span>
+            </div>
+          </sc-if>
+        </div>
+
+        <div class="rise2" style="padding: 0 24px; display: flex; flex-direction: column; gap: 8px; animation-delay: 180ms">
+          <span style="font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: #626f69">Note</span>
+
+          <div style="background: #ffffff; border: 1px solid #e3e9e5; border-radius: 20px; box-shadow: 0 4px 14px rgba(16,32,26,0.06); padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 8px">
+            <textarea rows="4" aria-label="Le tue note" placeholder="Scrivi qui appunti, dubbi o cose da ricordare su questo argomento…" onBlur="{{ saveNotes }}" style="width: 100%; box-sizing: border-box; resize: none; border: 1px solid #e3e9e5; border-radius: 14px; background: #f1f5f2; padding: 12px 14px; font-size: 15px; line-height: 22px; color: #10201a; transition: border-color 180ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 180ms cubic-bezier(0.23, 1, 0.32, 1)"></textarea>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 18px">
+              <span style="font-size: 12px; color: #626f69">Si salvano da sole quando esci dal campo.</span>
+              <span class="{{ savedCls }}" style="display: {{ savedDisplay }}; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: #1e6f4c"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6"></polyline></svg>Salvato</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rise2" style="padding: 0 24px; display: flex; flex-direction: column; gap: 8px; animation-delay: 240ms">
+          <span style="font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: #626f69">Quiz e materiale</span>
+
+          <div style="background: #ffffff; border: 1px solid #e3e9e5; border-radius: 20px; box-shadow: 0 4px 14px rgba(16,32,26,0.06); padding: 4px 16px">
+            <div class="press" role="button" tabindex="0" style="display: flex; align-items: center; gap: 14px; padding: 14px 0">
+              <span style="width: 36px; height: 36px; flex: none; border-radius: 999px; background: rgba(30,111,76,0.1); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1e6f4c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6"></polyline></svg></span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; font-weight: 600; letter-spacing: -0.01em">Nessun quiz ancora</span><span style="font-size: 13px; line-height: 18px; color: #626f69">È l'unica cosa che muove la padronanza.</span></span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#626f69" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><polyline points="9 5 16 12 9 19"></polyline></svg>
+            </div>
+            <div class="press" role="button" tabindex="0" style="display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid #e3e9e5">
+              <span style="width: 36px; height: 36px; flex: none; border-radius: 999px; background: rgba(30,111,76,0.1); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1e6f4c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3H14.5L18.5 7V21H6Z"></path><path d="M14.5 3V7H18.5"></path><path d="M9 12H15.5M9 15.5H13"></path></svg></span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; font-weight: 600; letter-spacing: -0.01em">Nessun materiale collegato</span><span style="font-size: 13px; line-height: 18px; color: #626f69">Incolla i tuoi appunti e Aurey li trasforma in riassunto.</span></span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#626f69" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><polyline points="9 5 16 12 9 19"></polyline></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="rise2" style="padding: 0 24px; display: flex; flex-direction: column; gap: 8px; animation-delay: 300ms">
+          <span style="font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: #626f69">Conversazioni con Aurey</span>
+
+          <sc-if value="{{ hasConvs }}" hint-placeholder-val="{{ true }}">
+            <div style="background: #ffffff; border: 1px solid #e3e9e5; border-radius: 20px; box-shadow: 0 4px 14px rgba(16,32,26,0.06); padding: 4px 16px">
+              <sc-for list="{{ convs }}" as="c" hint-placeholder-count="2">
+                <div class="press" role="button" tabindex="0" aria-label="{{ c.aria }}" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 0; border-top: {{ c.border }}">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1e6f4c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9Z"></path></svg>
+                  <span style="flex: 1; font-size: 15px; font-weight: 500">{{ c.label }}</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#626f69" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><polyline points="9 5 16 12 9 19"></polyline></svg>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ noConvs }}" hint-placeholder-val="{{ false }}">
+            <div style="background: #ffffff; border: 1px solid #e3e9e5; border-radius: 20px; box-shadow: 0 4px 14px rgba(16,32,26,0.06); padding: 20px 20px 18px; display: flex; flex-direction: column; gap: 4px">
+              <span style="font-size: 15px; font-weight: 600; letter-spacing: -0.01em">Nessuna conversazione</span>
+              <span style="font-size: 13px; line-height: 18px; color: #4e6159">Le chat con Aurey durante una sessione su questo argomento finiscono qui.</span>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+
+  <div class="shx" onClick="{{ closeSheet }}" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 20; background: rgba(16,32,26,0.32); opacity: {{ scrimOp }}; pointer-events: {{ anyPE }}; transition: opacity 260ms ease"></div>
+
+  <div class="shx" role="dialog" aria-label="Azioni argomento" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 30; box-sizing: border-box; background: #ffffff; border-radius: 24px 24px 0 0; box-shadow: 0 -12px 40px rgba(16,32,26,0.16); padding: 10px 24px 32px; transform: {{ mnT }}; transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1); pointer-events: {{ mnPE }}; display: flex; flex-direction: column; gap: 6px">
+    <div style="align-self: center; width: 36px; height: 4px; border-radius: 2px; background: #e3e9e5; margin-bottom: 10px"></div>
+    <span style="font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.02em; padding-bottom: 8px">{{ title }}</span>
+    <button class="press" type="button" onClick="{{ closeSheet }}" style="border: 0; background: transparent; padding: 12px 0; display: flex; align-items: center; gap: 14px; text-align: left; color: #10201a; font-family: inherit">
+      <span style="width: 36px; height: 36px; flex: none; border-radius: 999px; background: rgba(30,111,76,0.1); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1e6f4c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5 18.5 12 8 18.5V5.5Z"></path></svg></span>
+      <span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; font-weight: 500">Studia ora</span></span>
+    </button>
+    <div style="height: 1px; background: #e3e9e5; margin-left: 50px"></div>
+    <button class="press" type="button" onClick="{{ closeSheet }}" style="border: 0; background: transparent; padding: 12px 0; display: flex; align-items: center; gap: 14px; text-align: left; color: #10201a; font-family: inherit">
+      <span style="width: 36px; height: 36px; flex: none; border-radius: 999px; background: rgba(30,111,76,0.1); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1e6f4c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6"></polyline></svg></span>
+      <span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; font-weight: 500">Fai il quiz</span><span style="font-size: 13px; line-height: 18px; color: #626f69">È il quiz che muove la padronanza</span></span>
+    </button>
+    <div style="height: 1px; background: #e3e9e5; margin-left: 50px"></div>
+    <button class="press" type="button" onClick="{{ closeSheet }}" style="border: 0; background: transparent; padding: 12px 0; display: flex; align-items: center; gap: 14px; text-align: left; color: #10201a; font-family: inherit">
+      <span style="width: 36px; height: 36px; flex: none; border-radius: 999px; background: rgba(30,111,76,0.1); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1e6f4c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9Z"></path></svg></span>
+      <span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; font-weight: 500">Chiedi ad Aurey</span></span>
+    </button>
+    <div style="height: 1px; background: #e3e9e5; margin-left: 50px"></div>
+    <button class="press" type="button" onClick="{{ closeSheet }}" style="border: 0; background: transparent; padding: 12px 0; display: flex; align-items: center; gap: 14px; text-align: left; color: #10201a; font-family: inherit">
+      <span style="width: 36px; height: 36px; flex: none; border-radius: 999px; background: rgba(30,111,76,0.1); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1e6f4c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3H14.5L18.5 7V21H6Z"></path><path d="M14.5 3V7H18.5"></path><path d="M9 10.5H15.5M9 13.5H13"></path></svg></span>
+      <span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; font-weight: 500">Apri l'esame</span></span>
+    </button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { loading: true, sheet: null, saved: 0 };
+
+  componentWillUnmount() {
+    if (this.tl) clearTimeout(this.tl);
+    if (this.ts) clearTimeout(this.ts);
+  }
+
+  // The big number counts up once, written straight to the node (no setState per frame).
+  countUp() {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const el = document.querySelector('[data-count]');
+      if (!el) return;
+      const target = parseInt(el.getAttribute('data-count'), 10);
+      if (!target) return;
+      const t0 = performance.now();
+      const step = (now) => {
+        const k = Math.min((now - t0) / 800, 1);
+        const e = 1 - Math.pow(1 - k, 3);
+        el.textContent = Math.round(target * e) + '%';
+        if (k < 1) requestAnimationFrame(step);
+      };
+      el.textContent = '0%';
+      requestAnimationFrame(step);
+    } catch (e) {}
+  }
+
+  renderVals() {
+    const self = this;
+    const MODE = 'empty'; // 'full' | 'empty' (not verified yet, no sessions, no chats)
+    const WARM = '#9c4a24';
+    const TITLE = 'Fattorizzazione LU';
+    const EXAM = 'Calcolo Numerico';
+    const M = MODE === 'empty' ? 0 : 1; // mastery 0-4
+    const pct = Math.round((M / 4) * 100);
+    const badge = M <= 1 ? { s: 'Necessita attenzione', bg: '#ffffff', fg: WARM } : M === 2 ? { s: 'In corso', bg: 'rgba(255,255,255,0.2)', fg: '#ffffff' } : { s: 'Consolidato', bg: '#ffffff', fg: '#14513a' };
+    const summary = pct >= 75 ? 'Consolidato: un ripasso ogni tanto e resta lì.' : pct >= 50 ? 'In corso: un altro quiz e lo porti a consolidato.' : pct >= 25 ? 'Iniziato. Il prossimo quiz dirà quanto è entrato davvero.' : 'Non ancora verificato. Un quiz è il modo più veloce per saperlo.';
+    const SESSIONS = MODE === 'empty' ? [] : [{ d: 'Lunedì 5 ottobre', m: '25 min' }, { d: 'Giovedì 8 ottobre', m: '45 min' }];
+    const CONVS = MODE === 'empty' ? [] : [{ d: 'Sessione del 1 ottobre' }, { d: 'Sessione del 28 settembre' }];
+
+    if (!this.booted) {
+      this.booted = true;
+      this.tl = setTimeout(() => {
+        self.setState({ loading: false });
+        setTimeout(() => self.countUp(), 80);
+      }, 700);
+    }
+
+    const loading = this.state.loading;
+    const open = this.state.sheet;
+    const saved = this.state.saved;
+    return {
+      loading: loading,
+      ready: !loading,
+      busy: loading ? 'true' : 'false',
+      backBg: loading ? '#ffffff' : 'rgba(16,32,26,0.28)',
+      backFg: loading ? '#10201a' : '#ffffff',
+      backBd: loading ? '1px solid #e3e9e5' : '1px solid transparent',
+      kebabDisplay: 'flex',
+      skel: [{ w: '120px', h: '110px' }, { w: '60px', h: '150px' }],
+      examName: EXAM,
+      title: TITLE,
+      pctNum: String(pct),
+      pctText: pct + '%',
+      ringOff: (204.2 * (1 - pct / 100)).toFixed(2),
+      status: badge.s,
+      pillBg: badge.bg,
+      pillFg: badge.fg,
+      summary: summary,
+      hasSessions: SESSIONS.length > 0,
+      noSessions: SESSIONS.length === 0,
+      sessions: SESSIONS.map((s, i) => ({ date: s.d, dur: s.m, border: i === 0 ? '0 solid transparent' : '1px solid #e3e9e5' })),
+      hasConvs: CONVS.length > 0,
+      noConvs: CONVS.length === 0,
+      convs: CONVS.map((c, i) => ({ label: c.d, aria: 'Conversazione, ' + c.d, border: i === 0 ? '0 solid transparent' : '1px solid #e3e9e5' })),
+      // Notes save when the field loses focus; the textarea stays uncontrolled.
+      saveNotes: () => {
+        self.setState({ saved: self.state.saved + 1 });
+      },
+      savedDisplay: saved > 0 ? 'flex' : 'none',
+      savedCls: saved % 2 ? 'sv' : 'sv2',
+      sel: { title: TITLE },
+      openMenu: () => self.setState({ sheet: 'menu' }),
+      mnT: open === 'menu' ? 'translateY(0)' : 'translateY(105%)',
+      mnPE: open === 'menu' ? 'auto' : 'none',
+      scrimOp: open ? 1 : 0,
+      anyPE: open ? 'auto' : 'none',
+      closeSheet: () => self.setState({ sheet: null }),
+    };
+  }
+}
+</script>
+</body>
+</html>

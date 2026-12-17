@@ -1,0 +1,11 @@
+node_modules/
+server/node_modules/
+.expo/
+_backup_pkg/
+media/
+graphify-out/
+assets/
+package-lock.json
+server/package-lock.json
+# HTML prototypes of the v2 screens: the same screens are described in docs/design-v2/screens/*.md
+docs/design-v2/artifact/*.html

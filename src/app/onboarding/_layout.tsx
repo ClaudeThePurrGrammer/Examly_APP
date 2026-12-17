@@ -17,8 +17,14 @@ export default function OnboardingLayout() {
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: theme.colors.background },
-        }}
-      />
+        }}>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="accesso" />
+        <Stack.Screen name="semestre" />
+        <Stack.Screen name="studio" />
+        <Stack.Screen name="aurey" />
+        <Stack.Screen name="pronto" />
+      </Stack>
     </OnboardingProvider>
   );
 }

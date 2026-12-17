@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { View } from 'react-native';
 import { Circle, Svg } from 'react-native-svg';
-import Animated, { Easing, useAnimatedProps, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedProps, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
 import { Text } from '@/components/ui/text';
 import { useReducedMotion } from '@/components/ui/use-reduced-motion';
@@ -16,10 +16,24 @@ export type ProgressRingProps = {
   strokeWidth?: number;
   /** Overrides the default "N%" center label — e.g. a Timer's MM:SS. */
   label?: React.ReactNode;
+  /** `onHero`: white stroke on a translucent white track, for the green v2 surfaces. */
+  tone?: 'default' | 'onHero';
+  /** Draw duration — Home's ring takes 1100 ms, the detail rings 800. */
+  durationMs?: number;
+  delayMs?: number;
 };
 
 /** Circular hero metric — used where one number deserves more weight than a bar. */
-export function ProgressRing({ value, size = 104, strokeWidth = 9, label }: ProgressRingProps) {
+export function ProgressRing({
+  value,
+  size = 104,
+  strokeWidth = 9,
+  label,
+  tone = 'default',
+  durationMs = 600,
+  delayMs = 0,
+}: ProgressRingProps) {
+  const onHero = tone === 'onHero';
   const theme = useTheme();
   const reducedMotion = useReducedMotion();
   const clamped = Math.min(1, Math.max(0, value));
@@ -31,11 +45,11 @@ export function ProgressRing({ value, size = 104, strokeWidth = 9, label }: Prog
   // value every second instead of jumping, a static ring animates in once.
   const progress = useSharedValue(0);
   useEffect(() => {
-    progress.value = withTiming(clamped, {
-      duration: reducedMotion ? 0 : 600,
-      easing: Easing.out(Easing.cubic),
-    });
-  }, [clamped, progress, reducedMotion]);
+    progress.value = withDelay(
+      reducedMotion ? 0 : delayMs,
+      withTiming(clamped, { duration: reducedMotion ? 0 : durationMs, easing: theme.motion.easing.out }),
+    );
+  }, [clamped, delayMs, durationMs, progress, reducedMotion, theme.motion.easing.out]);
 
   const animatedProps = useAnimatedProps(() => ({
     strokeDashoffset: circumference * (1 - progress.value),
@@ -56,7 +70,7 @@ export function ProgressRing({ value, size = 104, strokeWidth = 9, label }: Prog
           // timer at 25:00 read as a number floating in nothing. `border` is
           // the hairline tone and measures 1.23:1 in light, 1.21:1 in dark —
           // the ring now reads the same in both themes.
-          stroke={theme.colors.border}
+          stroke={onHero ? theme.hero.track : theme.colors.border}
           strokeWidth={strokeWidth}
           fill="none"
         />
@@ -64,7 +78,7 @@ export function ProgressRing({ value, size = 104, strokeWidth = 9, label }: Prog
           cx={center}
           cy={center}
           r={radius}
-          stroke={theme.colors.accent}
+          stroke={onHero ? theme.hero.on : theme.colors.accent}
           strokeWidth={strokeWidth}
           fill="none"
           strokeDasharray={`${circumference} ${circumference}`}
