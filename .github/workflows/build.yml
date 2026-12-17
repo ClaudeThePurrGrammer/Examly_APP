@@ -1,6 +1,10 @@
-# Builds Examly for iPhone on a GitHub macOS runner and publishes an UNSIGNED .ipa as an artifact.
-# Install it with Sideloadly, which signs it with your Apple ID on your PC (a free Apple ID works:
-# the app then lasts 7 days and has to be re-installed).
+# Builds Examly for iPhone and Android on GitHub's runners.
+#  - iPhone: an UNSIGNED .ipa. Install it with Sideloadly, which signs it with your Apple ID on your
+#    PC (a free Apple ID works: the app then lasts 7 days and has to be re-installed).
+#  - Android: an .apk anyone can install (allow "Install unknown apps"). It is signed with the
+#    React Native template's debug key: fine for friends and testing, not for the Play Store.
+# On a push to main both files are also attached to a GitHub Release ("Build N"), so friends can
+# download them from the repository's Releases page without a GitHub account (public repo).
 #
 # Before the first run, add two repository secrets (Settings → Secrets and variables → Actions):
 #   EXPO_PUBLIC_SUPABASE_URL       same value as in your local .env
@@ -8,10 +12,10 @@
 #                                  service role key)
 # The AI server address comes from app.json (extra.aiApiBaseUrl), so it needs no secret.
 
-name: iOS build (IPA for Sideloadly)
+name: App builds (IPA + APK)
 
 on:
-  # Start it by hand on any branch: Actions → "iOS build (IPA for Sideloadly)" → Run workflow.
+  # Start it by hand on any branch: Actions → "App builds (IPA + APK)" → Run workflow.
   workflow_dispatch:
   # And on every push to main.
   push:
@@ -19,7 +23,7 @@ on:
 
 # A new push cancels the build still running for the same branch.
 concurrency:
-  group: ios-${{ github.ref }}
+  group: builds-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -103,3 +107,90 @@ jobs:
           name: xcodebuild-log
           path: xcodebuild.log
           if-no-files-found: ignore
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+      CI: 'true'
+      EXPO_NO_TELEMETRY: '1'
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Check the secrets are set
+        run: |
+          if [ -z "$EXPO_PUBLIC_SUPABASE_URL" ] || [ -z "$EXPO_PUBLIC_SUPABASE_ANON_KEY" ]; then
+            echo "::error::Add the EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY repository secrets first."
+            exit 1
+          fi
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          # The Android Gradle Plugin 8.x needs JDK 17.
+          java-version: 17
+
+      - name: Set up Gradle (with cache)
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install the app's packages
+        run: npm ci
+
+      - name: Generate the native Android project
+        run: npx expo prebuild --platform android --clean
+
+      - name: Build the APK (Release)
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Rename the APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk Examly.apk && ls -lh Examly.apk
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Examly-apk
+          path: Examly.apk
+          retention-days: 14
+
+  release:
+    # Only for pushes to main; runs even if one of the two builds failed, and publishes what exists.
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [ios, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download the builds
+        uses: actions/download-artifact@v4
+        with:
+          path: out
+          pattern: Examly-*
+          merge-multiple: true
+
+      - name: List the files
+        run: ls -lh out || true
+
+      - name: Publish the GitHub Release
+        if: hashFiles('out/*') != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Build ${{ github.run_number }}
+          prerelease: true
+          body: |
+            Build automatica da `${{ github.sha }}`.
+            - **Android:** scarica `Examly.apk` e aprilo sul telefono (consenti "Installa app sconosciute").
+            - **iPhone:** scarica `Examly-unsigned.ipa` e installalo con Sideloadly.
+          files: out/*
