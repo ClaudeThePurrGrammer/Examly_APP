@@ -20,8 +20,9 @@ installCryptoPolyfill();
  * screen says so instead of crashing at import time.
  */
 
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+// Trimmed: a CI secret pasted with a trailing newline makes iOS drop the whole `apikey` header.
+const url = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim();
+const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY?.trim();
 
 export const isAuthConfigured = Boolean(url && anonKey);
 
